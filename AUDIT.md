@@ -259,6 +259,10 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      #     stale the moment a new tool writes a new dot-directory; this one cannot.
      for e in .[!.]*; do
        [ -e "$e" ] || continue
+     # A self-ignoring tool cache (.pytest_cache, .ruff_cache) never reaches the
+     # packager: its own .gitignore keeps it out of the tree. It owes no .pkgmeta
+     # row, so skip it instead of reporting a false UNACCOUNTED.
+     [ -d "$e" ] && [ -f "$e/.gitignore" ] && continue
        grep -q "^  - $e\b" .pkgmeta || echo "UNACCOUNTED — $e"
      done
 
@@ -272,7 +276,7 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      done
      ```
 
-     `.git` is the one entry the packager never sees and never needs a row; everything else that (b)
+     `.git` and self-ignoring tool caches (a dot-directory with its own `.gitignore`) are the entries the packager never sees, so neither needs a row; everything else that (b)
      prints is either an ignore-list line the repo owes or a justification comment beside it. File
      **one** finding carrying the full list rather than one per entry — the fix is a handful of
      lines in a single file. The consequence is player-facing and concrete: a multi-file agent
