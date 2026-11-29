@@ -81,7 +81,7 @@ existing `### N.` heading, none targets an unnumbered file, none is malformed), 
 date are restated in `README.md` Status, `EXECUTIVE_SUMMARY.md`, `NEW_ADDON_CONTEXT.md` line 1 and
 `CLAUDE.md`'s "As of" line), `links` (every relative `.md` link in a live doc resolves) and
 `libka0s-counts` (the `LibKa0s` major and file counts stated in library-stack-§7, the index blurb and
-`EXECUTIVE_SUMMARY.md` equal `tests/majors.lua`'s majors and `LibKa0s.xml`'s `<Script>` entries at the
+`EXECUTIVE_SUMMARY.md`, written in words up to *nine hundred and ninety-nine*, equal `tests/majors.lua`'s majors and `LibKa0s.xml`'s `<Script>` entries at the
 library's newest tag). The eighth reads a **sibling `../LibKa0s` checkout** with `git`, nothing else; with
 no checkout beside this repo it prints `skip` and does not fail, because a clone of this repo alone
 cannot know the library's size. The frozen
@@ -117,7 +117,7 @@ standard mandates no shell linter, so `scripts/check-standard.sh` is verified th
   `compat`, both written into a live doc (`citations`; spelled out here they would redden this file), a Sections link removed
   (`sections`), an anti-pattern renumbered (`anti-patterns`), the `README.md` Status version changed
   (`version-stamps`), a link to a missing `.md` (`links`), and library-stack-§7's major count or the
-  index blurb's file count changed by one word (`libka0s-counts`, with `../LibKa0s` symlinked beside the
+  index blurb's file count changed by one word, *one hundred and two* to *one hundred and three* (`libka0s-counts`, with `../LibKa0s` symlinked beside the
   clone; without it the check must print `skip`). Repeat this when the script changes.
 - **Syntax and line endings:** `bash -n scripts/check-standard.sh` is silent,
   `git check-attr eol -- scripts/check-standard.sh` reads `lf` (the `*.sh` carve-out,

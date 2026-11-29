@@ -251,14 +251,25 @@ check_links() {
 # across sixty-seven files"), and that sentence has drifted four times because
 # nothing compared it with the library (harvests/2026-11-06, F8-02). This reads
 # the newest tag of a sibling ../LibKa0s checkout: no checkout, no verdict.
-words_to_n() { # words_to_n "twenty-one" -> 21; prints nothing when unparsed
+# A count in words, up to nine hundred and ninety-nine: "twenty-one", "one
+# hundred", "one hundred and two", "two hundred twenty-one". NUMW matches one
+# in a sentence; it takes a second word only through "hundred", so "the
+# twenty-one majors" still matches "twenty-one" alone.
+NUMW='([a-z-]+ hundred( and)? )?[a-z-]+|[a-z-]+ hundred'
+words_to_n() { # words_to_n "one hundred and two" -> 102; prints nothing when unparsed
   awk -v w="$1" 'BEGIN {
     split("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen", u, " ")
     split("twenty thirty forty fifty sixty seventy eighty ninety", t, " ")
     for (i = 1; i <= 19; i++) v[u[i]] = i
     for (i = 1; i <= 8; i++) v[t[i]] = (i + 1) * 10
-    n = split(w, p, "-"); s = 0
-    for (i = 1; i <= n; i++) { if (!(p[i] in v)) exit; s += v[p[i]] }
+    n = split(w, p, "[ -]"); s = 0; h = 0; tail = 0
+    for (i = 1; i <= n; i++) {
+      if (p[i] == "hundred") { if (h || s < 1 || s > 9) exit; s *= 100; h = 1; tail = 0; continue }
+      if (p[i] == "and") { if (!h || i == n) exit; continue }
+      if (!(p[i] in v)) exit
+      s += v[p[i]]; tail++
+    }
+    if (s < 1 || tail > 2) exit
     print s }'
 }
 check_libka0s_counts() {
@@ -274,17 +285,17 @@ check_libka0s_counts() {
     fail libka0s-counts "could not read the manifest at ../LibKa0s tag '${tag:-none}'"
     return
   fi
-  for f in "$SECT/library-stack.md|ships \\*\\*[a-z-]+ LibStub majors across [a-z-]+ files" \
-           "$INDEX|[a-z-]+ majors across [a-z-]+ files" \
-           "standards/EXECUTIVE_SUMMARY.md|[a-z-]+ LibStub majors across [a-z-]+ files"; do
+  for f in "$SECT/library-stack.md|ships \\*\\*($NUMW) LibStub majors across ($NUMW) files" \
+           "$INDEX|($NUMW) majors across ($NUMW) files" \
+           "standards/EXECUTIVE_SUMMARY.md|($NUMW) LibStub majors across ($NUMW) files"; do
     label=${f%%|*}; pat=${f#*|}
     text=$(grep -oE -- "$pat" "$label" | head -1)
     if [ -z "$text" ]; then
       fail libka0s-counts "$label states no LibKa0s count in the form '$pat'"
       n=$((n + 1)); continue
     fi
-    m=$(words_to_n "$(grep -oE '[a-z-]+ (LibStub )?majors' <<< "$text" | awk '{print $1}')")
-    x=$(words_to_n "$(grep -oE 'across [a-z-]+ files' <<< "$text" | awk '{print $2}')")
+    m=$(words_to_n "$(grep -oE "($NUMW) (LibStub )?majors" <<< "$text" | sed -E 's/^\*\*//; s/ (LibStub )?majors$//')")
+    x=$(words_to_n "$(grep -oE "across ($NUMW) files" <<< "$text" | sed -E 's/^across //; s/ files$//')")
     if [ "$m" != "$majors" ] || [ "$x" != "$files" ]; then
       fail libka0s-counts "$label says '$text' ($m majors, $x files); ../LibKa0s $tag ships $majors and $files"
       n=$((n + 1))
