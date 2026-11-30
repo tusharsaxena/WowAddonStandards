@@ -231,3 +231,15 @@ Blizzard's interface code — FrameXML and the `Blizzard_*` addons — is publis
 - A design, plan, review or doc that relies on such a symbol **SHOULD** cite it commit-pinned, `wow-ui-source@<sha>:path:line` — documentation-§6's form for citing another repo's code, pinned because Blizzard's files move every patch and an unpinned line number goes on reading as current while it points somewhere else.
 - The in-game export (`/console exportInterfaceFiles code`, written under the client's `BlizzardInterfaceCode/`) is an equivalent local source; a citation into it names the client build it was exported from in place of the `<sha>`.
 - A hook on a function absent from the source at the addon's interface version is a defect, not a style point: `hooksecurefunc` on a missing global raises at load, and a hook on a function Blizzard still defines but no longer calls never fires.
+
+### 10. Calling Blizzard handlers from addon code (MUST, v2.124.0)
+
+§2 binds secure-environment writes and §3 binds an addon that replaces a Blizzard frame. Neither names the commoner route to the same failure: addon code that **calls** a Blizzard function which then writes Blizzard's own state. Whatever Blizzard's code writes while it runs under the addon's call runs under the addon's taint, so a field written there is a tainted field, and the protected path that later reads it is blocked, in combat or out.
+
+- **MUST NOT** call, from insecure addon code (a `HookScript` or `hooksecurefunc` body, an event handler, an `OnClick` of the addon's own, a timer), a Blizzard handler or function that writes a Blizzard frame's fields or a Blizzard table that a protected path later reads. The measured case is a `PostClick` hook that called `EquipmentFlyoutPopoutButton_OnClick` and `EquipmentFlyout_Hide`: Blizzard's code then wrote `flyoutLocked`, `flyout.button`, `button.location` and `button.id` under the addon's taint, and an in-combat swap from the flyout was blocked on `PickupInventoryItem` (Ka0s Outfitter Reborn review 2026-11-29, F-001, tusharsaxena/OutfitterReborn#4).
+- **The player's own click on Blizzard's control is the untainted route.** Where the addon wants Blizzard's behavior, it leaves the player to trigger it on Blizzard's control, or reproduces the visible effect on frames it owns; it does not drive Blizzard's handler for them.
+- **Deferring the call does not untaint it.** A `C_Timer.After`, a `PLAYER_REGEN_ENABLED` replay or a next-frame `OnUpdate` still runs the Blizzard function under the addon's taint; §2's deferral answers lockdown, not taint.
+- **Reading is not this rule.** Calling a Blizzard getter that writes nothing, or hooking a handler with `hooksecurefunc` (which runs after it, never in its place), is allowed; skinning-§7's *No taint* binds the writes a skin would make itself.
+- **Verify the callee.** Whether a Blizzard function writes state is read in its source at the addon's interface version (§9), never assumed from its name: `_Hide` and `_OnClick` both wrote here.
+
+A breach is anti-pattern #131.

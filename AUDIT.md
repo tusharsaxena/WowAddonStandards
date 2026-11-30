@@ -440,6 +440,13 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      is the finding, graded by what it breaks (`hooksecurefunc` on a missing global raises at load).
      Never confirm a symbol from memory. An existing doc that cites no pin is not a finding: the
      section commenced with v2.101.0 and owes no retrofit.
+   - **Check no hook drives a Blizzard handler that writes Blizzard state (`events-frames-taint-§10`,
+     anti-pattern #131, v2.124.0).** In the bodies the previous check found, and in the addon's own
+     click handlers and timers, list every call to a Blizzard global function (a `Blizzard_*` or
+     FrameXML name, typically `*_OnClick`, `*_Hide`, `*_Show`, `*_Update`). For each, read the callee
+     in the UI source at the addon's interface version and file the call when it writes a Blizzard
+     frame's fields or a Blizzard table, citing the written field `wow-ui-source@<sha>:path:line`. A
+     deferred call is still the finding. A getter that writes nothing is not.
    - **Check the TOC's position annotations (`toc-file-§5`).** At every position in the listing
      (`# Core`, `# Defaults`, `# Modules`, `# Settings` and any other group), every line whose
      position is **load-bearing** under toc-file-§5's positional test — (a) a file-scope read of
