@@ -171,7 +171,7 @@ On a **tabbed** page (options-ui-§13) the tab label carries the section's name,
 
 **A tab that covers more than one subject MUST break it up with subsection headings, and those are NOT suppressed.** A subject is what the player is setting up (a bar, its background, its border), not a kind of widget: a tab holding a checkbox and a slider about one thing needs no heading. A tab holding bar rows, background rows and border rows is three subjects under one label, and a player scanning it has no way to tell where one ends. The heading is declared by the row, exactly as the section heading is — a `subgroup` field, drawn whenever it changes within a group — so a subsection is still never drawn by a builder, and the tab list is still derivable from `group` alone. A `subgroup` **MUST NOT** restate its tab's name, stems included (a *Pricing* subsection under an *AH price* tab restates it), and it **MUST NOT** be used to fake a second tab level: if a subsection wants its own tab, give it one.
 
-**A leading master switch MAY sit unheaded.** One row that turns everything below it on or off MAY lead the tab above its first subsection heading, with no heading of its own. It is the only row that may (U-05b).
+**A leading master switch MAY sit unheaded.** One row that turns everything below it on or off MAY lead the tab above its first subsection heading, with no heading of its own. It is the only **setting** row that may (U-05b). A `note` row that only explains that switch, such as §14's linked-instance hint (*Untick Link to <Source> above …*), MAY sit unheaded directly under it, because the hint's "above" is true only there; any other note row sits under the heading of the subject it explains (v2.124.0).
 
 **A one-row subsection SHOULD merge** into a neighbor, unless its heading says something the row's label does not (a *Session* heading over a session-only row) (U-05c).
 
@@ -382,7 +382,7 @@ So the band **MUST** carry the identity controls — the picker, and the create 
 
 What the band and its `General` escape carry is held to these rules as well:
 
-- **Linked instances use one vocabulary (SHOULD).** A *Link to <Source>* checkbox, a *Copy from <Source>* button and, on the linked instance's tabs, the hint "Linked to <Source>. Untick Link to <Source> above to give this unit its own look.", with *unit* the band picker's noun (U-08c, XC-15).
+- **Linked instances use one vocabulary (SHOULD).** A *Link to <Source>* checkbox, a *Copy from <Source>* button and, on the linked instance's tabs, the hint "Linked to <Source>. Untick Link to <Source> above to give this unit its own look.", with *unit* the band picker's noun (U-08c, XC-15). The hint is a `note` row placed directly under the *Link to <Source>* switch; where that switch leads the tab unheaded, the hint sits unheaded with it (§7, U-05b).
 - **A stored per-instance lock is one of the instance's acts.** It goes in the band or on the `General` escape with the other acts, labeled per options-ui-§21 (*Lock this <noun>*), never on a size or position tab (U-08e).
 - **Acts beside the picker on one row (recorded).** `O.PageBanner` draws the picker and at most one `action`. A band holding the picker and further acts on one row is one `O.PageHeader` block with the picker inside it (this section's at-most-one-block rule). A banner arm taking several acts is an open evolution, not ruled at v2.88.0.
 
