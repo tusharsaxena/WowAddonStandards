@@ -476,7 +476,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        `LibKa0s-Compat-1.0` (`grep -rnE 'WOW_PROJECT_|GetBuildInfo' --include='*.lua' .`, `libs/` and
        `tests/_kit/` excluded; anti-patterns #113, #114, #117); every per-client feature carries a `clients`
        declaration or a `Compat.ForClient` gate at registration and none is registered and then hidden
-       (`clients-§4`, #115) and `docs/ARCHITECTURE.md` carries the per-client feature table; seed lists are
+       (`clients-§4`, #115) and `docs/ARCHITECTURE.md` carries the per-client feature table (or
+       `docs/module-map.md` does, where *Module Map* has spilled, documentation-§3); seed lists are
        two lists picked once through `ClientKey()` (`clients-§5`, #116); the suite is green under both kit
        profiles (`KA0S_KIT_CLIENT`, `clients-§6`) and `docs/smoke-tests.md` covers both clients; the README
        badge and supported-clients line name both (`documentation-§1`).

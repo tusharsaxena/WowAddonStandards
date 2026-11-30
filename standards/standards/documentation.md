@@ -382,7 +382,9 @@ both stated as thresholds because "keep it short" demonstrably did not hold:
   owner module and every writer: once the section spills, they are complete in `schema.md` and the
   hub keeps the summary and the one link. The names have **one home**, the hub section or the doc it
   spills to, and are never split across the two; a list half in each is a doc-only MUST failure, the
-  same as an unnamed writer.
+  same as an unnamed writer. For *Module Map* that is clients-§4's per-client feature table, which
+  spills whole to `module-map.md` with the rest of the section (v2.124.0); a ported addon's table
+  alone can exceed the 60 lines, so it is never a reason to keep the section in the hub.
 - **The whole file SHOULD stay under roughly 400 lines.** A hub past that has stopped being an index.
 
 Both numbers are approximate on purpose — the failure they catch is 1071 lines, not 412 — and an audit
