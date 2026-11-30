@@ -191,13 +191,16 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      #     libs/ payload, is client-bound and pins CRLF; a repo with neither pins LF. Step 1 resolved
      #     the repo's kind against those same two questions, so the discriminator is in hand --
      #     and a documentation-and-tooling repo is exactly the 'neither' case, pinning LF.
-     grep -n '^\* text=auto eol=\(crlf\|lf\)$' .gitattributes
+     #     (b) to (d) strip CR first: a client-bound repo's .gitattributes is itself CRLF, and a
+     #     pattern ending in `$` never matches a line ending in `\r`, so a correct file would print
+     #     nothing and read as missing.
+     tr -d '\r' < .gitattributes | grep -n '^\* text=auto eol=\(crlf\|lf\)$'
 
      # (c) the shebang carve-outs, both mandatory in BOTH kinds (line-endings-§3)
-     grep -nE '^\*\.(sh|py) text eol=lf$' .gitattributes
+     tr -d '\r' < .gitattributes | grep -nE '^\*\.(sh|py) text eol=lf$'
 
      # (d) binaries marked (line-endings-§4)
-     grep -c ' binary$' .gitattributes
+     tr -d '\r' < .gitattributes | grep -c ' binary$'
 
      # (e) does the WORKING TREE actually agree with the declared pin? ONE number.
      # the path arrives as "$1" (positional), never spliced into the script text
