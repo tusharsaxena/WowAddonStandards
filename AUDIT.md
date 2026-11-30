@@ -465,6 +465,12 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      not the MUST — grade it accordingly. Do **not** file the within-`core/` sequence itself as a
      deviation: dependency-correct order with its load-bearing positions declared is compliant,
      whatever the sequence (`layout-§1`).
+   - **Check every path a TOC comment names (`toc-file-§5`, v2.125.0).** Where the addon vendors
+     test-kit revision 68 (`LibKa0s v1.123.0`)+, `tests/run.lua` declares
+     `{ name = "test_toc_paths", dir = "tests/_kit/" }` and the suite is green; a missing
+     declaration or a red suite is the finding. On an older kit, read each comment line of the
+     root `.toc` for a `core\`, `modules\` or `settings\` path and confirm it with
+     `git ls-files`; a stale one there is a re-vendor item, not a finding.
    - **`## IconTexture` MUST name the addon's own logo (`toc-file-§1`, `layout-§4`).** Read the
      field. An **absent** field is a finding against **`toc-file-§1`'s MUST** — the field is required
      and there is nothing there to point anywhere. A field that is **present and points at the wrong
@@ -1342,6 +1348,15 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        its display and draws the settings mark, and no host `tooltipPlace` hook places the strip's
        own tooltip (`grep -rn 'tooltipPlace' --include='*.lua' . | grep -v '/libs/'`): a strip
        breaking either with no register row is #122. Below that tag the strip is a re-vendor item.
+       From v2.125.0 the strip's close is optional (owner ruling Q5 of 2026-12-01): a `DragHandle`
+       with no `onClose` is not a finding, and one that passes it still hides or disables.
+       Then, where a display has adopted the anchor's place spec (`grep -rn 'place *= *{'
+       --include='*.lua' . | grep -v '/libs/'`, `LibKa0s v1.123.0`+), check it against
+       standalone-windows, *The unlock anchor* (v2.125.0): an `extent` that measures the
+       display, no `side` override against the growth without a reason in a comment, the test
+       strip docked with `dock = "anchor"`, an `onDrop` that saves the record as given, and
+       no `snap` unless the host chose it. A display not yet on the place spec is not graded
+       under it.
        Then read every unlock strip's right-click (v2.118.0): where the addon vendors
        `LibKa0s v1.111.0`+, a `DragHandle` passes no `onRightClick`, or one that calls the same
        function as its settings mark (`grep -rn 'onRightClick' --include='*.lua' . | grep -v '/libs/'`,
