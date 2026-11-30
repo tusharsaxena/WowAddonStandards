@@ -191,13 +191,16 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      #     libs/ payload, is client-bound and pins CRLF; a repo with neither pins LF. Step 1 resolved
      #     the repo's kind against those same two questions, so the discriminator is in hand --
      #     and a documentation-and-tooling repo is exactly the 'neither' case, pinning LF.
-     grep -n '^\* text=auto eol=\(crlf\|lf\)$' .gitattributes
+     #     (b) to (d) strip CR first: a client-bound repo's .gitattributes is itself CRLF, and a
+     #     pattern ending in `$` never matches a line ending in `\r`, so a correct file would print
+     #     nothing and read as missing.
+     tr -d '\r' < .gitattributes | grep -n '^\* text=auto eol=\(crlf\|lf\)$'
 
      # (c) the shebang carve-outs, both mandatory in BOTH kinds (line-endings-§3)
-     grep -nE '^\*\.(sh|py) text eol=lf$' .gitattributes
+     tr -d '\r' < .gitattributes | grep -nE '^\*\.(sh|py) text eol=lf$'
 
      # (d) binaries marked (line-endings-§4)
-     grep -c ' binary$' .gitattributes
+     tr -d '\r' < .gitattributes | grep -c ' binary$'
 
      # (e) does the WORKING TREE actually agree with the declared pin? ONE number.
      # the path arrives as "$1" (positional), never spliced into the script text
@@ -257,8 +260,12 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
 
      # (b) EVERY root dot-entry present in the repo is accounted for. The enumeration in (a) goes
      #     stale the moment a new tool writes a new dot-directory; this one cannot.
+     #     A self-ignoring tool cache (its own .gitignore reads `*`: .pytest_cache, .ruff_cache) is
+     #     never tracked and owes no line (packaging, v2.124.0), so it is skipped -- unless tracked.
      for e in .[!.]*; do
        [ -e "$e" ] || continue
+       [ -f "$e/.gitignore" ] && [ "$(tr -d '\r' < "$e/.gitignore" | grep -v '^#' | grep -v '^$')" = '*' ] \
+         && [ -z "$(git ls-files -- "$e" | head -1)" ] && continue
        grep -q "^  - $e\b" .pkgmeta || echo "UNACCOUNTED — $e"
      done
 
@@ -433,6 +440,13 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      is the finding, graded by what it breaks (`hooksecurefunc` on a missing global raises at load).
      Never confirm a symbol from memory. An existing doc that cites no pin is not a finding: the
      section commenced with v2.101.0 and owes no retrofit.
+   - **Check no hook drives a Blizzard handler that writes Blizzard state (`events-frames-taint-§10`,
+     anti-pattern #131, v2.124.0).** In the bodies the previous check found, and in the addon's own
+     click handlers and timers, list every call to a Blizzard global function (a `Blizzard_*` or
+     FrameXML name, typically `*_OnClick`, `*_Hide`, `*_Show`, `*_Update`). For each, read the callee
+     in the UI source at the addon's interface version and file the call when it writes a Blizzard
+     frame's fields or a Blizzard table, citing the written field `wow-ui-source@<sha>:path:line`. A
+     deferred call is still the finding. A getter that writes nothing is not.
    - **Check the TOC's position annotations (`toc-file-§5`).** At every position in the listing
      (`# Core`, `# Defaults`, `# Modules`, `# Settings` and any other group), every line whose
      position is **load-bearing** under toc-file-§5's positional test — (a) a file-scope read of
@@ -473,7 +487,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        `LibKa0s-Compat-1.0` (`grep -rnE 'WOW_PROJECT_|GetBuildInfo' --include='*.lua' .`, `libs/` and
        `tests/_kit/` excluded; anti-patterns #113, #114, #117); every per-client feature carries a `clients`
        declaration or a `Compat.ForClient` gate at registration and none is registered and then hidden
-       (`clients-§4`, #115) and `docs/ARCHITECTURE.md` carries the per-client feature table; seed lists are
+       (`clients-§4`, #115) and `docs/ARCHITECTURE.md` carries the per-client feature table (or
+       `docs/module-map.md` does, where *Module Map* has spilled, documentation-§3); seed lists are
        two lists picked once through `ClientKey()` (`clients-§5`, #116); the suite is green under both kit
        profiles (`KA0S_KIT_CLIENT`, `clients-§6`) and `docs/smoke-tests.md` covers both clients; the README
        badge and supported-clients line name both (`documentation-§1`).
@@ -718,7 +733,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        text — **`Ka0s <Name>`** (`launcher-§1`). An ad-hoc spelling with the brand dropped, the
        folder name, or the TOC's `## Title` (which may carry color escapes) is **anti-pattern #84**.
        The tell is a `label` field wired to `GetAddOnMetadata(..., "Title")`, or a literal whose
-       spelling differs from the addon's own README H1.
+       spelling differs from the addon's own README H1, with `Ka0s ` put back first where the H1
+       drops the brand (documentation-§1, v2.124.0).
      - **No broker toggle.** A setting that enables or disables the broker object is a finding
        (`launcher-§1`). The minimap button's row is the only visibility control.
      - **The status tooltip** (`launcher-§1`, new in v2.66.0). Read the addon's `LibKa0s` tag
