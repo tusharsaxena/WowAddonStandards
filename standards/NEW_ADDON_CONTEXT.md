@@ -1256,7 +1256,9 @@ its directory like every kit suite, `{ name = "test_diagnostics_contract", dir =
 (debug-logging-§14). The addon's own suite adds its domain sections. The same goes for the kit's
 gate over the complexity suite's sanitizer, `{ name = "test_lizard_sighted", dir = "tests/_kit/" }`
 (automated-tests-§3, from kit revision 35): it needs no facts about this addon, and the inventory
-check fails the run until it is declared.
+check fails the run until it is declared. From kit revision 68 (LibKa0s v1.123.0) the same holds for
+the TOC-comment path gate, `{ name = "test_toc_paths", dir = "tests/_kit/" }` (toc-file-§5), which
+fails on a TOC comment naming a path that does not exist.
 
 Local toolchain (the full list, with `lizard` and its `pipx` workaround, is the root
 `DEPENDENCIES.md` — see its starter snippet below):

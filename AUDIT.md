@@ -1344,12 +1344,12 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        footer window control is graded only where the addon's `docs/ARCHITECTURE.md` →
        `## Documented deviations` carries no row naming the window and the mark; with a row it is a
        ratified waiver, and without one the finding is the missing row (#120). Where the addon
-       vendors `LibKa0s v1.107.0`+, every `DragHandle` passes a close handler that hides or disables
-       its display and draws the settings mark, and no host `tooltipPlace` hook places the strip's
+       vendors `LibKa0s v1.107.0`+, every `DragHandle` draws the settings mark, any close it passes
+       (`onClose`) hides or disables its display, and no host `tooltipPlace` hook places the strip's
        own tooltip (`grep -rn 'tooltipPlace' --include='*.lua' . | grep -v '/libs/'`): a strip
-       breaking either with no register row is #122. Below that tag the strip is a re-vendor item.
-       From v2.125.0 the strip's close is optional (owner ruling Q5 of 2026-12-01): a `DragHandle`
-       with no `onClose` is not a finding, and one that passes it still hides or disables.
+       breaking any of these with no register row is #122. The close itself is optional from
+       v2.125.0 (owner ruling Q5 of 2026-12-01), so a `DragHandle` with no `onClose` is not a
+       finding. Below that tag the strip is a re-vendor item.
        Then, where a display has adopted the anchor's place spec (`grep -rn 'place *= *{'
        --include='*.lua' . | grep -v '/libs/'`, `LibKa0s v1.123.0`+), check it against
        standalone-windows, *The unlock anchor* (v2.125.0): an `extent` that measures the
