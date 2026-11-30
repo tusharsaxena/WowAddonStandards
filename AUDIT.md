@@ -721,7 +721,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        text — **`Ka0s <Name>`** (`launcher-§1`). An ad-hoc spelling with the brand dropped, the
        folder name, or the TOC's `## Title` (which may carry color escapes) is **anti-pattern #84**.
        The tell is a `label` field wired to `GetAddOnMetadata(..., "Title")`, or a literal whose
-       spelling differs from the addon's own README H1.
+       spelling differs from the addon's own README H1, with `Ka0s ` put back first where the H1
+       drops the brand (documentation-§1, v2.124.0).
      - **No broker toggle.** A setting that enables or disables the broker object is a finding
        (`launcher-§1`). The minimap button's row is the only visibility control.
      - **The status tooltip** (`launcher-§1`, new in v2.66.0). Read the addon's `LibKa0s` tag

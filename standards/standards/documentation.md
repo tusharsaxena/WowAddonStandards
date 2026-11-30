@@ -50,7 +50,7 @@ Real HTML a README uses deliberately (`<br>` in a table cell, `<code>`, `<strong
 
 Every Ka0s `README.md` **MUST** follow one structure so all addons read identically. Reference implementation (in the collection): the consumables & macro manager's README. Sections in **this exact order**:
 
-1. **H1 title** — `# Ka0s <Name>`. **MUST**.
+1. **H1 title** — `# Ka0s <Name>`. **MUST**. The H1 **MAY** drop the brand, `# <Name>`, where the TOC `## Title` and the launcher's `label` both carry the full brand `Ka0s <Name>` (toc-file-§1, launcher-§1): the page is already reached through the brand, and an H1 is a heading, not an identity. `<Name>` is the same name in all three, so the H1 is the brand with only `Ka0s ` removed, never a different spelling (owner ruling R6-NAME of 2026-11-04 for Ka0s Drop Watcher, generalized in v2.124.0).
 2. **Badge row** — a fixed set of five shields.io badges, in **this exact order**, matching these canonical templates verbatim (label casing, colors, and `%2F`-encoding included). **MUST**. Reference implementation (in the collection): the loot-history browser's README badge row.
 
    | # | Badge | Canonical Markdown template | Kind |
