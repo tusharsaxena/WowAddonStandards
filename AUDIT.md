@@ -260,8 +260,12 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
 
      # (b) EVERY root dot-entry present in the repo is accounted for. The enumeration in (a) goes
      #     stale the moment a new tool writes a new dot-directory; this one cannot.
+     #     A self-ignoring tool cache (its own .gitignore reads `*`: .pytest_cache, .ruff_cache) is
+     #     never tracked and owes no line (packaging, v2.124.0), so it is skipped -- unless tracked.
      for e in .[!.]*; do
        [ -e "$e" ] || continue
+       [ -f "$e/.gitignore" ] && [ "$(tr -d '\r' < "$e/.gitignore" | grep -v '^#' | grep -v '^$')" = '*' ] \
+         && [ -z "$(git ls-files -- "$e" | head -1)" ] && continue
        grep -q "^  - $e\b" .pkgmeta || echo "UNACCOUNTED — $e"
      done
 
