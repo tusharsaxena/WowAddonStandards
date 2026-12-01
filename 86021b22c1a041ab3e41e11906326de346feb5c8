@@ -1,0 +1,42 @@
+Independent review of STD-01 (workflow wf_ea5a0d32-79b), must-fix 0
+
+I reviewed STD-01 on WowAddonStandards feat/2026-11-30-libka0s-112-125. Only 86021b2 is in scope: the other two "STD-01: " commits in history (2d7a05f, dcc08d4) belong to earlier runs and are already merged.
+
+**Claims checked against the LibKa0s branch head (39f6a964).** All of these match the source and the v1.123.0 CHANGELOG block:
+- Counts: 29 majors and 105 files (tests/majors.lua and LibKa0s/LibKa0s.xml). Options has 24 files and Widgets 11. TooltipBlock loads after Tooltip.lua, WidgetsDragPlace after WidgetsBar, OptionsIconChooser after OptionsMedia.
+- Minors: TooltipBlock 1, Tooltip 2, CorePixel 2, Feed 2, FeedModel 4, WidgetsHeader 3, WidgetsDragHandle 18, Widgets 31, WidgetsDragPlace 1, OptionsSwitch 2, Options 39, IconBrowser 3. Test kit is at revision 68.
+- TooltipBlock: the API names, "LibStub only", and "promoted from Item Search and Loot History".
+- Tooltip helpers: the PlaceOr, FollowGrowth, HideFor and ShowLines signatures, and "twelve addons".
+- Feed: onClose and its four reasons, NUDGE_MAX 600 and NUDGE_LIMIT.
+- Header: SetBadge, texCoord/SetArt and shown/SetShownState.
+- shownWhen all.
+- IconBrowser: IB.Resolve, ValidFileId, fileIdOnly, Lease and FALLBACK_ICON; O.IconChooser(ctx, spec, parent) and spec.lease.
+- Unlock anchor: place = {extent, grow, side, onDrop, snap}, DropRecord, ApplyDropRecord, SnapNearest, SnapRect, DRAG_PLACE and dock="anchor". Width is the larger of the display and the label, and the width is not re-measured in combat.
+- toc_paths behavior: `#` and `##` lines, either slash direction, case-insensitive, and a glob resolves on one match.
+- BankLedger.toc:64 and PanelMaster.toc:77 do name modules/DebugLog.lua.
+
+**#120 amendments.** They match the EXECUTION_RECORD rulings Q1 to Q8: the close is optional (Q5), the anchor goes under the display only when it grows up (compound growth decides by its vertical part, Q4), the strip sits beyond the anchor, drops are free with opt-in snap and only a screen clamp (Q7), right-click opens the page and instance with no tab required (Q8), and only displays already on DragHandle are covered (Q6). The look is unchanged (Q1 to Q3).
+
+**Ripple.** Complete per the repo's CLAUDE.md: the version stamps in all four places, the v2.124.0 entry moved verbatim into standards/CHANGELOG.md, and the CLAUDE.md doc-set "As of" stamp.
+
+**Gate.** In the live checkout, scripts/check-standard.sh exits 1, but only on libka0s-counts. The cause is that ../LibKa0s's newest tag is still v1.122.0 (28 majors, 102 files). This is expected, and the commit message says so. I re-ran it in a throwaway clone pair with the branch head tagged v1.123.0, and it exits 0 with all 8 checks passing (2640 citations resolve, no dangling or out-of-range §N). This holds only if the standard merges after the v1.123.0 tag is cut.
+
+Two minor consistency problems remain, listed below.
+
+Problems:
+[
+ {
+  "file": "standards/NEW_ADDON_CONTEXT.md",
+  "line": 1257,
+  "severity": "should-fix",
+  "what": "The scaffold pack is where the substance lives (CLAUDE.md: the playbooks are thin and defer to NEW_ADDON_CONTEXT). Its paragraph listing the kit suites a new addon declares by kit directory still names only test_diagnostics_contract and test_lizard_sighted. It never adds `{ name = \"test_toc_paths\", dir = \"tests/_kit/\" }` (kit revision 68, toc-file-\u00a75), even though NEW_ADDON.md:352 now says test_toc_paths is wired too. As a result, the pack and the playbook disagree about which kit suites a new addon on LibKa0s v1.123.0 wires."
+ },
+ {
+  "file": "AUDIT.md",
+  "line": 1347,
+  "severity": "should-fix",
+  "what": "The step still says \"every `DragHandle` passes a close handler that hides or disables its display ... a strip breaking either with no register row is #122\". The edit then adds a separate sentence saying the close is optional from v2.125.0. The old wording should have been changed, not left standing with an override after it. As it reads, the step tells the auditor to file #122 for a missing close and then tells them not to. Reword it to match standalone-windows and anti-pattern #122: the settings mark is required, the close is optional, and a close that is passed must hide or disable the display."
+ }
+]
+
+Fix round: 5ebbee4 STD-01: review fixes
