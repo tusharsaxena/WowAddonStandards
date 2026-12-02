@@ -1192,7 +1192,8 @@ local LIB_FILES = {
   "libs/LibKa0s/Pool.lua", "libs/LibKa0s/Item.lua",
   "libs/LibKa0s/ForeverDB.lua",                                            -- from v1.114.0
   "libs/LibKa0s/Feed.lua", "libs/LibKa0s/FeedModel.lua",                  -- from v1.121.0
-  "libs/LibKa0s/FeedRow.lua", "libs/LibKa0s/FeedInput.lua",              -- from v1.121.0
+  "libs/LibKa0s/FeedRow.lua", "libs/LibKa0s/FeedRowFit.lua",             -- the second from v1.124.0
+  "libs/LibKa0s/FeedInput.lua", "libs/LibKa0s/FeedPreview.lua",          -- the second from v1.124.0
   "libs/LibKa0s/Media.lua",
   "libs/LibKa0s/Widgets.lua", "libs/LibKa0s/WidgetsReorder.lua",          -- the second from v1.66.0
   "libs/LibKa0s/WidgetsDragHandle.lua",
