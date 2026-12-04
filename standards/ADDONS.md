@@ -35,6 +35,7 @@ Each addon lives in its own repository, as a **sibling folder** next to this rep
 | Ka0s Quick Comms | `../../QuickComms/` | https://github.com/tusharsaxena/QuickComms | Retail · Forever | Enabled · Locked · Test mode · Show window (its Comms Pads) | test | none |
 | Ka0s Range Master | `../../RangeMaster/` | https://github.com/tusharsaxena/RangeMaster | Retail · Forever | Enabled · Locked · Test mode · Sim mode | test | next to Test mode |
 | Ka0s Character Ledger | `../../CharacterLedger/` | https://github.com/tusharsaxena/CharacterLedger | Forever | Enabled · Locked · Test mode · Sim mode · Show window (the Professions window) · Journal | test | next to Test mode |
+| Ka0s TradeCraft | `../../TradeCraft/` | https://github.com/tusharsaxena/TradeCraft | Forever | Enabled · Locked (the mats bar) · Test mode · Show window (the Mats tree) · Mats bar | test | none |
 | Ka0s WhatGroup | `../../WhatGroup/` | https://github.com/tusharsaxena/WhatGroup | Retail | Enabled · Locked · Test mode · Show window (the group popup) | test | none |
 
 **The Clients column is normative input to an audit, not decoration** (v2.103.0). It is the single source of truth that
