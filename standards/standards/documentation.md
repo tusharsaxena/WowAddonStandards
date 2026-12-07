@@ -296,6 +296,7 @@ rather than inventing one.
 | `docs/slash-dispatch.md` | `NS.COMMANDS` carries **eight or more** commands, or **any** subcommand tree |
 | `docs/midnight-quirks.md` | the roster's **Clients** value includes **Retail** (`Retail · Forever`, `Retail`, `Retail (port pending)`; clients-§2), which is every addon but a `Forever` one. It carries the Retail catalog, client-quirks, as a vendored block, written and replaced by `/dev-copilot:wow-revendor-standards` (client-quirks-§1), above the addon's own section, which holds the addon's own Retail workarounds and may be empty. From v2.102.0 to v2.116.0 it was required in every addon; before v2.102.0 the trigger was *at least one workaround of its own*, and an addon that recorded *Not applicable* under that trigger owes the file. In a `Forever` addon it is a retired name (below) |
 | `docs/forever-quirks.md` | the roster's **Clients** value includes **Forever** (`Retail · Forever`, `Forever`; clients-§2), from v2.117.0. It carries the Forever catalog, forever-quirks, as a vendored block, written and replaced the same way (forever-quirks-§1), above the addon's own section, which holds the addon's own Forever workarounds and may be empty. A dual-client addon carries both quirks files and files each finding under the client it was measured on |
+| `docs/forever-probes.md` | the roster's **Clients** value includes **Forever** **and** the addon carries at least one **unanswered** WoW Forever probe — a client behavior its code assumes or guards against that the owner has not yet measured in game (v2.127.0). One entry per probe: the verb to type (slash-commands-§2's `probe`, or the steps), what to read, the code's safe default until the answer lands, and a `Result:` line **only the owner fills**, with the date and the client build; an agent never fills a result. The own section of `docs/forever-quirks.md` cites the sheet rather than carrying the probes inline, an answered entry stays on the sheet as its record, and a result that contradicts the default becomes a finding in the own section (forever-quirks-§1). An addon that has never carried an unanswered probe records the row *Not applicable*. *Why:* four ported addons kept this sheet in one shape under one name while the standard named neither, and a fifth followed a different template (harvest 2026-12-07, P-11 b) |
 | `docs/compat-layer.md` | a **present** compat family (`core/Compat.lua` and any `core/Compat<Topic>.lua`, compat) publishes **three or more** addon-specific shims beyond what `LibKa0s` supplies, counted across every family file; an addon compat's applicability condition exempts ships no `core/Compat.lua` and the trigger has not fired |
 | `docs/message-bus.md` | the addon defines **more than ten** distinct messages |
 | `docs/profiles.md` | AceDB profiles are **user-visible** (a profile control ships in the options UI) |
@@ -412,7 +413,12 @@ single-repo work, and a new file in it is named by its date and topic: a design 
 `docs/superpowers/plans/<YYYY-MM-DD>-<topic>.md`, each dated the day it is written, with `<topic>` in
 lowercase kebab case; research a spec rests on **MAY** sit in `docs/superpowers/research/`. A plan is
 paired with its spec by the shared `<topic>`. Files already in the store are history and are **not**
-renamed. *Why.* Sixteen of the seventeen addons keep the store, and on 2026-11-06 110 of their 121 specs
+renamed. **A pair that breaks the shape is reported once (v2.127.0)**: by the first audit after it is
+written, as a SHOULD the next pair fixes; from then on it is history like any older file, and no later
+audit files it again (`AUDIT.md` reads only store files newer than the previous audit's date). *Why:*
+a mismatched pair written after v2.102.0 could never be fixed, since renaming is forbidden, so the same
+finding recurred at every audit date and one audit proposed the forbidden rename as its fix (harvest
+2026-12-07, P-08). *Why.* Sixteen of the seventeen addons keep the store, and on 2026-11-06 110 of their 121 specs
 and 141 of their 167 plans already followed this shape, which is also the one the collection's
 cross-repo planning workspace prescribes for single-repo work. The outliers are the ones a later reader
 cannot date or pair (`harvests/2026-11-06/02_FINDINGS.md`, F9-01).

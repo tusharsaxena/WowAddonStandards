@@ -535,6 +535,10 @@ An addon that has adopted it:
   the player asked for by name, and losing it is worse than reading it in chat.
 - The diagnostics report keeps §14's own helper and its own pointer line; it is a report under this
   section's definition and already routes as the ruling says.
+- The client probe, `/<slash> probe` (slash-commands-§2, v2.127.0), is a report under this section's
+  definition: its read-out goes to the console through `D:Report`, with the one pointer line, and
+  what it records across a session goes under `db.global.probe`, never in a SavedVariables global of
+  its own.
 
 **Tested.** The addon's suite **MUST** carry, per report verb or once against the shared shape: the
 report lands with the logging flag off and leaves it off, the console is revealed, exactly one chat

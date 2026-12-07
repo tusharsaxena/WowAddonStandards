@@ -34,8 +34,9 @@ Everything lands under the audited addon's own repo, in a single dated folder un
 ```
 
 The folder is **flat** — one addon per repo, so there are no per-addon subfolders. `<YYYY-MM-DD>` is
-the run date; if a folder for today already exists, either append to that run or start tomorrow's —
-never overwrite a prior run.
+the run date. **If a folder for today already exists, the new run goes to `<YYYY-MM-DD>-2/`** (then
+`-3/`, and so on) — never write into, append to or overwrite a prior run (audit-review-history,
+v2.127.0). Bundles already written under another suffix stay as written: they are frozen.
 
 ### Deviation IDs
 
@@ -121,12 +122,14 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
    Step 5's impact table governs every grade this step files; no check below hard-codes a grade
    that overrides it.
    - **Check the documentation shape against documentation-§3's tier model — it is a directory
-     listing, so measure it rather than reading prose.** Six checks, and all six are mechanical:
+     listing, so measure it rather than reading prose.** Seven checks, and all seven are mechanical:
      (a) **Tier 1 present**, under exactly those names — `scope.md`, `module-map.md`, `schema.md`,
      `settings-panel.md`, `data-flow.md`, `common-tasks.md`; a missing one is a MUST failure.
      (b) **Tier 2 accounted for** — for each of `slash-dispatch.md`, `midnight-quirks.md`, `forever-quirks.md`,
      `compat-layer.md`, `message-bus.md`, `profiles.md`, `debug.md`, `perf-analysis/README.md`,
-     `known-limitations.md`, `taint.md`, evaluate
+     `known-limitations.md`, `taint.md`, `forever-probes.md` (v2.127.0: Clients includes Forever and
+     a probe is unanswered; a sheet whose `Result:` line was filled by anyone but the owner is a
+     MUST deviation), evaluate
      the trigger **against the code** (count `NS.COMMANDS`, count distinct messages, count the lines
      of the hub's Known Limitations and Taint Notes sections, count the shims
      a **present** compat family (`core/Compat.lua` plus any `core/Compat<Topic>.lua`) publishes, summed
@@ -179,6 +182,13 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      four older ones); Overview and the two registers never spill. A spilled Settings Schema keeps
      its naming obligations, now met in `docs/schema.md`: read the names there, and file a list
      split between the hub and `schema.md` rather than complete in one of them.
+     (g) **The `docs/superpowers/` shape, once per pair** (documentation-§3, *The shape of
+     `docs/superpowers/`*, v2.127.0). Read only the store files **newer than the previous audit's
+     date** (the newest `docs/audits/<date>/` folder; every file when there is none): a spec not named
+     `specs/<YYYY-MM-DD>-<topic>-design.md`, a plan not named `plans/<YYYY-MM-DD>-<topic>.md`, or a
+     plan whose `<topic>` matches no spec, is a SHOULD deviation the **next** pair fixes. A pair an
+     earlier audit already reported, or one older than that audit, is history and is not filed again,
+     and the fix is **never** a rename: files in the store are not renamed.
    - **Check the line-ending policy by running the commands, not by reading the file
      (`line-endings`).** Five checks, all mechanical, and the last one is the one that fails in
      practice:
@@ -245,35 +255,43 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      playbook itself could not see until v2.63.0, so no bundle has ever reported it:
 
      ```sh
-     # (a) the named dev-only entries are ignored. FOUR of them are conditional — `tools`,
-     #     `media/screenshots`, `.claude` and `.superpowers`: the ignore is owed only by a repo that
-     #     HAS the folder, and a line for a folder that is not there asserts something false
-     #     (packaging).
-     entries=".luacheckrc .pkgmeta .gitignore .gitattributes docs tests _dev"
+     # A root dot-directory git does not track -- no `git ls-files` entry under it, and nothing
+     # under it that a .gitignore (its own, a nested one, or the repo's) leaves visible -- owes no
+     # line (packaging, v2.124.0, widened to its reason in v2.127.0). Ask git, never `[ -d ]`.
+     untracked_ignored() {
+       [ -z "$(git ls-files -- "$1" | head -1)" ] \
+         && [ -z "$(git ls-files --others --exclude-standard -- "$1" | head -1)" ]
+     }
+
+     # (a) the named dev-only entries are ignored. CLAUDE.md and DEPENDENCIES.md are unconditional
+     #     (v2.127.0: the root docs that are not for players). FOUR entries are conditional --
+     #     `tools`, `media/screenshots`, `.claude` and `.superpowers`: the ignore is owed only by a
+     #     repo that HAS the folder (and, for the two dot-directories, tracks it).
+     entries=".luacheckrc .pkgmeta .gitignore .gitattributes docs tests _dev CLAUDE.md DEPENDENCIES.md"
      [ -d tools ] && entries="$entries tools"
      [ -d media/screenshots ] && entries="$entries media/screenshots"
-     [ -d .claude ] && entries="$entries .claude"
-     [ -d .superpowers ] && entries="$entries .superpowers"
+     for e in .claude .superpowers; do
+       [ -e "$e" ] && ! untracked_ignored "$e" && entries="$entries $e"
+     done
      for e in $entries; do
        grep -q "^  - $e\b" .pkgmeta || echo "NOT IGNORED — $e"
      done
 
      # (b) EVERY root dot-entry present in the repo is accounted for. The enumeration in (a) goes
-     #     stale the moment a new tool writes a new dot-directory; this one cannot.
-     #     A self-ignoring tool cache (its own .gitignore reads `*`: .pytest_cache, .ruff_cache) is
-     #     never tracked and owes no line (packaging, v2.124.0), so it is skipped -- unless tracked.
+     #     stale the moment a new tool writes a new dot-directory; this one cannot. An untracked,
+     #     git-ignored dot-directory is skipped -- unless tracked.
      for e in .[!.]*; do
        [ -e "$e" ] || continue
-       [ -f "$e/.gitignore" ] && [ "$(tr -d '\r' < "$e/.gitignore" | grep -v '^#' | grep -v '^$')" = '*' ] \
-         && [ -z "$(git ls-files -- "$e" | head -1)" ] && continue
+       [ "$e" = .git ] && continue
+       [ -d "$e" ] && untracked_ignored "$e" && continue
        grep -q "^  - $e\b" .pkgmeta || echo "UNACCOUNTED — $e"
      done
 
-     # (c) the mirror of (a)'s gate: a CONDITIONAL entry ignored while its folder is absent. (a)
-     #     drops each of these the moment `[ -d ]` fails, so the false line its own comment warns
-     #     about is the one case neither (a) nor (b) can reach — (b) walks what is on disk, and
-     #     this line names what is not.
-     for e in tools .claude .superpowers; do
+     # (c) the mirror of (a)'s gate: `tools` ignored while the folder is absent. (a) drops it the
+     #     moment `[ -d ]` fails, so the false line its own comment warns about is the one case
+     #     neither (a) nor (b) can reach. Since v2.127.0 a `.claude` or `.superpowers` line for a
+     #     directory absent from disk is NOT a false claim (packaging), so (c) reads `tools` alone.
+     for e in tools; do
        [ -d "$e" ] && continue
        grep -q "^  - $e\b" .pkgmeta && echo "FALSE CLAIM — $e ignored, no such directory"
      done
@@ -286,6 +304,11 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      tooling directory inside the packaged AddOn, which is what (b) was added for after five addons
      shipped one and prose alone had already failed to stop it.
 
+     (a)'s two unconditional doc lines (v2.127.0) fire, at that version, in the three addons
+     scaffolded from the template before it named them — Ka0s Item Search, Ka0s Character Ledger
+     and Ka0s TradeCraft; grade a miss by step 5's table (a player-facing download carrying an
+     agent brief and a toolchain contract) inside the same single finding.
+
      (c) costs nothing at package time — an ignore line for an absent path never changes a
      downloaded byte — which is exactly why no build ever contradicts it and why it survives. What
      it costs is a reader, who cannot tell a forward declaration from a mistake, and two audits have
@@ -296,7 +319,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      `.superpowers` — so a run that prints nothing here is the expected result in the other nine
      rather than a check that failed to run. A **commented-out** line is not a hit and must not be
      read as one: `#   - tools` is an absent entry carrying its own explanation, which is the shape
-     `packaging`'s template teaches.
+     `packaging`'s template teaches. The v2.63.0 counts above predate v2.127.0, which took `.claude`
+     and `.superpowers` out of (c).
    - **Check where an authored generator lives (`layout-§1`, v2.61.0).** A generator **this repo authors** and commits — a `.py`, a `.sh`, or a Lua script that writes a tracked file rather than being loaded — **MUST** sit under `tools/`, **MUST NOT** appear in the TOC or any test load list, and **MUST** be `.pkgmeta`-ignored; in a Ka0s-owned library repo with no `.pkgmeta` (library-stack-§7) read that last condition as *excluded from the vendored payload* and check the payload instead. Find the candidates rather than trusting the folder to be complete — `git ls-files '*.py' '*.sh'` plus any tracked Lua outside the load lists — because the failure mode this check exists for is a generator sitting beside the data it writes, which is where one naturally ends up and is exactly what the rule now forbids. **Then classify each hit before filing any of them, because most hits are not findings.** Drop anything under `libs/` or `tests/_kit/`: those arrive by whole-folder copy and are not authored here (`layout-§1`'s first carve-out), and the vendored test runner alone would otherwise return a hit in every repo that vendors the kit. Then drop anything that is not a **generator** — a git hook and a wrapper script write no tracked file at all, and a test runner writes only a dated *record* of a run under `docs/automated-tests/` — nothing resolves against it and a re-run adds a bundle rather than rewriting one. The rule binds the program that produces committed **content**, not every script in the tree. What is left is the candidate set, and it is normally empty. File the placement as the finding; the generated **output** is not moved and is still governed by §1's generated-data carve-out on its own three conditions. The one instance known at ratification, Pretty Chat's splitter, named in the v2.61.0 changelog as owing the move, has since moved to `tools/split_globalstrings.py` and is compliant; no known instance stands. A new one is filed as an ordinary `layout-§1` finding, not as a ratified deviation, until the repo either moves it or registers a row. The non-Lua generator's three habits (fail loudly and non-zero, write beside a source file rather than over it, name the interpreter in `DEPENDENCIES.md`) are a **SHOULD** — grade a miss accordingly and never as a MUST.
    - **Check `Bindings.xml` if the addon has one (`layout-§1`, `toc-file-§4`, v2.80.0).** It **MUST** be named exactly `Bindings.xml` and sit at the addon root beside the TOC; it **MUST NOT** appear in the TOC (`grep -n 'Bindings' *.toc` returns nothing) or in `.pkgmeta`'s `ignore:` list; and its `<Binding>` elements **MUST** carry no Lua beyond what the client requires (a `CLICK` binding, on a secure or a plain named button, carries none), with the `BINDING_HEADER_*` / `BINDING_NAME_*` labels assigned in a module. A key-binding file anywhere else is never read by the client and is filed as a defect, not a layout choice. Any other loose file at the root remains a `layout-§1` finding as before.
    - **Check the over-cap census and the gate that reads it (`layout-§1`).** The cap is not audited
@@ -447,6 +471,16 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      in the UI source at the addon's interface version and file the call when it writes a Blizzard
      frame's fields or a Blizzard table, citing the written field `wow-ui-source@<sha>:path:line`. A
      deferred call is still the finding. A getter that writes nothing is not.
+   - **Check chat the addon sends as the player (`events-frames-taint-§11`, v2.127.0).** Grep the
+     addon's own Lua for `SendChatMessage`, `C_ChatInfo.SendChatMessage` and `macrotext`; no hit is
+     the expected result in most addons and files nothing. For each sender, check every clause of
+     §11 in turn: one Compat seam called inside `pcall`; sends only on a player's act; no `SAY`,
+     `YELL` or `CHANNEL` from a timer; a 255-byte limit that refuses rather than truncates; the
+     chat lockdown and restriction state answered out loud (a gate on `InChatMessagingLockdown`
+     meets it); no message built from a value that can be secret, while it can be; print instead of
+     send under test mode and the simulator; and the suite's conformance cases. A secure-macro
+     sender meets the seam, player-act and hardware-event clauses by construction, says so in a
+     comment, and is checked on the rest. File one finding per sender naming the clauses it fails.
    - **Check the TOC's position annotations (`toc-file-§5`).** At every position in the listing
      (`# Core`, `# Defaults`, `# Modules`, `# Settings` and any other group), every line whose
      position is **load-bearing** under toc-file-§5's positional test — (a) a file-scope read of
@@ -787,6 +821,13 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      flag or a second stored key instead is the finding — the tell is a `get` on the enable path
      that can disagree with what the verb last did. Re-use of either verb for a module, feature or
      unit is a finding in its own right: the verbs are reserved collection-wide.
+   - **Check the client probe's spelling and home (`slash-commands-§2`, v2.127.0).** Where the addon
+     ships an in-game client probe, `probe` **MUST** be a top-level entry in `NS.COMMANDS`
+     (`/<slash> debug probe` may stay as an alias), its read-out **MUST** go through `D:Report`
+     (debug-logging-§15), and anything it records **MUST** live under `db.global.probe`: a probe
+     only reachable as `debug probe`, or one writing a SavedVariables global of its own, is the
+     finding. An addon with no probe owes nothing, and `probe` used for anything else is a finding
+     in its own right.
      - **The disabled state is TOTAL, and this is now the heaviest check in the step**
        (`slash-commands-§7` for the stand-down; the slash surface is `slash-commands-§2`'s, restored
        verbatim in v2.57.0 — do not audit against v2.56.0's narrowed text). Follow the enable path
@@ -798,9 +839,19 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
          performs. **Anything registered and not unregistered is the finding** — an early return is
          not a stand-down, because the addon still pays the dispatch. One registration is not filed
          either way while open-evolutions records it as open: a settings panel's subscription to its
-         own refresh message (slash-commands-§7). Timers, tickers and `OnUpdate`
+         own refresh message (slash-commands-§7). Callback registrations get the same treatment
+         (v2.127.0): grep `RegisterCallback`, `EventRegistry`, `AddTooltipPostCall` and any other
+         addon's registration API; one on a registry that offers an unregister and is not
+         unregistered is the finding, and one the API cannot undo (`hooksecurefunc`,
+         `AddTooltipPostCall`, a third-party one-shot) is compliant only when its body gates on the
+         latch, writes, prints and shows nothing while stood down, and stand-up applies what it
+         skipped. Timers, tickers and `OnUpdate`
          scripts get the same treatment, and so does any SavedVariables write reachable from a game
-         event while disabled (combat entry is the one that bites).
+         event while disabled (combat entry is the one that bites). A `C_Timer.After` whose callback
+         can run after a stand-down is a timer the stand-down cannot cancel, and is the finding
+         whatever its body checks (v2.127.0); the per-addon `core/SkinSetup.lua` skin-notice retry
+         (`C_Timer.After(NOTICE_RETRY, …)` in `NS.MaybeShowSkinNotice`) is the known instance, its
+         fix a cancelable `C_Timer.NewTimer` or AceTimer handle canceled at stand-down.
        - **A second teardown path.** A disable that does not go through the same latch the perf
          harness's suspend takes a hold on, so the addon carries two mechanisms for *inert*
          (`performance-§6`, anti-pattern #85). A resume or an enable that stands the addon up
@@ -1756,7 +1807,11 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      test files against 329 source files. The harness global belongs in a `files["tests/"]` stanza
      and **MUST NOT** sit in top-level `read_globals`, where it is a permission the addon's own
      shipped source can reach for. And a tree turned on behind a blanket `ignore` is worse than the
-     exclusion it replaced: report the ignore list with the count it suppresses.
+     exclusion it replaced: report the ignore list with the count it suppresses. **A top-level
+     `ignore` is a blanket whatever codes it names** (v2.127.0), `212/self` and `212/event`
+     included, because it reaches every file: any top-level `ignore` table is the finding, and the
+     fix is a per-file stanza for each forced receiver. At v2.127.0 it fires in the three addons
+     scaffolded from the old template — Ka0s Item Search, Ka0s Character Ledger, Ka0s TradeCraft.
    - **The complexity gate is sighted, and the kit that sights it is revision 35 or later
      (automated-tests-§3, *The complexity gate is sighted*; v2.74.0).** Read `Kit.VERSION` at the top
      of `tests/_kit/framework.lua`: below **35** the repo's complexity record is **unsighted** —

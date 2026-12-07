@@ -82,7 +82,12 @@ date are restated in `README.md` Status, `EXECUTIVE_SUMMARY.md`, `NEW_ADDON_CONT
 `CLAUDE.md`'s "As of" line), `links` (every relative `.md` link in a live doc resolves) and
 `libka0s-counts` (the `LibKa0s` major and file counts stated in library-stack-§7, the index blurb and
 `EXECUTIVE_SUMMARY.md`, written in words up to *nine hundred and ninety-nine*, equal `tests/majors.lua`'s majors and `LibKa0s.xml`'s `<Script>` entries at the
-library's newest tag). The eighth reads a **sibling `../LibKa0s` checkout** with `git`, nothing else; with
+library's newest tag; and, since v2.127.0, **every restatement** in a live doc, the index's own
+changelog entry excluded: each spelled count of **twenty or more** majors must equal the manifest — a
+smaller count names a subset, *the three majors that ship from v1.55.0*, never the library — each
+*N majors across X files* must name the manifest's files, and the *N* of each *N of the M majors*
+must equal library-stack-§7's stated Core-floor figure, the bolded *N of the M majors* that floor
+on Core). The eighth reads a **sibling `../LibKa0s` checkout** with `git`, nothing else; with
 no checkout beside this repo it prints `skip` and does not fail, because a clone of this repo alone
 cannot know the library's size. The frozen
 stores (`harvests/`, `standards/_raw/`, `docs/audits/`, `docs/reviews/`) and `standards/CHANGELOG.md`
@@ -116,9 +121,14 @@ standard mandates no shell linter, so `scripts/check-standard.sh` is verified th
   a citation numbered past `toc-file`'s last section and a numbered citation against the unnumbered
   `compat`, both written into a live doc (`citations`; spelled out here they would redden this file), a Sections link removed
   (`sections`), an anti-pattern renumbered (`anti-patterns`), the `README.md` Status version changed
-  (`version-stamps`), a link to a missing `.md` (`links`), and library-stack-§7's major count or the
-  index blurb's file count changed by one word, *one hundred and two* to *one hundred and three* (`libka0s-counts`, with `../LibKa0s` symlinked beside the
-  clone; without it the check must print `skip`). Repeat this when the script changes.
+  (`version-stamps`), a link to a missing `.md` (`links`), library-stack-§7's major count or the
+  index blurb's file count changed by one word, *one hundred and ten* to *one hundred and eleven* (`libka0s-counts`, with `../LibKa0s` symlinked beside the
+  clone; without it the check must print `skip`), and, for the restatement sweep, anti-pattern #48's
+  floor and total phrase put back to its pre-v2.127.0 figures (two failures, the floor and the total,
+  both naming `anti-patterns.md`), the total in open-evolutions' *A per-addon adoption command*
+  lowered by one (one failure), and the same wrong total written into the index's `## Changelog`
+  entry (no failure: the history is not read). The wrong figures are described rather than spelled
+  out, because spelled out here they would redden this file. Repeat this when the script changes.
 - **Syntax and line endings:** `bash -n scripts/check-standard.sh` is silent,
   `git check-attr eol -- scripts/check-standard.sh` reads `lf` (the `*.sh` carve-out,
   line-endings-§3), and the file is executable.

@@ -63,7 +63,7 @@ collection, because the plugin resolves it by URL at runtime and a 404 is the fa
   malformed, names a missing file, targets an unnumbered file or goes out of range, a Sections list
   that disagrees with the tracked section files, a gap in the anti-pattern numbering or a stale
   `(#1–#N)` blurb, a version or date stamp that was not rippled, a relative `.md` link that does
-  not resolve, and a `LibKa0s` major or file count that no longer matches the library's newest tag. It cannot catch a contradiction between two section files, a citation that is in range
+  not resolve, and a `LibKa0s` major, file or Core-floor count, in any live doc that restates it, that no longer matches the library's newest tag (or library-stack-§7's floor figure). It cannot catch a contradiction between two section files, a citation that is in range
   but names the wrong section, or a playbook step that names a path in an *addon* repo that has since
   moved. Those are still found by a human or by an agent reading the file. It runs on demand and
   from `/dev-copilot:sync-docs`, never as a commit hook, so a commit made without running it is not

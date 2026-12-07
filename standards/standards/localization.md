@@ -32,7 +32,7 @@ L["Scale"] = "Skalierung"
 - **MAY** use AceLocale-3.0 in non-strict mode if you prefer it. Strict mode is forbidden.
 - **MUST** gate non-enUS files with `if GetLocale() ~= "<locale>" then return end` at top of file. (Loading every locale for every player — a QoL-addon anti-pattern — is wasteful.)
 - **SHOULD** put derived-key aliases in `locales/PostLoad.lua`: `L["Use original"] = L["Original"]`. Translators don't duplicate work.
-- **SHOULD** route every user-facing string through `NS.L` — settings labels and tooltips, chat lines, slash help, error text. This is **the routing SHOULD**, and localization-§3 states the two **terminal** compliant states it can end in. Note that concatenating a routed fragment with an unrouted one (`L["Scale"] .. ": " .. v`) leaves the sentence unroutable for a translator, so route the whole sentence with a format placeholder instead.
+- **SHOULD** route every user-facing string through `NS.L` — settings labels and tooltips, chat lines, slash help, error text. This is **the routing SHOULD**, and localization-§3 states the two **terminal** compliant states it can end in. Note that concatenating a routed fragment with an unrouted one (`L["Scale"] .. ": " .. v`) leaves the sentence unroutable for a translator, so route the whole sentence with a format placeholder instead. The resulting `NS.Print(L["…%s…"]:format(x))` is compliant with events-frames-taint-§8, which formats a localized line once at the call site and keeps its SHOULD NOT for non-localized text.
 
 ### 2. Source-of-truth keys
 

@@ -203,6 +203,17 @@ line that used to format a setting name, the guard should already be in the seam
 diff. Prefer `print("count", n)` over `print(("count %d"):format(n))` so that day costs nothing. A site
 that later moves into the trigger set converts as a MUST, and an audit files it as one.
 
+**A localized line is formatted once, at the call site, through `L[...]` (v2.127.0).** localization-§1
+asks for the whole sentence as one translatable string with a format placeholder, and the shared printer
+joins its arguments without formatting them, so `NS.Print(L["Tracking %d items"]:format(n))` is the one
+shape that satisfies both sections. It is **compliant** wherever every argument is addon-owned; the
+SHOULD NOT above covers only non-localized text, the debug and diagnostic lines no player translates.
+Inside the trigger set the argument still goes through the stringifier (`NS.SafeToString`) before
+`:format`, because the MUST NOT does not care whether the string around it is translated. *Why:* the
+two sections met at every translated chat line, nineteen addons carried such lines, and one addon's
+finding against them recurred at four audit dates because each new line was born outside any register
+row (harvest 2026-12-07, P-05).
+
 **Two things this scoping does not relax.**
 
 1. **No addon calls the global `print()` for user-facing output — at any site, in scope or out.** That
@@ -243,3 +254,21 @@ Blizzard's interface code — FrameXML and the `Blizzard_*` addons — is publis
 - **Verify the callee.** Whether a Blizzard function writes state is read in its source at the addon's interface version (§9), never assumed from its name: `_Hide` and `_OnClick` both wrote here.
 
 A breach is anti-pattern #131.
+
+### 11. Chat an addon sends as the player (MUST, v2.127.0)
+
+§5 binds chat an addon **formats** as it arrives. This binds the other direction: text an addon puts in a chat channel **as the player** — a whisper, a party or raid line, an export to a channel. A line sent wrongly is player-visible, carries the player's name, and can be dropped by the server without any error; four addons sent chat under rules each wrote for itself, and they already disagreed on combat (harvest 2026-12-07, P-03; tusharsaxena/WowAddonStandards#11). An addon that sends:
+
+- **MUST** send through one Compat seam that resolves `C_ChatInfo.SendChatMessage`, else the deprecated global (compat), and **MUST** call it inside `pcall`, so a refusal is a reported failure and never a Lua error. *Why:* the send API moved once already, and a raising send inside a click handler or a drain timer takes the rest of that handler with it.
+- **MUST** send only on a player's act — a click, a key, or a timer draining what one queued — never unprompted. *Why:* an addon that speaks for the player without being asked is the failure players report first.
+- **MUST NOT** send `SAY`, `YELL` or `CHANNEL` from a timer: since 8.2.5 they need a hardware event (`SAY` and `YELL` are exempt inside instances; `CHANNEL` never is). `WHISPER`, `PARTY`, `RAID` and `INSTANCE_CHAT` may drain from a timer. *Why:* the server drops such a line silently, so the addon reports a send that never happened.
+- **MUST** keep each message within 255 bytes and refuse, not truncate, a longer one. *Why:* a truncated line says something the player did not write.
+- **MUST** respect the chat lockdown (`C_ChatInfo.InChatMessagingLockdown()`, a secret answer read as locked) and the restriction state (client-quirks-§3, `ADDON_RESTRICTION_STATE_CHANGED`): queue and say so, or refuse and say so; never drop silently. A gate on `InChatMessagingLockdown` alone meets this clause.
+- **MUST NOT** send a message built from a value that can be secret, while it can be: a value from §8's trigger set, or any value `issecretvalue` can answer true for, or anything derived from one. The send is refused, out loud, until the value is plain (combat end, or the restriction lifting), or the message is rebuilt from values the addon owns. *Why:* a secret string in a message raises at the send or at the string builder before it (§8), and a guard that blanks it sends the player's channel a `<secret>` sentinel instead of the number they asked to share. This clause is about the payload, not the moment: a message built only from addon-owned values may go in combat, subject to the lockdown clause above.
+- **SHOULD** pace multi-line sends (about one line a second, ChatThrottleLib's budget as the reference), print one confirmation line per send, and guard against repeating one message to one recipient.
+- **MUST** print instead of sending under test mode and under the simulator (preview-mode's no-send contract), so a preview never reaches a real channel.
+- **A secure-macro sender** (`type = "macro"` and `macrotext` on a `SecureActionButtonTemplate` the player clicks) meets the seam, player-act and hardware-event clauses by construction, because the player's click runs the macro; it says so in a comment beside the button. The length, lockdown, secret-payload and test-mode clauses still bind it.
+
+**Conformance (testing).** A sender stubbed to raise leaves the addon running and the send marked failed; a `SAY` send from a timer is refused; a 256-byte message is refused; a send under lockdown is queued or refused with a printed reason; a message built from a value the mock marks secret is refused with a printed reason; under test mode the line is printed and the sender is never called.
+
+The seam stays one host line in `core/Compat.lua` (anti-pattern #49's rejection still holds: the fallback rung is unreachable on every admitted client; open-evolutions records the re-check).

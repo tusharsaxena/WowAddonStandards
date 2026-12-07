@@ -24,7 +24,12 @@
 #   libka0s-counts  the LibKa0s major and file counts stated in library-stack,
 #                   the index blurb and EXECUTIVE_SUMMARY.md equal the library's
 #                   own manifest (tests/majors.lua, LibKa0s.xml) at its newest
-#                   tag, read from a ../LibKa0s checkout; SKIP when there is none
+#                   tag, read from a ../LibKa0s checkout; SKIP when there is none.
+#                   Then every restatement in a live doc (the index's changelog
+#                   entry excluded): each "N (LibStub )majors" with N twenty or
+#                   more equals the manifest, each "N majors across X files"
+#                   names the manifest's files, and each "N of the M majors"
+#                   names library-stack-§7's Core-floor figure as N
 #
 # Frozen stores (harvests/, standards/_raw/, docs/audits/, docs/reviews/) and
 # the changelog history (standards/CHANGELOG.md) are history: their citations
@@ -301,7 +306,51 @@ check_libka0s_counts() {
       n=$((n + 1))
     fi
   done
-  [ "$n" -eq 0 ] && pass libka0s-counts "$majors majors across $files files, as LibKa0s $tag ships"
+  # Every restatement, not only the three above (v2.127.0): anti-pattern #48 kept
+  # a stale "nineteen of the twenty" through a release that fixed every other
+  # copy by hand (harvests/2026-12-07, P-12 d). A count under twenty names a
+  # subset ("the three majors that ship from v1.55.0"), never the library, so
+  # it is not read. The Core-floor figure is the one library-stack-§7 states.
+  local floor hits hit loc tok cl
+  floor=$(grep -oiE -- "\*\*($NUMW) of the ($NUMW) majors\*\* floor on" "$SECT/library-stack.md" | head -1 \
+    | tr 'A-Z' 'a-z' | sed -E 's/^\*\*//; s/ of the .*$//')
+  floor=$(words_to_n "$floor")
+  if [ -z "$floor" ]; then
+    fail libka0s-counts "$SECT/library-stack.md states no Core-floor figure ('**N of the M majors** floor on')"
+    n=$((n + 1))
+  fi
+  cl=$(grep -n '^## Changelog$' "$INDEX" | head -1 | cut -d: -f1)
+  hits=$(live_docs | xargs grep -HnoiE -- "($NUMW) of (the|LibKa0s's) ($NUMW) (LibStub )?majors|($NUMW) (LibStub )?majors( across ($NUMW) files)?")
+  while IFS= read -r hit; do
+    [ -z "$hit" ] && continue
+    loc=$(cut -d: -f1,2 <<< "$hit"); tok=$(cut -d: -f3- <<< "$hit" | tr 'A-Z' 'a-z')
+    if [ "${hit%%:*}" = "$INDEX" ] && [ -n "$cl" ] && [ "$(cut -d: -f2 <<< "$hit")" -ge "$cl" ]; then continue; fi
+    case $tok in
+      *" of the "*|*" of libka0s's "*)
+        x=$(words_to_n "$(sed -E "s/ of (the|libka0s's) .*$//" <<< "$tok")")
+        m=$(words_to_n "$(sed -E "s/^.* of (the|libka0s's) //; s/ (libstub )?majors$//" <<< "$tok")")
+        if [ -n "$m" ] && [ "$m" != "$majors" ]; then
+          fail libka0s-counts "$loc: '$tok' says $m majors; ../LibKa0s $tag ships $majors"; n=$((n + 1))
+        fi
+        if [ -n "$x" ] && [ -n "$floor" ] && [ "$x" != "$floor" ]; then
+          fail libka0s-counts "$loc: '$tok' says $x floor on Core; library-stack-§7 says $floor"; n=$((n + 1))
+        fi ;;
+      *)
+        m=$(words_to_n "$(sed -E 's/ (libstub )?majors( across .*)?$//' <<< "$tok")")
+        [ -z "$m" ] && continue
+        [ "$m" -lt 20 ] && continue
+        if [ "$m" != "$majors" ]; then
+          fail libka0s-counts "$loc: '$tok' says $m majors; ../LibKa0s $tag ships $majors"; n=$((n + 1))
+        fi
+        case $tok in *" across "*)
+          x=$(words_to_n "$(sed -E 's/^.* across //; s/ files$//' <<< "$tok")")
+          if [ -n "$x" ] && [ "$x" != "$files" ]; then
+            fail libka0s-counts "$loc: '$tok' says $x files; ../LibKa0s $tag ships $files"; n=$((n + 1))
+          fi ;;
+        esac ;;
+    esac
+  done <<< "$hits"
+  [ "$n" -eq 0 ] && pass libka0s-counts "$majors majors across $files files, as LibKa0s $tag ships; every restatement agrees, Core floor $floor"
 }
 
 check_cr_bytes

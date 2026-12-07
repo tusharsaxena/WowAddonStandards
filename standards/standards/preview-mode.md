@@ -56,7 +56,7 @@ An addon that ships one:
 
   The host supplies every one of these through its descriptor's `refusal`, which the major runs inside `seam:Live`, so it reads the real world. The major adds no world rule and relaxes none. What it computes itself is the order (an unknown scenario, then a session already running, then the host's `refusal`) and a backstop that refuses while the descriptor's `isStoodDown` answers true.
 - **MUST NOT**:
-  - send anything: every outward member (chat, whisper, addon message, trade) is in the host's guarded set (`opts.guarded`), which the seam answers in place of the client while a session runs;
+  - send anything: every outward member (chat, whisper, addon message, trade) is in the host's guarded set (`opts.guarded`), which the seam answers in place of the client while a session runs; a chat sender prints instead of sending under the simulator as under test mode (events-frames-taint-§11);
   - act on a real player;
   - write SavedVariables from a simulated event. The step panel's position is session-only. A session log the host keeps in memory and drops at stop is not SavedVariables.
 - **MUST** leave the addon exactly as it was at stop. Every module the session touched registers its cleanup (`sim:OnStopGuarded` for a step that must still see simulated answers, `sim:OnStop` once the seam is off), and every timer inside the simulation is `sim:After`, so it dies with the session.

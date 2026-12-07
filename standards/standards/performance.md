@@ -375,8 +375,14 @@ addon is most likely to drop by mistake:
   else in any Ka0s addon; an exempt addon simply does not register it.
 - **`docs/performance.md` stays required** (documentation-§3) and shrinks to a **one-screen page**
   stating that the addon brackets nothing, which of (b)/(c) applies, and where the sweep lives. The
-  question *"how much does this addon cost?"* still gets an answer; the answer is *"nothing measurable,
-  and here is why we know"*.
+  question *"how much does this addon cost?"* still gets an answer; the answer is *"nothing measurable
+  **in combat**, and here is why we know"* (v2.127.0). The page **MUST** also name any bursty
+  out-of-combat work the sweep found (a bank scan, a mail sweep, a rebuild on login) and how it was last
+  measured (a `GetAddOnCPUUsage` delta, a review's timing), or say there is none. *Why:* the harness
+  arms only on combat (performance-§7), so "nothing measurable" was true of the window and false of the
+  addon: the exempt addons whose real cost is out of combat said nothing about it (harvest 2026-12-07,
+  P-04; open-evolutions, *An out-of-combat capture window*). A page written before v2.127.0 stays
+  acceptable until its next edit or re-check, and "there is none" satisfies the sentence.
 - **`automated-tests-§3`'s `perf: skip` release-notes line stays.** The exemption is why there is no
   `tests/perf.lua`; it is not permission to let the skip read as measured.
 
