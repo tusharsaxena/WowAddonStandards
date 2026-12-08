@@ -330,7 +330,8 @@ disagreeing with the collection's intent while looking, in review, like it had b
      after the block rather than interleaved into it (options-ui-§16). A tab mixing two of them gives
      each a `subgroup` heading (options-ui-§7).
    - **Every color row ships with its class-color companion** as the next row, defaulting **off**,
-     with `classColorSource` declared on both rows, and resolved through the library's one resolver —
+     with `classColorSource` declared on the color row (the companion need not), and resolved
+     through the library's one resolver —
      which keeps the swatch's alpha, falls through to the stored swatch when the class cannot be
      resolved, and reads the tracked unit's class where the surface describes a unit
      (options-ui-§17). Never `disabledIf` on a color row while its class-color companion is on (its

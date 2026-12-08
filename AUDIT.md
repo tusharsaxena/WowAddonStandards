@@ -846,8 +846,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
          (v2.127.0): grep `RegisterCallback`, `EventRegistry`, `AddTooltipPostCall` and any other
          addon's registration API; one on a registry that offers an unregister and is not
          unregistered is the finding, except AceDB's profile callbacks and a latch's own
-         re-evaluation callbacks, which are setup and stay (v2.128.0), and one the API cannot undo (`hooksecurefunc`,
-         `AddTooltipPostCall`, a third-party one-shot) is compliant only when its body gates on the
+         re-evaluation callbacks, which are setup and stay (v2.128.0), and one the API cannot
+         undo (`hooksecurefunc`, `AddTooltipPostCall`, a third-party one-shot) is compliant only when its body gates on the
          latch, writes, prints and shows nothing while stood down, and stand-up applies what it
          skipped. Timers, tickers and `OnUpdate`
          scripts get the same treatment, and so does any SavedVariables write reachable from a game
@@ -855,7 +855,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
          can run after a stand-down is a timer the stand-down cannot cancel, and is the finding
          whatever its body checks (v2.127.0), unless it is a settings-surface timer that only
          completes the player's own drag or layout pass and writes and prints nothing outside the
-         panel beyond the player's own write (v2.128.0, *What MUST survive*); the per-addon `core/SkinSetup.lua` skin-notice retry
+         panel beyond the player's own write (v2.128.0, *What MUST survive*); the per-addon
+         `core/SkinSetup.lua` skin-notice retry
          (`C_Timer.After(NOTICE_RETRY, …)` in `NS.MaybeShowSkinNotice`) is the known instance, its
          fix a cancelable `C_Timer.NewTimer` or AceTimer handle canceled at stand-down.
        - **A second teardown path.** A disable that does not go through the same latch the perf
@@ -1482,7 +1483,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        schema for color rows and, for each, require its companion — a `Use class color` bool or a
        color-mode dropdown whose values include `class` — as the **next** row in declaration order,
        so it lands in the right-hand column. Then check the declaration: the color row carries
-       `classColorSource` (the companion need not), and its value is checked against what the drawing code actually means
+       `classColorSource` (the companion need not), and its value is checked against what the
+       drawing code actually means
        (cite the `file:line` where the render path decides whose class it reads — a control stored
        under a per-unit path that draws the player's own spells is `player`). Finally read the
        resolver: one function, the stored alpha used under both modes, a resolved class ahead of the
