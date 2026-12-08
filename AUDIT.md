@@ -474,7 +474,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
    - **Check chat the addon sends as the player (`events-frames-taint-§11`, v2.127.0).** Grep the
      addon's own Lua for `SendChatMessage`, `C_ChatInfo.SendChatMessage` and `macrotext`; no hit is
      the expected result in most addons and files nothing. For each sender, check every clause of
-     §11 in turn: one Compat seam called inside `pcall`; sends only on a player's act; no `SAY`,
+     §11 in turn: one Compat seam called inside `pcall`; sends only on a player's act (an opt-in
+     automatic send is not one and waits for a click, v2.128.0); no `SAY`,
      `YELL` or `CHANNEL` from a timer; a 255-byte limit that refuses rather than truncates; the
      chat lockdown and restriction state answered out loud (a gate on `InChatMessagingLockdown`
      meets it); no message built from a value that can be secret, while it can be; print instead of
@@ -525,7 +526,9 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      - **`Retail · Forever`:** the TOC carries `## Interface: <retail>, <forever>` and no load-gating line
        (`toc-file-§3`); no `WOW_PROJECT_*` read and no interface-number comparison outside
        `LibKa0s-Compat-1.0` (`grep -rnE 'WOW_PROJECT_|GetBuildInfo' --include='*.lua' .`, `libs/` and
-       `tests/_kit/` excluded; anti-patterns #113, #114, #117); every per-client feature carries a `clients`
+       `tests/_kit/` excluded; the one exception is the compat-family file (`core/Compat*.lua`) carrying
+       the library-absent stub for `IsForever()`, `IsRetail()` and `ClientKey()`, clients-§3, v2.128.0;
+       anti-patterns #113, #114, #117); every per-client feature carries a `clients`
        declaration or a `Compat.ForClient` gate at registration and none is registered and then hidden
        (`clients-§4`, #115) and `docs/ARCHITECTURE.md` carries the per-client feature table (or
        `docs/module-map.md` does, where *Module Map* has spilled, documentation-§3); seed lists are
@@ -842,14 +845,18 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
          own refresh message (slash-commands-§7). Callback registrations get the same treatment
          (v2.127.0): grep `RegisterCallback`, `EventRegistry`, `AddTooltipPostCall` and any other
          addon's registration API; one on a registry that offers an unregister and is not
-         unregistered is the finding, and one the API cannot undo (`hooksecurefunc`,
-         `AddTooltipPostCall`, a third-party one-shot) is compliant only when its body gates on the
+         unregistered is the finding, except AceDB's profile callbacks and a latch's own
+         re-evaluation callbacks, which are setup and stay (v2.128.0), and one the API cannot
+         undo (`hooksecurefunc`, `AddTooltipPostCall`, a third-party one-shot) is compliant only when its body gates on the
          latch, writes, prints and shows nothing while stood down, and stand-up applies what it
          skipped. Timers, tickers and `OnUpdate`
          scripts get the same treatment, and so does any SavedVariables write reachable from a game
          event while disabled (combat entry is the one that bites). A `C_Timer.After` whose callback
          can run after a stand-down is a timer the stand-down cannot cancel, and is the finding
-         whatever its body checks (v2.127.0); the per-addon `core/SkinSetup.lua` skin-notice retry
+         whatever its body checks (v2.127.0), unless it is a settings-surface timer that only
+         completes the player's own drag or layout pass and writes and prints nothing outside the
+         panel beyond the player's own write (v2.128.0, *What MUST survive*); the per-addon
+         `core/SkinSetup.lua` skin-notice retry
          (`C_Timer.After(NOTICE_RETRY, …)` in `NS.MaybeShowSkinNotice`) is the known instance, its
          fix a cancelable `C_Timer.NewTimer` or AceTimer handle canceled at stand-down.
        - **A second teardown path.** A disable that does not go through the same latch the perf
@@ -1385,7 +1392,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        **Then check which marks each window owes** (standalone-windows, *Which marks a window
        owes* and *The drag strip's marks*; v2.115.0, owner rulings of 2026-11-19), on every window
        header, on any `LibKa0s` tag, and on every HUD drag strip from the addon's re-vendor of
-       `LibKa0s v1.107.0` (below). Name the primary windows from `ADDONS.md`'s launcher
+       `LibKa0s v1.107.0` (below); a hand-built unlock strip owes the same settings mark or waiver
+       row on any tag from v2.128.0. Name the primary windows from `ADDONS.md`'s launcher
        column (the *Show window* parenthesis, and every display the *Locked* entry moves) and read
        each header's construction (`HeaderButtons(` and any hand-built title bar): a primary window
        carries the close, the settings mark and a lock mark whose click reaches the same seam as
@@ -1474,8 +1482,9 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      - **(c) Every color row has its class-color companion beside it (options-ui-§17).** Grep the
        schema for color rows and, for each, require its companion — a `Use class color` bool or a
        color-mode dropdown whose values include `class` — as the **next** row in declaration order,
-       so it lands in the right-hand column. Then check the declaration: both rows carry
-       `classColorSource`, and its value is checked against what the drawing code actually means
+       so it lands in the right-hand column. Then check the declaration: the color row carries
+       `classColorSource` (the companion need not), and its value is checked against what the
+       drawing code actually means
        (cite the `file:line` where the render path decides whose class it reads — a control stored
        under a per-unit path that draws the player's own spells is `player`). Finally read the
        resolver: one function, the stored alpha used under both modes, a resolved class ahead of the
