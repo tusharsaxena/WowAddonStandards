@@ -341,7 +341,8 @@ disagreeing with the collection's intent while looking, in review, like it had b
      and the bounded row box are the library's and the row's contents are yours, and the controller is
      canceled at the top of the render (options-ui-§18).
    - **Page-wide controls sit in the chrome block above the strip**, not under one tab, and that block
-     is never boxed a second time (options-ui-§14).
+     is never boxed a second time (options-ui-§14). A plain feature page, editing no instance, has no
+     band: its switch leads its first tab, `General`, unheaded (options-ui-§7, §14).
 
    Mirror every row into `defaults/Profile.lua` and give every new `label` **and** `desc` an `enUS`
    key as you write it — the suite checks labels, and descs are checked by nothing, which is why they

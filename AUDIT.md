@@ -1255,11 +1255,14 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        that same release, so a host that hand-places these rows is the finding.
        **Test mode is required in every addon with a positionable display** — proven by the same
        whole-repo `SetMovable` sweep that proves a frameless addon — **unless unticking Lock frame
-       already shows the display with its placeholder content**, in which case Lock frame is the
-       switch and a Test mode row or `test` verb would be the finding (a one-shot value hold at
-       `/<slash> debug hold <value> [secs]` is not, `options-ui-§15`). Otherwise its absence, a test
-       mode that is only a one-shot verb, its switch drawn as a button or hand-written, or a test
-       mode that survives the start of combat or can be started during it, is anti-pattern #80. A
+       already shows the display with its placeholder content** (for a display made entirely of
+       player-authored content, the player's content with its edit chrome, preview-mode, v2.129.0),
+       in which case Lock frame is the switch and a Test mode row, a `test` verb or a state argument
+       on `unlock` would be the finding (a one-shot value hold at `/<slash> debug hold <value>
+       [secs]` is not, `options-ui-§15`). Otherwise its absence, a test mode that is only a one-shot
+       verb, its switch drawn as a button or hand-written, a test mode that survives the start of
+       combat or can be started during it, or, from v2.129.0, a test mode or unlocked view that a
+       stored visibility rule keeps hidden out of combat, is anti-pattern #80. A
        frameless addon omits the row and is compliant.
        **Sim mode is required in every addon with an in-game simulator** (options-ui-§15, v2.99.0):
        `grep -rn 'RunVerb\|isSimMode' --include='*.lua' core modules settings` finds the `sim` verb
@@ -1291,7 +1294,14 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        window or HUD display with no strip is #97; a strip anywhere else (the measured shape: between
        a filter bar and the body), or one the host anchors itself (a `SetPoint` on the strip in host
        code), is #118. Read it from code: the strip's constructor call and its dock option, and no
-       host `SetPoint` on it. Below that tag the v2.109.0 reading holds and the move is a re-vendor
+       host `SetPoint` on it. On that tag, also read `preview-mode`'s widenings: a HUD display whose
+       drag handle shows with the mode's marker word ending its label is marked by the handle
+       (unlocked from v2.114.0; locked with its drag refused from v2.129.0, while a locked handle
+       that still accepts a drag is #97); a toast or a transient call-out carries the mode's tag in
+       its own text instead of a strip (v2.129.0); a test-mode flavor or a one-shot preview wears the
+       amber strip naming itself (from the addon's first release after v2.129.0); and a window or
+       panel the test mode alone puts on screen owes the marker even while it draws live data
+       (v2.129.0). Below that tag the v2.109.0 reading holds and the move is a re-vendor
        item, not a finding (a strip the host already places where the rule puts it, under the
        title bar or on a HUD display's top edge, is compliant): a HUD display **MAY** go unmarked, a filter-bar window not using
        `Widgets.TestStrip` on `LibKa0s v1.75.0`+ is a **SHOULD** finding (standalone-windows), and a
@@ -1438,13 +1448,18 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        above); `NewSeam` called in a setup file loaded straight after the compat family, and no
        module capturing a `Compat` member in a local
        (`grep -nE 'local [A-Za-z_]+ *= *[A-Za-z_.]*Compat\.[A-Za-z]'`); the
-       descriptor's `refusal` refusing while stood down (by hold, slash-commands-§7), while test
-       mode is on, and in combat, an instance or a group; every outward member (chat, whisper,
+       descriptor's `refusal` refusing while stood down (by hold, slash-commands-§7), while the
+       explicit test mode is on (not while an unlock-is-preview display is unlocked, where the
+       session's data replaces the placeholder until stop, v2.129.0), and in combat, an instance or a group (an instance or group refusal waived under
+       preview-mode's stated condition, named in a comment at the check and in the sim spec, is
+       compliant, v2.129.0); every outward member (chat, whisper,
        addon message, trade) in `opts.guarded`; no write to the SavedVariables tables from a
        simulated event's path, and no position store (`d.panel` carries no `store`); every module the
        session touches registering an `OnStopGuarded` or `OnStop` cleanup, and every timer inside
        the simulation a `sim:After`; the session marked on screen by the major's step panel, built
-       with `close = false` where no window strip marks the session, and shown on every start
+       pinned (`close = "session"` or `close = false`) where no strip is certain to stay up for the
+       whole session (preview-mode, v2.129.0), the host never reaching the panel's frame, and shown
+       on every start
        (v2.120.0): from the addon's re-vendor of `LibKa0s v1.113.0` (on any tag for a simulator
        the addon runs itself), read every start route, `sim start <scenario>`, the panel's Start,
        the launcher's *Sim mode* entry, the Master-controls checkbox and any host `sim:Start`
