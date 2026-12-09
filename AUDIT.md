@@ -1448,8 +1448,9 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        above); `NewSeam` called in a setup file loaded straight after the compat family, and no
        module capturing a `Compat` member in a local
        (`grep -nE 'local [A-Za-z_]+ *= *[A-Za-z_.]*Compat\.[A-Za-z]'`); the
-       descriptor's `refusal` refusing while stood down (by hold, slash-commands-§7), while test
-       mode is on, and in combat, an instance or a group (an instance or group refusal waived under
+       descriptor's `refusal` refusing while stood down (by hold, slash-commands-§7), while the
+       explicit test mode is on (not while an unlock-is-preview display is unlocked, where the
+       session's data replaces the placeholder until stop, v2.129.0), and in combat, an instance or a group (an instance or group refusal waived under
        preview-mode's stated condition, named in a comment at the check and in the sim spec, is
        compliant, v2.129.0); every outward member (chat, whisper,
        addon message, trade) in `opts.guarded`; no write to the SavedVariables tables from a
