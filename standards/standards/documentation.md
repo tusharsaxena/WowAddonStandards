@@ -399,13 +399,20 @@ required doc and an orphaned undocumented one are both findings, where previousl
 
 Frozen and generated material is **out of scope** and **MUST NOT** be enumerated row by row:
 `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
-`docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/superpowers/` and
-`docs/investigations/` are named as directories, once each. A register that grows a row per audit is
+`docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/test-sim/<date>/`,
+`docs/settings-rework/<date>/`, `docs/superpowers/` and `docs/investigations/` are named as
+directories, once each. A register that grows a row per audit is
 a register nobody re-reads. `docs/seed-research/<date>-<flavor>/` is the seed bundle clients-§10
 freezes, one per validation run (v2.122.0, WowAddonStandards#15): on 2026-11-28 thirteen addons and
 `LibKa0s` kept the store, and Drop Watcher's and Item Search's maps already named it frozen, so the
 list now says what they do. A seed store a repo keeps under another name (an aura addon's
-`docs/spell-research/`) stays a repo-own frozen store (§6).
+`docs/spell-research/`) stays a repo-own frozen store (§6). `docs/test-sim/<date>/` is the bundle
+`/dev-copilot:wow-test-sim-mode-data` writes per run (its inventory, coverage matrix, fix list and
+plan), and `docs/settings-rework/<date>/` is the bundle `/dev-copilot:wow-settings-rework` writes
+(its inventory, proposal and plan). The plan's ledger moves while its run is in progress; each bundle
+is frozen once its run completes and is never edited after the fact (v2.129.0). On 2026-12-09 twenty
+addons kept the stores and each registered them in its own words, which is the drift this list exists
+to prevent, so both are named here, and a shared kit that skips the frozen stores skips these too.
 
 **The shape of `docs/superpowers/` (SHOULD, v2.102.0).** The store holds the design specs and plans of
 single-repo work, and a new file in it is named by its date and topic: a design spec is
@@ -722,6 +729,7 @@ the **command that produces the current count**, e.g.
 git ls-files -z -- '*.md' \
   ':!:docs/audits/**' ':!:docs/reviews/**' ':!:docs/automated-tests/*/**' \
   ':!:docs/perf-analysis/*/**' ':!:docs/revendor/*/**' ':!:docs/seed-research/*/**' \
+  ':!:docs/test-sim/*/**' ':!:docs/settings-rework/*/**' \
   ':!:docs/superpowers/**' ':!:docs/investigations/**' ':!:libs/**' ':!:tests/_kit/**' \
   ':!:harvests/**' ':!:standards/_raw/**' \
   | xargs -0 grep -nE '§[0-9]+\.[0-9]'
@@ -773,10 +781,10 @@ present-tense citation of the repo's own code names `path` plus a **symbol or he
 (`core/Compat.lua`, `Compat.LoadItem`) and **never** a bare line number; and a present-tense **count of the
 repo's own tree** ("nine modules", "the four pages") is written as a **rule** ("every file under
 `modules/`") or **dated** ("as measured on 2026-11-06"), or names its members, as documentation-§3's doc
-sets do. A historical claim pins the commit (`<sha>:path:line`), as above. History files, the frozen
-bundles (`docs/audits/`, `docs/reviews/`, `docs/revendor/`, `docs/automated-tests/<run>/`,
-`docs/perf-analysis/<run>/`) and `docs/superpowers/` are exempt: a frozen file's line numbers never
-move. A line number inside a **code comment** is out of scope here; this rule is about documents.
+sets do. A historical claim pins the commit (`<sha>:path:line`), as above. History files and every frozen
+store documentation-§3's *Documentation map* names (its out-of-scope list, `docs/superpowers/`
+included; v2.129.0, replacing an inline copy that had missed two stores) are exempt: a frozen file's
+line numbers never move. A line number inside a **code comment** is out of scope here; this rule is about documents.
 
 *Why.* documentation-§5 was failed in seventeen of the eighteen newest audits, in every repo at every
 audit date, and in twelve repos the drifted items were exactly these two shapes — a hand-written count of
