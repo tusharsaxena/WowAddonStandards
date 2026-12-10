@@ -534,7 +534,7 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        `docs/module-map.md` does, where *Module Map* has spilled, documentation-§3); seed lists are
        two lists picked once through `ClientKey()` (`clients-§5`, #116); the suite is green under both kit
        profiles (`KA0S_KIT_CLIENT`, `clients-§6`) and `docs/smoke-tests.md` covers both clients; the README
-       badge and supported-clients line name both (`documentation-§1`).
+       H1's `(Retail and Forever)`, badge and supported-clients line name both (`documentation-§1`).
      - **`Retail`:** one number plus exactly `## AllowLoadGameType: standard` and
        `## ExcludeLoadGameType: camelot` (`toc-file-§3`); no Forever branch, seed list or `forever` token;
        the reason it is Retail-only recorded in the README and `docs/ARCHITECTURE.md` (`clients-§2`).
@@ -542,8 +542,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        `## ExcludeLoadGameType: standard` (`toc-file-§3`, `clients-§9`); no Retail branch (`IsRetail()`,
        `ClientKey() == "retail"`), no Retail seed list and no `clients = { "retail" }` declaration; the
        suite green under `KA0S_KIT_CLIENT=forever` and the smoke file covering Forever plus the
-       not-listed-on-Retail check (`clients-§6`); the README badge and supported-clients line name Forever
-       alone (`documentation-§1`); the reason it is Forever-only recorded in the README and
+       not-listed-on-Retail check (`clients-§6`); the README H1's `(Forever)`, badge and supported-clients
+       line name Forever alone (`documentation-§1`); the reason it is Forever-only recorded in the README and
        `docs/ARCHITECTURE.md` (`clients-§2`).
      - **`Retail (port pending)`:** one number and **no** load-gating line. Do **not** flag the missing
        dual-client shapes. **Do** flag a new Retail-only feature added with no `clients = { "retail" }`
@@ -776,8 +776,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        text — **`Ka0s <Name>`** (`launcher-§1`). An ad-hoc spelling with the brand dropped, the
        folder name, or the TOC's `## Title` (which may carry color escapes) is **anti-pattern #84**.
        The tell is a `label` field wired to `GetAddOnMetadata(..., "Title")`, or a literal whose
-       spelling differs from the addon's own README H1, with `Ka0s ` put back first where the H1
-       drops the brand (documentation-§1, v2.124.0).
+       spelling differs from the addon's own README H1, read with its `(<Clients>)` suffix taken off
+       and `Ka0s ` put back first (documentation-§1, v2.130.0).
      - **No broker toggle.** A setting that enables or disables the broker object is a finding
        (`launcher-§1`). The minimap button's row is the only visibility control.
      - **The status tooltip** (`launcher-§1`, new in v2.66.0). Read the addon's `LibKa0s` tag
