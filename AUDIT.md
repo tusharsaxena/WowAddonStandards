@@ -87,7 +87,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
    and record what it does now, citing files.
    - **The cheap README/`CLAUDE.md` checks belong in this walk**, because each is a one-line grep
      and each is invisible to every suite: the standard badge is the **bare** `![Standard](…)` and
-     not wrapped in a link (documentation-§1 #2); the README shows **no logo image** under its title or
+     not wrapped in a link (documentation-§1 #2); the badge row is two lines split by a `<br>` line after
+     the published-version badge, with one `![Interface](…)` badge per client (documentation-§1 #2); the README shows **no logo image** under its title or
      badge row — no `![…](media/logos/…)` line and no `<img>` (documentation-§1, anti-pattern #79); the
      README carries **no bundled-library inventory**
      — no `## Libraries` / `## Bundled libraries` / `## Libraries and credits` /
@@ -534,7 +535,7 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        `docs/module-map.md` does, where *Module Map* has spilled, documentation-§3); seed lists are
        two lists picked once through `ClientKey()` (`clients-§5`, #116); the suite is green under both kit
        profiles (`KA0S_KIT_CLIENT`, `clients-§6`) and `docs/smoke-tests.md` covers both clients; the README
-       H1's `(Retail and Forever)`, badge and supported-clients line name both (`documentation-§1`).
+       H1's `(Retail and Forever)`, `[wow]` badges (Retail and Forever, one each) and supported-clients line name both (`documentation-§1`).
      - **`Retail`:** one number plus exactly `## AllowLoadGameType: standard` and
        `## ExcludeLoadGameType: camelot` (`toc-file-§3`); no Forever branch, seed list or `forever` token;
        the reason it is Retail-only recorded in the README and `docs/ARCHITECTURE.md` (`clients-§2`).
@@ -542,7 +543,7 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        `## ExcludeLoadGameType: standard` (`toc-file-§3`, `clients-§9`); no Retail branch (`IsRetail()`,
        `ClientKey() == "retail"`), no Retail seed list and no `clients = { "retail" }` declaration; the
        suite green under `KA0S_KIT_CLIENT=forever` and the smoke file covering Forever plus the
-       not-listed-on-Retail check (`clients-§6`); the README H1's `(Forever)`, badge and supported-clients
+       not-listed-on-Retail check (`clients-§6`); the README H1's `(Forever)`, `[wow]` badge and supported-clients
        line name Forever alone (`documentation-§1`); the reason it is Forever-only recorded in the README and
        `docs/ARCHITECTURE.md` (`clients-§2`).
      - **`Retail (port pending)`:** one number and **no** load-gating line. Do **not** flag the missing
