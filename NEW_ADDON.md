@@ -216,7 +216,10 @@ disagreeing with the collection's intent while looking, in review, like it had b
    in a footer (standalone-windows, *Which marks a window owes*, v2.115.0), give every HUD drag strip its
    settings mark on `LibKa0s v1.107.0`+, a close handler optional from v2.125.0 (*The drag strip's marks*), and on
    `LibKa0s v1.123.0`+ build each HUD anchor with the place spec, one `openSettings` and an anchor-docked
-   test strip (*The unlock anchor*), build every footer
+   test strip (*The unlock anchor*), give every titled window the stock minimize mark with one
+   `W.Fold` whose state is a profile key and whose fold never writes the size, `secure = true` where
+   it hosts secure children, and never ship a setting that hides a title bar (standalone-windows,
+   *The minimize mark*, v2.132.0; anti-pattern #133), build every footer
    button through the library's painters so it hovers by the skin's tokens, a plain one's label
    lighting `btn.hover` and a primary one's fill turning `btnPrimary.hoverBg` (*The footer*),
    paint every list's section headers with `list.header.bg` (skinning-§4), write every multi-line report through

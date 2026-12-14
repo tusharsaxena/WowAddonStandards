@@ -78,9 +78,12 @@ the three conditions `performance-§7` puts on a comparable pair, none of which 
 records.
 
 Validate and **state what was checked**: the dump's `addon` against the repo, its `version` against
-the TOC, its `schema` against the vendored library's, the report's rounded figures reconciling
+the TOC, its `schema` against the vendored library's, its `context.client` against its `interface`
+(a WoW Forever interface is `1xxxx`, a Retail one `12xxxx`), the report's rounded figures reconciling
 against the dump's four-decimal ones, and both arms having `frames > 0`. A mismatch is **reported,
-never corrected**.
+never corrected**. `context.client` (`"retail"` or `"forever"`) is additive within schema 2 from
+`LibKa0s v1.132.0` (Perf minor 19); a record without it predates that, and its client is read from
+`interface` alone and said to be.
 
 **Stamp the bundle from `dump.timestamp`** (epoch seconds) rendered as local-time
 `YYYYMMDD-HHMMSS` — the same local-time rule and rationale `automated-tests-§1` gives for its
@@ -123,9 +126,17 @@ Two standing rules, because they are the ones under pressure:
 ```markdown
 # Analysis — <YYYYMMDD-HHMMSS>
 
-- **Addon:** <name> <version> (record schema <n>, client interface <n>)
+- **Addon:** <name> <version> (record schema <n>, <Retail | WoW Forever> interface <n>)
 - **Captured:** <YYYY-MM-DD HH:MM> local, label `<label>`
-- **Who / where:** <character-realm, level spec class> · <zone — subZone> · <group>
+- **Who / where:** <who, level spec class> · <zone — subZone> · <group>
+
+<The client comes from the report's `client:` line (`client:    WoW Forever (16001)`) and the dump's
+`context.client`; a capture from before `LibKa0s v1.132.0` has neither, so name the client from
+`interface` and say so. *who* is copied from the report's `who:` line: `Name-Realm` on Retail, and on
+WoW Forever `Name Surname (Ruleset)` (`Traxex Silentshot (PvP)`), the first name and surname being
+the only unique form there (forever-quirks-§4) and the realm its ruleset. An older Forever capture
+reads `Name-` with an empty realm; write the first name alone and do not invent the surname. Delete
+this note.>
 - **Delta:** <±N.NN ms/frame — resolved | unresolved below the floor | one-armed, not computed>
 - **Previous capture:** <link to the bundle sorting before this one, or "none — this is the first">
 
@@ -199,8 +210,8 @@ true:
 - A short schema summary and a pointer to the library's canonical field-by-field contract. Summarize;
   do not restate the contract, or the collection acquires a second answer that goes stale.
 - How a capture is taken, in the addon's own slash verb.
-- **The capture index** — one row per bundle: stamp, addon version, label, one line on what it
-  measured, and a link. A reader looking for the last capture on a given version should not have to
+- **The capture index** — one row per bundle: stamp, addon version, client (Retail or WoW
+  Forever), label, one line on what it measured, and a link. A reader looking for the last capture on a given version should not have to
   open every directory.
 - The store is **standing and cumulative** — not tied to one investigation — so captures compare
   across addon versions.
