@@ -1443,6 +1443,20 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        then read each window's opener and its saved position). A missing gear with no row, or a
        companion with a gear, is #124. Below `LibKa0s v1.112.0` both are re-vendor items. A title
        bar's right-click is not graded under #123.
+       Then check the minimize mark (v2.132.0, standalone-windows, *The minimize mark*). On any tag,
+       no setting, slash verb or launcher entry hides a window's title bar, always, on hover or
+       until moused over (`grep -rniE 'titleBar|title ?band|show ?title' --include='*.lua' . | grep -v '/libs/'`,
+       then read each hit); one that does is #133, and its removal owes a migration to shown.
+       Where the addon has adopted the stock mark on `LibKa0s v1.133.0`+
+       (`grep -rn 'minimize *= *{\|\.Fold(' --include='*.lua' . | grep -v '/libs/'`), list every
+       window with a title bar, a HUD display with a permanent title band included, and drop the
+       carve-outs (a companion, popup, dialog, confirm, copy or export box, one-row control window,
+       inline attachment, always-docked window, title-less HUD display, host-specific compact view);
+       each remaining window passes `spec.minimize` to `W.HeaderButtons` with one `Fold`, or a
+       host fold behind `minimize.get` and `onClick`; its `get` / `set` read and write a profile
+       key; its size write skips while folded; it passes `secure` where it hosts secure children;
+       and a docked window hides the mark while docked. A breach with no register row is #133. Before
+       adoption a window without the mark is an adoption item tracked by LibKa0s#139, not a finding.
        **Then check the simulator** (`preview-mode`, *The in-game simulator*, v2.86.0), where the
        addon ships one (a `sim` slash verb, or a `Sim:New` / `NewSeam` call). Read each from code:
        built on `LibKa0s-Sim-1.0` when first shipped on `LibKa0s v1.75.0`+ (the adoption check
