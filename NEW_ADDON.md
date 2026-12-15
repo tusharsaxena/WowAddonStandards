@@ -224,7 +224,10 @@ disagreeing with the collection's intent while looking, in review, like it had b
    hide every window and HUD display through the library's fader (`W.FadeShow` / `W.FadeHide`, a
    toggle reading `W.FadeShown`, the config registered by `W.RegisterFade(addonName, ...)` in
    `OnInitialize`) and give the General page its *Window* tab of `O.FadeRows` rows
-   (standalone-windows, *Fading in and out*; options-ui-§24; v2.133.0; anti-pattern #134), build every footer
+   (standalone-windows, *Fading in and out*; options-ui-§24; v2.133.0; anti-pattern #134), and on
+   `LibKa0s v1.135.0`+ build every lockable window's grip with `Core.MakeResizable`'s `isLocked` on the
+   one stored lock, re-synced by the lock's one handler (`Core.SyncResizeGrips`), so a locked window's
+   grip is hidden and never inert (standalone-windows, *Locking*; v2.134.0; anti-pattern #135), build every footer
    button through the library's painters so it hovers by the skin's tokens, a plain one's label
    lighting `btn.hover` and a primary one's fill turning `btnPrimary.hoverBg` (*The footer*),
    paint every list's section headers with `list.header.bg` (skinning-§4), write every multi-line report through
