@@ -1311,7 +1311,14 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        marker, and a host-built copy of the strip is #47. With the strip shown, confirm that the header
        carries no word for the same mode, and that the word does come back when the window is
        minimized or degraded (no Widgets library) where it has those states (`preview-mode`, *One
-       marker per mode on screen*, v2.87.0); the word said twice is #97. A simulator host whose
+       marker per mode on screen*, v2.87.0); the word said twice is #97. On `LibKa0s v1.134.0`+ the
+       minimized word on a window that folds through `W.Fold` is the fold's own marker (`preview-mode`,
+       *A minimized window keeps a marker*, v2.133.0): the fold's spec carries `marker = { mode = ... }`
+       and the host calls `fold:RefreshMarker()` where its mode changes
+       (`grep -rnE 'modeBadge|marker *= *\{|RefreshMarker' --include='*.lua' core modules settings`);
+       a hand-built folded word (a `modeBadge` FontString, a mode suffix on the title) is a
+       preview-mode finding on that tag and a re-vendor item below it. A window behind a host fold
+       (`minimize.get` and `onClick`, ruling D1) keeps its own word and is not graded here. A simulator host whose
        window carries a test strip and does not mark its session with a sim-flavor strip
        (`kind = "sim"`, `LibKa0s v1.76.0`) is a **SHOULD** finding below `LibKa0s v1.103.0` and a
        **MUST** finding (#97) on it, where a HUD display drawing simulated data owes the sim strip
@@ -1457,6 +1464,20 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        key; its size write skips while folded; it passes `secure` where it hosts secure children;
        and a docked window hides the mark while docked. A breach with no register row is #133. Before
        adoption a window without the mark is an adoption item tracked by LibKa0s#139, not a finding.
+       Then check the fade (v2.133.0, standalone-windows, *Fading in and out*), where the addon vendors
+       `LibKa0s v1.134.0`+ (below it, a window that blinks is a re-vendor item, not a finding). List
+       every standalone window the addon builds and every HUD display, and read each one's show and
+       hide paths (`grep -rnE ':(Show|Hide|SetShown)\(|Fade(Show|Hide|SetShown|Toggle|Shown)\(|\.Fader\(' --include='*.lua' core modules settings`):
+       each goes through `W.FadeShow` / `W.FadeHide` / `W.FadeSetShown` / `W.FadeToggle` or a
+       `W.Fader`, with `W.RegisterFade(addonName, ...)` called once in `OnInitialize`; no bare `Show`
+       or `SetShown` reaches a routed frame; every toggle, verb branch, launcher tick and open-state
+       check on a routed frame reads `W.FadeShown` or `fader:IsShown()`, never `frame:IsShown()`; a
+       display with an opacity setting passes `alpha` or calls `SetRestingAlpha`; no frame toggled
+       per update tick (an aura icon, a row, a bar inside a display) is routed. Any hand-rolled fade
+       (`grep -rnE 'UIFrameFade(In|Out)|CreateAnimation\("Alpha"|SetAlpha\(' --include='*.lua' core modules settings`,
+       then read each hit; a resting-alpha `SetAlpha` on a frame the fader does not route is not a
+       finding) is #134, and so is each breach above with no register row. How the fade looks is the
+       owner's in-client smoke.
        **Then check the simulator** (`preview-mode`, *The in-game simulator*, v2.86.0), where the
        addon ships one (a `sim` slash verb, or a `Sim:New` / `NewSeam` call). Read each from code:
        built on `LibKa0s-Sim-1.0` when first shipped on `LibKa0s v1.75.0`+ (the adoption check
@@ -1692,6 +1713,21 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
 
        An addon's own window that creates the picker from `lib.__MediaWidgetType(kind)` is
        compliant. On an older vendor all of this is a re-vendor item, not a finding.
+     - **(n) The Window tab (options-ui-§24, anti-pattern #134, v2.133.0).** From the addon's re-vendor
+       of `LibKa0s v1.134.0`. The General page carries a tab whose `group` is exactly `Window`, and
+       its rows are the three `O.FadeRows{ base = ... }` returns, in that order, with no label or
+       tooltip rewritten (no `strings` beyond a translation) and the three keys in the profile's
+       defaults; the addon calls `W.RegisterFade(addonName, ...)` over the same table:
+
+       ```bash
+       grep -rnE 'FadeRows|FadeDefaults|RegisterFade' --include='*.lua' core defaults settings
+       ```
+
+       A missing tab, hand-written fade rows, keys stored outside the profile, or rows drawn with no
+       `RegisterFade` is #134. The '(s)' in the slider labels is the library's and is not a §21
+       finding. The tab's place (after *Master controls* and the addon's own schema-drawn tabs,
+       before *Skin* and *Keybindings*) is a SHOULD. On an older vendor all of this is a re-vendor
+       item, not a finding.
      - **Not a deviation:** an addon on a LibKa0s tag that predates the composers, the reorder
        widget or the mandatory strip has nothing to adopt yet. Say which tag it carries (root
        `CLAUDE.md`'s provenance line) and file the adoption as a re-vendor item rather than as a
