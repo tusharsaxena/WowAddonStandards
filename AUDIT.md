@@ -1478,6 +1478,20 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        then read each hit; a resting-alpha `SetAlpha` on a frame the fader does not route is not a
        finding) is #134, and so is each breach above with no register row. How the fade looks is the
        owner's in-client smoke.
+       Then check locking (v2.134.0, standalone-windows, *Locking*; frame-layering-§2), where the
+       addon vendors `LibKa0s v1.135.0`+ (below it, a grip on a locked window is a re-vendor item, not
+       a finding). List every resizable window (`grep -rnE 'MakeResizable|SetResizable\(|StartSizing\(' --include='*.lua' core modules settings`)
+       and keep those with a lock (a lock mark, the *Lock frame* row's lock, a per-window lock). Each
+       one's grip is built by `Core.MakeResizable` with `isLocked` reading the one stored lock the
+       row, the verbs and the launcher write (no second flag, no hand-built grip, no `canResize` alone
+       refusing a press while the grip shows); the lock's one handler calls `grip:Sync()` or
+       `Core.SyncResizeGrips(addonName)`, and every route that writes the lock (lock mark, *Lock frame*,
+       `lock` / `unlock`, launcher *Locked*, a profile switch, *Reset all settings*) reaches that
+       handler; a fold's expand leaves a locked window's grip hidden. The suite carries the lock,
+       unlock and fold-while-locked case, and `docs/smoke-tests.md` one row per such window (lock:
+       the grip is gone and the corner does not resize; unlock: it is back; fold and expand while
+       locked: it stays hidden). Each breach with no register row is #135; a window with no lock that
+       keeps its grip is not one. That the grip hides in the client is the owner's in-client smoke.
        **Then check the simulator** (`preview-mode`, *The in-game simulator*, v2.86.0), where the
        addon ships one (a `sim` slash verb, or a `Sim:New` / `NewSeam` call). Read each from code:
        built on `LibKa0s-Sim-1.0` when first shipped on `LibKa0s v1.75.0`+ (the adoption check
