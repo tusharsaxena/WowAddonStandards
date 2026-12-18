@@ -145,7 +145,7 @@ disagreeing with the collection's intent while looking, in review, like it had b
      you do, build the close control through `NS.MakeCloseButton`, never with a bare two-argument
      call to any factory.
    - `core/DebugLogSetup.lua` — `LibKa0s-DebugLog-1.0` (debug-logging): the frame-name prefix, the
-     title, the monospace font (from `NS.MediaFont`, not a copy the addon ships), **`addonName`** so
+     title (the bare `<Name>`, standalone-windows, *Title text*), the monospace font (from `NS.MediaFont`, not a copy the addon ships), **`addonName`** so
      the console's close/copy/clear draw the shared marks, the `isEnabled`/`setEnabled` pair over the
      addon's **own** flag, and the `[Init]` session summary. Publishes the gated sink `NS.Debug`.
      `addonName` and `name` are different fields: the second seeds frame globals, and passing it for
@@ -227,7 +227,10 @@ disagreeing with the collection's intent while looking, in review, like it had b
    (standalone-windows, *Fading in and out*; options-ui-§24; v2.133.0; anti-pattern #134), and on
    `LibKa0s v1.135.0`+ build every lockable window's grip with `Core.MakeResizable`'s `isLocked` on the
    one stored lock, re-synced by the lock's one handler (`Core.SyncResizeGrips`), so a locked window's
-   grip is hidden and never inert (standalone-windows, *Locking*; v2.134.0; anti-pattern #135), build every footer
+   grip is hidden and never inert (standalone-windows, *Locking*; v2.134.0; anti-pattern #135), title
+   every window, and every library window it titles (debug console, perf panel, sim panel, copy and
+   export), with the bare name from `BRAND_SHORT`, never `Ka0s <Name>` (standalone-windows, *Title
+   text*; v2.135.0; anti-pattern #136), build every footer
    button through the library's painters so it hovers by the skin's tokens, a plain one's label
    lighting `btn.hover` and a primary one's fill turning `btnPrimary.hoverBg` (*The footer*),
    paint every list's section headers with `list.header.bg` (skinning-§4), write every multi-line report through
