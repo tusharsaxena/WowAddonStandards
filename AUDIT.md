@@ -1492,6 +1492,19 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        the grip is gone and the corner does not resize; unlock: it is back; fold and expand while
        locked: it stays hidden). Each breach with no register row is #135; a window with no lock that
        keeps its grip is not one. That the grip hides in the client is the owner's in-client smoke.
+       Then check the title text (v2.135.0, standalone-windows, *Title text*), on any tag. List every
+       window title the addon sets and every title it hands a library window
+       (`grep -rnE 'title *=|SetTitle\(|\.title:SetText\(|BRAND' --include='*.lua' core modules settings`,
+       then read each hit; include the debug console, perf panel, sim panel, copy or export
+       descriptors and every icon browser: grep `IconChooser\(|\.Lease\(` too, since a chooser spec
+       with no `title` falls back to the branded settings `parentTitle`). Each reads the bare name, `<Name> · <View>`, or the name with its existing sim
+       or test word, from the plain-name constant (`BRAND_SHORT`) or a localized bare string, never
+       `Ka0s <Name>` and never the `BRAND` constant; and `BRAND` still feeds the places the brand
+       stays (the settings category and page headers, `BINDING_HEADER_<FOLDERUPPER>`, the launcher
+       `label`, the console's `brandName`), with the TOC `## Title` still branded. The suite carries a
+       case per titled window asserting the bare name, and `docs/smoke-tests.md` a row reading each
+       title bar. A branded title, or a brand dropped from a place that keeps it, with no register row
+       is #136; a missing `BRAND_SHORT` alone is a SHOULD note, not #136.
        **Then check the simulator** (`preview-mode`, *The in-game simulator*, v2.86.0), where the
        addon ships one (a `sim` slash verb, or a `Sim:New` / `NewSeam` call). Read each from code:
        built on `LibKa0s-Sim-1.0` when first shipped on `LibKa0s v1.75.0`+ (the adoption check
