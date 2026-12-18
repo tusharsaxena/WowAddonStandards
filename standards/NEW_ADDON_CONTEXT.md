@@ -935,7 +935,7 @@ end
 
 NS.DebugLog = lib:New({
   name  = addonName,                    -- seeds the frame globals and the UISpecialFrames entries
-  title = "<Name>",                     -- the bare name, no brand (standalone-windows, *Title text*); NS.BRAND_SHORT where the addon keeps one
+  title = NS.Constants.BRAND_SHORT,     -- "<Name>", the bare name, no brand (standalone-windows, *Title text*; 24i)
   font  = NS.Constants.FONT_MONO,       -- 10pt is the library's default; pass fontSize to deviate
   slash = "/<slash>",                   -- composes the console checkbox's tooltip
 

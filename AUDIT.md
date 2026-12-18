@@ -1495,8 +1495,9 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        Then check the title text (v2.135.0, standalone-windows, *Title text*), on any tag. List every
        window title the addon sets and every title it hands a library window
        (`grep -rnE 'title *=|SetTitle\(|\.title:SetText\(|BRAND' --include='*.lua' core modules settings`,
-       then read each hit; include the debug console, perf panel, sim panel and copy or export
-       descriptors). Each reads the bare name, `<Name> · <View>`, or the name with its existing sim
+       then read each hit; include the debug console, perf panel, sim panel, copy or export
+       descriptors and every icon browser: grep `IconChooser\(|\.Lease\(` too, since a chooser spec
+       with no `title` falls back to the branded settings `parentTitle`). Each reads the bare name, `<Name> · <View>`, or the name with its existing sim
        or test word, from the plain-name constant (`BRAND_SHORT`) or a localized bare string, never
        `Ka0s <Name>` and never the `BRAND` constant; and `BRAND` still feeds the places the brand
        stays (the settings category and page headers, `BINDING_HEADER_<FOLDERUPPER>`, the launcher
