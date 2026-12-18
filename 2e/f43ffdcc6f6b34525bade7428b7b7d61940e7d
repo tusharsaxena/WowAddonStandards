@@ -1,0 +1,1 @@
+WT-REV (2026-12-19): review found the v2.135.0 fix-run claim overstated and the console sample inconsistent with 24i; corrected in 2ef43ff. check-standard fails only libka0s-counts (unpushed LibKa0s v1.136.0 from the NPC run).
