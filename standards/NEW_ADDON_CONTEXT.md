@@ -1,4 +1,4 @@
-# New Ka0s Addon — Context Pack (v2.135.0, 2026-12-18)
+# New Ka0s Addon — Context Pack (v2.136.0, 2026-12-19)
 
 
 > ## ⚠ CRITICAL — FETCH THIS, NEVER STORE IT
@@ -1151,6 +1151,48 @@ if t0 then Perf.Note("<pass>", debugprofilestop() - t0) end
 
 Wire `perf` into `NS.COMMANDS` (the lib returns lines; the addon prints them) and check `Perf.suspended` as step 0 of the show-decision ladder. `<Addon>PerfDB` goes in the TOC and in `.luacheckrc`'s `globals`; `debugprofilestop` goes in `read_globals`.
 
+### Frame budgets and large loads (performance-§13, performance-§14)
+
+Born within budget: a window's first open ≤ 50 ms, a transition (tab, side tab, sub-view, fold,
+filter or sort repaint, history step) ≤ 16 ms, any later frame ≤ 16 ms, one step of stepped work
+≤ 5 ms. The figures are the library's (`FRAME_BUDGETS`, `PB.BUDGETS`); never copy them into
+`core/Constants.lua`. A build that cannot fit runs through `LibKa0s-Stepper-1.0`, canceled from the
+stand-down, and the view shows `W.LoadingState` until it lands. Each window's open and transitions
+are bracketed by the debug console's open timer, and the diagnostics sections list
+`{ "timing", NS.DebugLog.TimingSection }`:
+
+```lua
+local t = NS.DebugLog:OpenTimer("main.open", "open")      -- "transition" for a tab switch
+buildRows(); t:Mark("rows")
+paintVisible(); t:Done()                                   -- one [TIMING] line while debug is on
+```
+
+`tests/perf.lua` carries one budget scenario per window's first open, repaint and transition, and
+one per stepped build, through the kit's helpers; ceilings are the measured figures plus about 2%,
+with the figures and date in a comment:
+
+```lua
+local PB = dofile("tests/_kit/perf_budget.lua")
+local calls = PB.countCalls(mocks)
+local B = PB.new{ counters = { api = calls.count } }
+B:open("main.open", function() NS.Main:Toggle() end,
+  { iters = 5, setup = function() NS.Main:Reset() end, ceilings = { bytes = 48000, api = 40 } })
+B:transition("main.tab", function() NS.Main:SelectTab("history") end, { ceilings = { bytes = 9000 } })
+B:finish()                                                 -- exits 1 on any breach
+```
+
+A Forever feature that reads ForeverDB states its load wish once, at `OnEnable`, and never loads in a
+hover's, key's or tooltip's frame:
+
+```lua
+local F = LibStub("LibKa0s-ForeverDB-1.0", true)
+if F and F.ScheduleLoad then
+  F.ScheduleLoad{ host = NS.BRAND, moment = "idle" }       -- "idle" (default) | "use" | "never"
+end
+-- in a tooltip hook, when F.IsLoaded() is false:
+F.RequestLoad{ host = NS.BRAND, onDone = function(ok) if ok then NS.Tip:Repaint() end end }
+```
+
 ### Tests (`tests/`, testing)
 
 Headless plain-Lua-5.1 harness. The registry, the assertions, the source loader and the base WoW-API
@@ -1264,7 +1306,9 @@ gate over the complexity suite's sanitizer, `{ name = "test_lizard_sighted", dir
 (automated-tests-§3, from kit revision 35): it needs no facts about this addon, and the inventory
 check fails the run until it is declared. From kit revision 68 (LibKa0s v1.123.0) the same holds for
 the TOC-comment path gate, `{ name = "test_toc_paths", dir = "tests/_kit/" }` (toc-file-§5), which
-fails on a TOC comment naming a path that does not exist.
+fails on a TOC comment naming a path that does not exist. From kit revision 78 (LibKa0s v1.137.0) the
+ForeverDB load gate joins them, `{ name = "test_foreverdb_loads", dir = "tests/_kit/" }`
+(performance-§14): it fails on any `LoadAddOn` of a ForeverDB part in the addon's own code.
 
 Local toolchain (the full list, with `lizard` and its `pipx` workaround, is the root
 `DEPENDENCIES.md` — see its starter snippet below):
@@ -1476,7 +1520,7 @@ of the root's three docs plus `LICENSE`, only `README.md` and `LICENSE` are for 
 
 Libraries are **vendored under `libs/` and committed** (`STANDARDS.md library-stack-§3`). Copy the folder-per-lib set you actually `LibStub()` from an existing Ka0s addon's `libs/` so versions stay consistent across the suite, and list them **first** in the TOC (`.xml` where the lib ships one, `.lua` otherwise). **LibDataBroker-1.1 and LibDBIcon-1.0 are not optional** — every addon ships a launcher (launcher-§1) — so vendor both from the start. Pull libs the suite doesn't yet vendor from a current retail install or the upstream release.
 
-`libs/LibKa0s/` is the exception to "vendor only what you use": its **ship payload is the whole folder, always**, save the icon art under `media/icons/` and the sound art under `media/sounds/` — which follow "vendor only what you use" after all, as the icons declared on root `CLAUDE.md`'s `LibKa0s icons:` line and the voice packs on its `LibKa0s sounds:` line, none when there is no such line (library-stack-§7, *The icon subset*, *The sound subset*) — even the modules this release does not wire, because twenty-seven of the thirty-one majors refuse to register without `Core.lua` and a shell without its attach file `:New`s successfully and then fails a panel build later (anti-pattern #48). It is also the one library that needs an ongoing **sync** rather than a one-time copy — `diff -r <LibKa0s>/LibKa0s libs/LibKa0s` must be empty, and every library change needs a **re-vendor commit** here, in its own commit, because both repos stay green while the copies diverge (anti-pattern #45). That commit owes a frozen `docs/revendor/<YYYY-MM-DD>-v<tag>/` bundle naming the tag it vendored, or a `## Documented deviations` row saying why — the convention was consensual and lapsed in every repo that held it, because nothing checked it (audit-review-history). The `tests/_kit/` copy of `testkit/` is under the same discipline. Nothing under `libs/` is ever edited locally, not even a one-line fix that is plainly correct: the next re-vendor reverts it silently, with no cause anywhere in this repo's history.
+`libs/LibKa0s/` is the exception to "vendor only what you use": its **ship payload is the whole folder, always**, save the icon art under `media/icons/` and the sound art under `media/sounds/` — which follow "vendor only what you use" after all, as the icons declared on root `CLAUDE.md`'s `LibKa0s icons:` line and the voice packs on its `LibKa0s sounds:` line, none when there is no such line (library-stack-§7, *The icon subset*, *The sound subset*) — even the modules this release does not wire, because twenty-eight of the thirty-two majors refuse to register without `Core.lua` and a shell without its attach file `:New`s successfully and then fails a panel build later (anti-pattern #48). It is also the one library that needs an ongoing **sync** rather than a one-time copy — `diff -r <LibKa0s>/LibKa0s libs/LibKa0s` must be empty, and every library change needs a **re-vendor commit** here, in its own commit, because both repos stay green while the copies diverge (anti-pattern #45). That commit owes a frozen `docs/revendor/<YYYY-MM-DD>-v<tag>/` bundle naming the tag it vendored, or a `## Documented deviations` row saying why — the convention was consensual and lapsed in every repo that held it, because nothing checked it (audit-review-history). The `tests/_kit/` copy of `testkit/` is under the same discipline. Nothing under `libs/` is ever edited locally, not even a one-line fix that is plainly correct: the next re-vendor reverts it silently, with no cause anywhere in this repo's history.
 
 ### Docs — the root three + the `docs/` trio
 
@@ -1588,6 +1632,9 @@ marked as such rather than listed as a requirement.
   ordering, not as things to download.
 - *(If the addon has a real optional integration, name it here with its `IsAddOnLoaded` guard's
   file:line, and say what degrades without it.)*
+- **Large data: none.** *(Or one row per large data dependency, performance-§14: name, size on
+  disk, the memory it adds once loaded or "unmeasured", its load moment and the setting that picks
+  it, what loads it — `LibKa0s-ForeverDB-1.0`'s scheduler for ForeverDB — and its combat rule.)*
 
 ## Development — the contributor toolchain
 
@@ -1723,6 +1770,9 @@ fetching it at build time — libraries are vendored and committed (documentatio
 24g. **Fading in and out** (standalone-windows, *Fading in and out*; options-ui-§24; v2.133.0, `LibKa0s v1.134.0`): register the config once in `OnInitialize`, `W.RegisterFade(addonName, function() return self.db.profile.general end)`, with `general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 }` in `defaults/` (or `lib.FadeDefaults()`); give the General page a tab named exactly *Window* whose rows are `O.FadeRows{ base = "general" }`, after *Master controls* and the addon's own schema-drawn tabs and before *Skin* and *Keybindings*; show and hide every window and HUD display through `W.FadeShow(frame, addonName)` / `W.FadeHide(frame, addonName)` (or `W.FadeToggle`, `W.FadeSetShown`, `W.Fader` with `alpha` for a display with an opacity setting), never a bare `Show` on a routed frame and never a hand-rolled fade; read every toggle's open state through `W.FadeShown(frame)`; never route rows, icons or bars inside a display. A secure frame fades in only. Suites run fades instantly from kit revision 76. Where a titled window folds through `W.Fold` and the addon has a test or sim mode, pass `marker = { mode = function(host) ... end, strips = { strip } }` so the folded title bar carries the mode word, and call `fold:RefreshMarker()` when the mode changes (preview-mode, *A minimized window keeps a marker*); never a hand-built folded word.
 24h. **Locking hides the grip** (standalone-windows, *Locking*; frame-layering-§2; v2.134.0, `LibKa0s v1.135.0`): build every resizable window's grip with `Core.MakeResizable(frame, { owner = addonName, isLocked = function() return self.db.profile.locked end, ... })` where the window can be locked, `isLocked` reading the one stored lock the *Lock frame* row writes; have that lock's one `onChange` handler, which the lock mark, `/<slash> lock` / `unlock` and the launcher's *Locked* entry all reach, call `Core.SyncResizeGrips(addonName)` (or `grip:Sync()` per grip); never refuse a press through `canResize` alone while the grip stays visible, and never let an expand show the grip of a locked window. A window with no lock passes no `isLocked` and keeps its grip. Carry the headless case (lock: grip hidden and a press refused; unlock: grip shown; fold and expand while locked: still hidden) and one `docs/smoke-tests.md` row per lockable resizable window.
 24i. **Title bars read the bare name** (standalone-windows, *Title text*; v2.135.0, any tag): keep `BRAND = "Ka0s <Name>"` and `BRAND_SHORT = "<Name>"` side by side in `core/Constants.lua`; every window title bar the addon draws, and every `title` it hands the debug console, the perf panel, the sim panel and a copy or export window, reads `BRAND_SHORT` (a view may follow as `<Name> · <View>`, an existing sim or test word stays), while `BRAND` feeds the places the brand stays (the TOC `## Title` carries it too), the settings category and page headers, `BINDING_HEADER_<FOLDERUPPER>`, the launcher `label` and the console's `brandName`; a headless case per titled window asserts the bare name and a smoke row reads each title bar.
+24j. **Frame budgets** (performance-§13; v2.136.0, `LibKa0s v1.137.0`): first open ≤ 50 ms, transition and any later frame ≤ 16 ms, a step ≤ 5 ms; step what does not fit through `LibKa0s-Stepper-1.0` behind `W.LoadingState`; a `tests/perf.lua` budget scenario per window, repaint, transition and stepped build through `tests/_kit/perf_budget.lua`, whose breach blocks the tag.
+24k. **Large data loads** (performance-§14; v2.136.0, `LibKa0s v1.137.0`): ForeverDB through `ScheduleLoad` (idle after login by default, once a session, shared) and `RequestLoad` from a hover, key or tooltip; never in combat, never in the frame of a hover, key or tooltip, never by the addon's own `LoadAddOn`; builds over the data stepped; time and memory in diagnostics; a `Large data` row in `DEPENDENCIES.md`; the kit's `test_foreverdb_loads` declared in `tests/run.lua`.
+24l. **Search boxes clear with the library's mark** (standalone-windows; v2.136.0, `LibKa0s v1.137.0`): every window search box is `lib.SearchBox` with its "x" mark and no clear control of the addon's own; a settings page's box passes `panel = true`.
 
 ## Forbidden patterns
 
@@ -1797,6 +1847,9 @@ fetching it at build time — libraries are vendored and committed (documentatio
 - **A selected dropdown entry that reads like the rest** (anti-pattern #127) — a menu whose current entry, a preset row included, draws its neighbors' text color, keeps a class or quality color in place of the selected color, paints the skin's accent rather than Ka0s Default's gold (the selected color in every skin), reads the raw `menu.textSel` token where `W.SelectedColor(owner)` answers the selected color, or is marked by a highlight bar alone (skinning-§4, *A selected entry reads apart*).
 - **An addon's own sample-name list** (anti-pattern #128) — from `LibKa0s v1.113.0`, a named sample person the addon types itself, a crowd pool or a copy of the library's five included, instead of `Sim.Sample` and `Sim.SampleCrowd` (preview-mode, *Sample characters*, rule 6).
 - **A GPL data addon's rows in an MIT repo** (anti-pattern #129) — ForeverDB's data vendored, pasted into a seed list, copied into a fixture or kept as raw rows in a seed bundle; fixtures invent values in its shape (ids 900000 and up), and bundles keep the tag, the sha256s and per-id verdicts (clients-§10, clients-§11).
+- **A frame over its budget, or a window with no budget scenario** (anti-pattern #137) — from `LibKa0s v1.137.0`, a first open over 50 ms, a transition or later frame over 16 ms, a step over 5 ms, a build that does not fit run in one frame, a waiting view drawn empty or with its own "Loading..." note, budgets restated as constants, a window or transition with no `perf_budget.lua` scenario, or a wider budget with no register row (performance-§13).
+- **A large load on a player's frame, in combat, or outside the shared scheduler** (anti-pattern #138) — from `LibKa0s v1.137.0`, ForeverDB loaded in a hover's, key's, tooltip's or window open's frame (a lookup included), in combat, by the addon's own `LoadAddOn`, or with no `ScheduleLoad` wish; a build over it in the load's frame; no diagnostics line, no `Large data` row, or no `test_foreverdb_loads` suite (performance-§14).
+- **A window search box with no clear mark, or an addon's own clear control** (anti-pattern #139) — from `LibKa0s v1.137.0`, a window search box without `lib.SearchBox`'s mark, a separate control that only empties it, or a mark on a settings page's box (standalone-windows, *Search boxes clear with the library's mark*).
 - **A window title bar that carries the brand word** (anti-pattern #136) — from v2.135.0, a title bar the addon draws, or a `title` it hands a library window (debug console, perf panel, sim panel, copy or export), reading `Ka0s <Name>` or wired to `BRAND` rather than `BRAND_SHORT`; and the reverse, the brand dropped from the TOC `## Title`, the settings headers, the key-binding header, the launcher `label` or `brandName` (standalone-windows, *Title text*).
 - **A resize grip shown, or live, on a locked window** (anti-pattern #135) — from `LibKa0s v1.135.0`, a lockable window whose grip is drawn while locked, drawn but inert through `canResize` alone, still resizes while locked, or comes back on an expand while locked; a grip built without `Core.MakeResizable`'s `isLocked` on the one stored lock; a lock route that skips `grip:Sync()` / `Core.SyncResizeGrips` (standalone-windows, *Locking*).
 - **A window or display that does not fade through the library, or fade settings that are not the Window tab's** (anti-pattern #134) — from `LibKa0s v1.134.0`, a window or HUD display shown or hidden other than through `W.FadeShow` / `W.FadeHide` / `W.FadeSetShown` / `W.FadeToggle` / `W.Fader`, a hand-rolled fade, a routed frame shown with a bare `Show`, a toggle reading `frame:IsShown()` on a routed frame, a display's opacity hidden from the fader, a secure frame faded out, a per-tick frame routed, or a General page with no *Window* tab of `O.FadeRows` rows registered through `W.RegisterFade` (standalone-windows, *Fading in and out*; options-ui-§24).
@@ -1862,6 +1915,9 @@ fetching it at build time — libraries are vendored and committed (documentatio
 - [ ] **Performance harness wired (performance)** — `core/PerfSetup.lua` builds `NS.Perf` from a descriptor and degrades to a working stub when the lib is absent; TOC lists `PerfSetup.lua` before its consumers; hot paths use the gated bracket idiom (performance-§2); declared buckets with `within` nesting (performance-§3); `perf` verb in `NS.COMMANDS` (performance-§4); `<Addon>PerfDB` declared in the TOC and `.luacheckrc`; `suspend`/`resume` make the addon inert without a reload, with visibility refused **at the source** (performance-§6).
 - [ ] Integration suite covers the addon-side wiring of **every** adopted module — descriptors well-formed, **every declared perf bucket actually reached** by a real bracket, suspend genuinely inert, and each lib-absent path exercised by loading the addon **without** the lib rather than by hand-stubbing (testing-§8). No duplicate of the library's own cases (they live in the `LibKa0s` repo), and every negative assertion proven falsifiable by mutation (testing-§12).
 - [ ] `tests/perf.lua` offline runner present, **outside** the green gate, asserting only deterministic quantities and shipping a zero-overhead scenario as evidence that instrumentation is free when capture is off (performance-§9). Its scenarios are **not** counted in `docs/test-cases.md` or the `[tests]` badge.
+- [ ] **Frame budgets measured (performance-§13)** — `tests/perf.lua` loads `tests/_kit/perf_budget.lua` and carries a budget scenario for each window's first open, a repaint, each transition and each stepped build, with deterministic ceilings and `B:finish()`; it exits 0. Each window's open and transitions are bracketed with `D:OpenTimer`, the diagnostics list `{ "timing", D.TimingSection }`, and `docs/smoke-tests.md` has a row per window reading its `[TIMING]` line, Result blank. An addon with no window says so in `docs/performance.md`.
+- [ ] **Large loads at a safe moment (performance-§14)** — `DEPENDENCIES.md` carries `Large data: none` or a row per large dependency; a ForeverDB reader calls `ScheduleLoad` at `OnEnable`, asks `RequestLoad` from hovers, keys and tooltips, and builds over the data in steps; `{ name = "test_foreverdb_loads", dir = "tests/_kit/" }` is in `tests/run.lua`.
+- [ ] **Search boxes (standalone-windows)** — every window search box is `lib.SearchBox` with its clear mark and no clear control of the addon's own; settings-page boxes pass `panel = true`.
 - [ ] `docs/performance.md` and `docs/perf-analysis/README.md` present (documentation-§3); `perf-analysis/` scoped to **in-game** captures (automated-tests-§7), one frozen `<YYYYMMDD-HHMMSS>/` bundle per capture carrying `report.md`, `dump.json` and `ANALYSIS.md` (performance-§8). A newly scaffolded addon's store is **empty** and its `README.md` says so — nobody has played it yet, and a fabricated first capture is worse than an absent one.
 - [ ] **`.gitattributes` present at the repo root and byte-identical to the client-bound canonical body** (`line-endings-§5`) — `* text=auto eol=crlf`, both of `line-endings-§3`'s shebang carve-outs (`*.sh text eol=lf`, `*.py text eol=lf`), binaries marked `binary` — **and the working tree agrees with it**, proven by `git add --renormalize .` staging nothing and emitting no `LF will be replaced by CRLF` warning. It is the repo's **first** file (step 0), and it appears in `.pkgmeta`'s `ignore:` block (`line-endings-§1/§2/§3/§4/§6`, `packaging`).
 - [ ] `tests/_kit/run-automated-tests.sh` vendored and executable, and `docs/automated-tests/{README.md,RESULTS.md}` exist (automated-tests-§2/§4). The runner's `*.sh` carve-out is covered by the line-endings checkbox above; this one covers the runner.

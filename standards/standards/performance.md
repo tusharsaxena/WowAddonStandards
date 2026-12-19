@@ -6,6 +6,8 @@ Every Ka0s addon **MUST** be able to answer *"how much does this addon cost, and
 
 **Adoption strength.** **MUST** for the **wiring** — vendor the instrumentation lib, create one instance at load, expose the `perf` verb, declare `<Addon>PerfDB`, implement the `suspend`/`resume` contract. **SHOULD** for **coverage** — which hot paths get buckets is genuinely addon-specific, and some addons have almost no hot path. MUST on the wiring is what makes captures comparable across the collection and makes *"run `/<slash> perf` and send me the JSON"* true of **any** Ka0s addon. The wiring MUST has exactly **one** exit, and it is narrow, evidenced and recorded rather than local: an addon that runs no code while the player is in combat may claim the **no-combat-path exemption** (performance-§12), which suspends the wiring but not the whole-folder vendoring, the reserved `perf` verb, `docs/performance.md`, or the release-notes skip line.
 
+**Budgets and large loads (v2.136.0).** Two later sections answer a different question from the harness's: not *what does this addon cost over a fight* but *does any single frame it causes hitch*. performance-§13 sets the owner's frame budgets for windows, transitions and stepped work, and performance-§14 sets when a large data dependency may load. Both bind from the addon's re-vendor of `LibKa0s v1.137.0`, which ships the pieces they name, and neither is suspended by the no-combat-path exemption: a window opens out of combat too.
+
 ### 1. The instrumentation lib
 
 The measurement harness is a **Ka0s-owned shared library**, not per-addon code. Addons **MUST NOT** hand-roll a private probe.
@@ -195,8 +197,8 @@ A capture is two **combat-gated windows** over comparable fights, differing only
 A second, **offline** harness measures what a live client cannot measure repeatably: allocation and call counts per iteration of a hot path.
 
 - **MUST** live at `tests/perf.lua`, run as `lua tests/perf.lua`, and stay **outside the green gate** (testing-§4). It is a measurement tool, not a test of correctness, and it is not run before every commit.
-- **MUST NOT** assert on **wall-clock time**. Timings vary with the machine, the CPU governor, and what else is running; an assertion on them is a flake generator that trains people to ignore the suite.
-- **MUST** assert only on **deterministic quantities** — API call counts and bytes allocated per iteration, isolated by a full collect either side of the measured loop.
+- **MUST NOT** assert on **wall-clock time**, with **one** exception (v2.136.0): the frame-budget checks of performance-§13, made through the kit's `perf_budget.lua`, which judge the largest ms of a scenario against its budget **times a machine factor** (`PB.FACTOR`, 2) and only beside deterministic ceilings on the same scenario. A hand-written `assert(ms < n)` is still forbidden. Timings vary with the machine, the CPU governor, and what else is running; an assertion on them is a flake generator that trains people to ignore the suite, which is why the one exception judges against twice the budget and is read at the release, not at a commit.
+- **MUST** assert only on **deterministic quantities** — API call counts and bytes allocated per iteration, isolated by a full collect either side of the measured loop — save the factor-judged budget checks above.
 - **MUST** ship a **zero-overhead scenario** that runs the addon's hottest bracketed path with capture **off** and pins that it allocates no more than the same path with the instrumentation absent. This is the evidence performance-§2 requires; without it, "free when off" is an unverified claim.
 - **SHOULD** keep the scenarios per-addon. They are about that addon's own hot paths, so they stay in the addon rather than moving into the shared lib.
 - Scenario output **SHOULD** state plainly that timings are for orientation only — compare scenarios within a run, never across machines.
@@ -359,7 +361,10 @@ whichever of **(b)** or **(c)** applies:
 - performance-§5's `<Addon>PerfDB` SavedVariables global (so the addon declares **one** SV global, not
   two — toc-file-§2, savedvariables-§4);
 - performance-§6's suspend/resume contract;
-- performance-§9's `tests/perf.lua` offline runner;
+- performance-§9's `tests/perf.lua` offline runner, **unless** the addon draws a window, has a
+  transition or runs stepped work: then performance-§13's budget scenarios survive the exemption
+  (v2.136.0), and `tests/perf.lua` ships carrying them and owes no zero-overhead scenario, because
+  there is no bracket to measure it against;
 - documentation-§3's `docs/perf-analysis/README.md`, and with it the `docs/perf-analysis/` store itself
   (performance-§8) — there are no in-game captures to keep.
 
@@ -403,3 +408,173 @@ cite it, but a deviation not in the register is not ratified.
 **Not exempt by default.** A new addon scaffolds **with** the wiring (NEW_ADDON_CONTEXT.md): it has no
 sweep yet, and it does not know what it will grow into. The exemption is claimed from evidence, after
 the fact, or not at all.
+
+### 13. Frame budgets and window open time (MUST from the re-vendor, v2.136.0)
+
+**The source.** LibKa0s#149 and the owner's rulings of 2026-12-19 (Ka0sAddonsCommonTasks
+`docs/2026-12-19-PERF_LOADS_WINDOWS/00_OVERVIEW.md`). Ka0s Item Search's NPC Search froze the client
+for 5 to 7 s on its first open (2026-12-18): a 0.9 s index build in one frame, stacked on a
+ForeverDB_Full load. Nothing in the standard said how long a frame may take, so nothing caught it. The
+harness (performance-§1 to §8) measures cost over a fight; it does not see a single long frame on a
+window's open, and a window opens out of combat.
+
+**The budgets (MUST).** Every frame an addon causes, in a handler it owns (an `OnShow`, a click, a
+hover, a key, an event, a timer, an `OnUpdate`), keeps within:
+
+| What | Budget |
+|---|---|
+| Any single frame, after a window's first open | ≤ 16 ms |
+| A window's first open in a session (after `/reload`) | ≤ 50 ms |
+| A **transition** (below) | ≤ 16 ms |
+| One step of stepped work | ≤ 5 ms |
+
+- **Transitions are in scope.** A top tab or side tab switch, a sub-view, a fold or unfold, a filter
+  or sort change that repaints a list, and a back or forward step in a window's history are each a
+  transition, measured the same way as an open: the first time in a session, later times, and the
+  largest single frame.
+- **The figures are the library's.** `LibKa0s-DebugLog-1.0` publishes them as `FRAME_BUDGETS`
+  (`{ FRAME = 16, OPEN = 50, TRANSITION = 16, STEP = 5 }`) and the kit as `PB.BUDGETS`, and
+  `LibKa0s-Stepper-1.0` carries the step budget as `BUDGET_MS`. An addon **MUST NOT** restate them
+  as constants of its own, so the owner can move a figure in one place.
+- **Work that does not fit is stepped, never squeezed.** A build that cannot finish inside its budget
+  **MUST** run in steps through `LibKa0s-Stepper-1.0` (`Stepper:New{ name, step, budget, combat,
+  lifecycle, onDone }`): one step a frame, never in the caller's frame, paused in combat by default,
+  canceled at the stand-down (`st:Cancel()` from the host's stand-down; slash-commands-§7) and never
+  in a frame a large load ran in (`Stepper.SkipFrame`, `Hold`, `Release`; performance-§14). A host
+  stepper of its own owes the same contract and is anti-pattern #47 once the library's fits.
+- **A view that waits shows that it waits.** A pane or list waiting on a load or a stepped build
+  **MUST** show what it already has and a `W.LoadingState(parent, { owner, text })` meanwhile, and
+  hide it in the repaint that has the rest: never an empty view, and never a hand-rolled "Loading..."
+  or "Reading ..." note beside the library's.
+- **A wider budget is a recorded decision.** A scenario **MAY** judge a window or transition against
+  a wider budget (the check's `spec.budget`) only with a `## Documented deviations` row in
+  `docs/ARCHITECTURE.md` naming the window, the figure and why it cannot meet the owner's.
+
+**The techniques (SHOULD).** The menu LibKa0s#149 drew from the NPC Search fixes, to choose from per
+window rather than to apply wholesale:
+
+- **Time-slice** builds across frames (the stepper above).
+- **Never stack work** in the frame of a large load (performance-§14).
+- **Show partial data first** and repaint once, with the loading state.
+- **Pack** index entries (one number an entry where the shape allows; NPC Search's indexes fell to a
+  third).
+- **Build lazily and cache**, with explicit invalidation named beside the cache.
+- **Paint only the visible rows first**: a virtualized list over a row pool made once.
+- **Pre-warm in idle time** after login, out of combat, behind a setting where it costs memory.
+- **Avoid collector spikes**: reuse tables, and no closure per row.
+- **Debounce** search input.
+
+**Measured offline (MUST).** Every addon that draws a window ships, in `tests/perf.lua`, one
+scenario for each window's first open, one for a full repaint, one for each transition, and one for
+each stepped build, through the kit's frame-budget helpers (`tests/_kit/perf_budget.lua`, kit
+revision 78, `LibKa0s v1.137.0`), loaded with `dofile`:
+
+- `PB.new{ counters }` makes the run, `B:open`, `B:repaint`, `B:transition` and `B:frame` (each
+  `B:check(kind, name, fn, spec)`) time a scenario, `B:stepped(name, step, spec)` times stepped
+  work by its largest step, and `B:finish()` closes the run.
+- Each check carries **ceilings** on its deterministic figures (`spec.ceilings`: bytes, client API
+  calls counted through `PB.countCalls(mocks)`, rows built) or **exact** figures (`spec.exact`), judged
+  strictly, and its largest ms judged against the budget times `PB.FACTOR` (2). `KA0S_PERF_FACTOR`
+  **MAY** widen the factor on a slow machine; nothing narrows it below 1. This is the one wall-clock
+  judgment performance-§9 sanctions.
+- A ceiling is the measured figure plus a small margin (about 2%), with the measured figures and the
+  date in a comment beside it, so a later run can tell a regression from a margin.
+- Data the scenario needs is invented: never a ForeverDB, QuestieDB or other GPL row (clients-§11,
+  anti-pattern #129).
+- A window the headless harness cannot drive is named in `docs/performance.md` with the reason, and
+  measured in game instead.
+- An addon with no window, no transition and no stepped work owes no budget scenario, and its
+  `docs/performance.md` says so in one sentence. An addon holding the performance-§12 exemption that
+  does draw a window still owes them (performance-§12, *What the exemption suspends*).
+
+**Measured in game (SHOULD).** Each window's open and each transition **SHOULD** be bracketed by the
+debug console's open timer (`LibKa0s-DebugLog-1.0`, DebugLogTiming minor 1): `local t =
+D:OpenTimer(label, "open")` (or `"transition"`), `t:Mark(part)` between the parts of the work, and
+`t:Done()`, which writes one `[TIMING]` line through the gated sink with the ms, the parts, the heap
+move, `(first)` on the label's first use in the session and `(over the N ms budget)` past it. The
+addon's diagnostics report **SHOULD** list `{ "timing", D.TimingSection }` among its sections
+(debug-logging-§14), and `D:WatchLongFrames(true)` names any frame past 100 ms while debug logging is on,
+with the host's last work from `D:TimingNote(what)`. These lines are the owner's smoke evidence: a
+smoke row in `docs/smoke-tests.md` names the window and the line to read, with its result left blank
+for the owner.
+
+**A release check (MUST).** `B:finish()` exits 1 on any breach, so a scenario over budget or over a
+ceiling is `perf` not passing, which blocks the tag under automated-tests-§3's release gate and never a
+commit (testing-§4). The vendored runner counts each `budget: <name> <kind> <ok|OVER>` line into
+`manifest.json`'s `suites.perf.budgets` (`{ checked, over }`) and the `RESULTS.md` Perf cell
+(`pass (budgets K/M)`; automated-tests-§4). A release whose perf suite printed no budget line from an
+addon that draws a window has not measured this section, and its `ANALYSIS.md` says so.
+
+### 14. Large data loads (MUST from the re-vendor, v2.136.0)
+
+**The source.** LibKa0s#150 and the owner's rulings of 2026-12-19 (Ka0sAddonsCommonTasks
+`docs/2026-12-19-PERF_LOADS_WINDOWS/00_OVERVIEW.md`). Measured offline over the real data on
+2026-12-18, ForeverDB's base addon costs about 0.5 s and 128 MB in one frame, and ForeverDB_Full about
+0.85 s and 210 MB. Ka0s Item Search loaded the base in the frame after the first item hover and Full
+on its window's first open, so each showed as a hitch the player felt.
+
+**What is large.** A **large dependency** is a LoadOnDemand data addon (ForeverDB, ForeverDB_Full,
+ForeverDB_Locales, any other), an embedded data file, or a SavedVariables table the addon walks or
+indexes, whose load or build measures past the 5 ms step budget (performance-§13).
+
+**When a large dependency may load (MUST).**
+
+- **ForeverDB loads through the library's scheduler.** From `LibKa0s v1.137.0`
+  (`LibKa0s-ForeverDB-1.0`, key 8.1.1, `ForeverDBLoad.lua`), a host states its wish once, at
+  `OnEnable`, with `ScheduleLoad{ host, moment, full, delay }`. The base's default moment is
+  **`"idle"`**: `LOAD_DELAY` (5) seconds after `PLAYER_ENTERING_WORLD`, out of combat, **once a
+  session, shared by every addon** (owner ruling 2 of 2026-12-19; the memory it costs is accepted).
+  `"use"` and `"never"` are the values a setting offers where memory is the trade-off; across hosts
+  the strongest wish wins (`LoadMoment()`, idle over use over never), so two addons never each pay
+  for a load. ForeverDB_Full stays the host's own policy, given as the `full` moment through the
+  same gate (clients-§11).
+- **Never on a hover's, key's or tooltip's frame.** A handler that needs the data and finds it
+  unloaded (`IsLoaded()` false) **MUST NOT** make the call that loads it, a lookup included: it asks
+  `RequestLoad{ host, full, onDone }`, paints from what it has, and repaints in `onDone`, which runs
+  a frame after the load. The same holds for a window's open: its first paint never waits on the
+  load in its own frame.
+- **Never in combat.** The scheduler waits for `PLAYER_REGEN_ENABLED` and loads on the frame after.
+  A host **MUST NOT** route around it, and its own combat deferral for the load is deleted at
+  adoption.
+- **Never by the addon's own `LoadAddOn`.** An addon **MUST NOT** call `LoadAddOn`,
+  `C_AddOns.LoadAddOn` or any alias of them on a ForeverDB part (clients-§11). For any **other** large
+  LoadOnDemand dependency, until a library scheduler covers it, the addon's own loader keeps the same
+  rules: idle after login or on a player's ask through a later frame, never in combat, and
+  `Stepper.Hold(key)` while the load is pending and `Stepper.Release(key)` in its frame, so no stepper
+  steps in it.
+
+**Builds over loaded data are stepped (MUST).** An index or derived table built over loaded data,
+or over an addon's own large SavedVariables, whose build measures past 5 ms runs in steps through
+`LibKa0s-Stepper-1.0` (performance-§13), **never in the load's own frame**: the scheduler's load calls
+`Stepper.SkipFrame()`, and a step that would have landed in that frame waits for the next.
+`ForeverDBCreatures.PrepareIndexesStep` is the worked example. For an addon's own data the addon
+**SHOULD** also split hot from cold SavedVariables and prune history to a cap.
+
+**Time and memory in diagnostics (MUST).** The addon's diagnostics report (debug-logging-§14) shows
+each large load's time and memory. For ForeverDB the library prints `LoadLine()` under its
+`ForeverDB:` line once a host has asked for a moment or a load was made (DebugLogDiagnostics minor
+18), and the host suppresses nothing. A large load of the addon's own prints one line of the same
+shape: `<what> load: moment=<moment>; <ms> ms +<MB> MB (<via>)`. `docs/performance.md` records each
+large dependency's size on disk, its moment and, once measured, the memory it adds (clients-§11).
+
+**Declared in `DEPENDENCIES.md` (MUST).** The runtime section (documentation-§7) carries a **`Large
+data`** row for each large dependency: its name, size on disk, the memory it adds once loaded
+(measured, or *unmeasured*), its moment and the setting that picks it, what loads it (the library's
+scheduler or the addon's own loader) and its combat rule. An addon with none says `Large data: none`
+there.
+
+**The static check (MUST).** The vendored kit's `test_foreverdb_loads.lua` (kit revision 78) is listed
+in `tests/run.lua` as `{ name = "test_foreverdb_loads", dir = "tests/_kit/" }`. It fails on any
+`*LoadAddOn` call naming a ForeverDB part, or a computed name in a file naming ForeverDB, in tracked
+`.lua` outside `libs/` and `tests/`; comments, definitions, mentions in strings and other addons'
+loads are not findings. An excused file is a row in `tests/foreverdb_loads_allow.lua` carrying a
+`path` and a `reason`, and a row with neither, or a stale row, fails. Declining the suite is a
+`## Documented deviations` row under `performance-§14`.
+
+**An offline scenario (SHOULD).** An addon that builds over large data **SHOULD** carry a
+`B:stepped` scenario (performance-§13) over a large **invented** fixture that asserts the rows exact
+and the largest step within budget times the factor. `LibKa0s`'s own `tests/perf.lua`, over
+`tests/fixture_fdb_large.lua`, is the worked example. Its largest creature-index step measured 7.4 ms
+at `LibKa0s v1.137.0`, inside the factor and over the 5 ms budget; that is recorded in its release
+`ANALYSIS.md` as owed work (open-evolutions, *Splitting the creature index's unsplittable steps*), not
+as compliance.

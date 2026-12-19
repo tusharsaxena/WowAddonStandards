@@ -310,6 +310,7 @@ is not a judgment call the release notes can absorb.
   **passed/skipped/total**, perf status, and for complexity **both totals and averages**: NLOC,
   functions, avg NLOC/function, avg CCN, max CCN and the warning count. An average without its total,
   or a total without its average, cannot be read across a change in size.
+- The perf cell **MUST** carry the frame-budget count where the addon's `tests/perf.lua` prints budget lines (performance-§13, v2.136.0): from kit revision 78 (`LibKa0s v1.137.0`) the runner counts each `budget: <name> <kind> <ok|OVER>` line, writes `pass (budgets K/M)` in the cell and `suites.perf.budgets = { checked, over }` in `manifest.json`, and adds a *Frame budgets* table to the bundle's Perf section. A breach exits `tests/perf.lua` 1, so it reads as `perf` not passing, which automated-tests-§3's release gate refuses and no commit gate sees. A run that printed no budget line keeps revision 77's cell, which is right for an addon with no window and a finding for one that draws a window.
 - The `tests` column **MUST** carry the **skipped** figure alongside passed and total, and **MUST NOT**
   fold a skip into either. A case that could not run — the sibling checkout a vendored-payload gate
   needs is absent, say (testing-§11) — is neither a pass nor a failure, and a trend line that reports

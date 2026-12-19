@@ -93,7 +93,7 @@ skipped suite links nothing — there is no artifact — and says what was not m
 |---|---|---|---|---|
 | lint | | <warnings> warnings / <errors> errors in <files> files | [`lint.txt`](lint.txt) | |
 | tests | | <passed> passed, <skipped> skipped, <failed> failed, <total> total | [`tests.txt`](tests.txt) · [`test-cases.md`](test-cases.md) | |
-| perf | | <scenarios> scenarios | [`perf.txt`](perf.txt) · [`perf.json`](perf.json) | |
+| perf | | <scenarios> scenarios, budgets <within>/<checked> | [`perf.txt`](perf.txt) · [`perf.json`](perf.json) | |
 | complexity | | see below | [`complexity.txt`](complexity.txt) | |
 
 **Complexity is reported in full**, because a single figure cannot be compared across a change in
@@ -197,7 +197,14 @@ permanently green over half its source, and that is invisible in the table.
 
 ### `## Perf`
 
-The scenarios and what they pin. A permanent `skip` is a standing fact about the addon, not a
+The scenarios and what they pin. **Frame budgets** (performance-§13, from kit revision 78): when
+`tests/perf.lua` prints `budget:` lines, read `manifest.json`'s `suites.perf.budgets` and the bundle's
+*Frame budgets* table, and say how many checks ran, which went `OVER` and by what figure (a ceiling
+breach is a deterministic regression; a wall-clock breach is judged against twice the budget, so it is
+real on any machine), and the largest ms per window against its budget. An addon that draws a window and
+printed no budget line has not measured performance-§13, and the write-up says so in those words rather
+than reading the perf pass as covering it. A breach makes `perf` fail, which blocks the release
+(automated-tests-§3); it is never a commit gate. A permanent `skip` is a standing fact about the addon, not a
 transient tooling gap, and it should read as one. Two reasons are sanctioned (automated-tests-§3),
 and the write-up says **which**, because they mean different things:
 

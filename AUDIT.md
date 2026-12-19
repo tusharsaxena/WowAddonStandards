@@ -569,10 +569,36 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      `OnInitialize`, `OnEnable` or a login event; the feature is declared `clients = { "forever" }` (or
      gated by `Compat.ForClient`) and says in its row or tooltip that it needs ForeverDB; the suite
      covers it on the kit's `mock_foreverdb` presets and proves it absent under the Retail profile; and
-     `docs/performance.md` records the data addon's size and first-use load. Any miss is a MUST finding
+     `docs/performance.md` records the data addon's size and its load moment. Any miss is a MUST finding
      (#130; a copied row, #129). A `Forever` roster row is the exception for two of those (v2.122.0):
      its TOC gate (`clients-§9`) is the registration gate, so no `clients = { "forever" }` declaration
-     and no Retail-profile absence case are owed, and their absence is not a finding.
+     and no Retail-profile absence case are owed, and their absence is not a finding. **From the addon's
+     re-vendor of `LibKa0s v1.137.0` (v2.136.0, `performance-§14`)** the moment is the library
+     scheduler's: grep `ScheduleLoad` and confirm one call at `OnEnable` stating the host's wish (idle by
+     default, the `full` moment from the host's own setting), and that every hover, key, tooltip or
+     window-open path that reaches a lookup checks `IsLoaded()` first and asks `RequestLoad` instead of
+     loading in its own frame; a host's own combat deferral or `PLAYER_REGEN_ENABLED` retry for the load
+     is deleted. An addon still on an older tag is graded against the first-use rule.
+   - **Frame budgets, large loads and search boxes (v2.136.0, from the addon's re-vendor of `LibKa0s
+     v1.137.0`; `performance-§13`, `performance-§14`, standalone-windows, *Search boxes clear with the
+     library's mark*).** List every window the addon draws and every transition in it (a top or side
+     tab, a sub-view, a fold, a filter or sort repaint, a history step), and every stepped build. For
+     each, find its scenario in `tests/perf.lua` made through `tests/_kit/perf_budget.lua` (`B:open`,
+     `B:repaint`, `B:transition`, `B:stepped`) with ceilings, and run the file through the bounded
+     runner: a missing scenario, a breach (`budget: ... OVER`, exit 1), a hand-written wall-clock
+     assertion, a budget restated as the addon's own constant, or a wider `spec.budget` with no
+     `## Documented deviations` row is a MUST finding (#137). Read each window's open path for a build
+     that does not fit run in one frame instead of through `LibKa0s-Stepper-1.0`, and for an empty
+     view or a hand-rolled "Loading..." note where `W.LoadingState` belongs (#137). The open timer
+     (`D:OpenTimer`) and the diagnostics `timing` section are SHOULDs. For large data, confirm
+     `DEPENDENCIES.md`'s runtime section has a `Large data` row per large dependency or `Large data:
+     none`, the diagnostics report shows each large load's time and memory, every build over loaded
+     data is stepped and never in the load's frame, and `{ name = "test_foreverdb_loads", dir =
+     "tests/_kit/" }` is in `tests/run.lua` (or a register row declines it); a miss is #138. For each
+     search box in a window or HUD display, confirm it is `lib.SearchBox` with its clear mark
+     (`box.clear`), that no button or link of the addon's own only empties it (a whole-view reset is
+     not one), and that settings-page boxes pass `panel = true`; a miss is #139. Budgets are measured
+     offline; the in-game `[TIMING]` lines are the owner's smoke, never yours to mark.
    - **`X-Curse-Project-ID` on an unpublished addon is not a deviation (`toc-file-§1`).** If the
      field is absent and the TOC carries a comment in its position saying the addon is not published
      yet, that is **compliant** — record it as such and file nothing. A placeholder, invented, or
