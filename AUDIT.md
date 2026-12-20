@@ -600,7 +600,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      not one), and that settings-page boxes pass `panel = true`; a miss is #139. Budgets are measured
      offline; the in-game `[TIMING]` lines are the owner's smoke, never yours to mark.
      Folded in before the release (`performance-§13`, `performance-§14`): the same scenarios are owed
-     for the heaviest settings page's first draw and tab switch, for each report verb that can pass
+     for each settings page of the addon's own building (a host-built list, maker or custom widget) on
+     its first draw and tab switch, for each report verb that can pass
      `REPORT_SYNC_LINES` or walks SavedVariables, and for each test or sim mode start; each check holds
      at least one deterministic count beyond bytes (widgets, frames, rows, binds, API calls), and a
      check on ms alone is #137. An addon holding the performance-§12 exemption, or a register row
@@ -611,8 +612,9 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      (#137; a load there, #138). List the timers armed at login that walk or rewrite SavedVariables (a
      prune, a backfill, a migration sweep) and confirm each is combat-gated; one that is not is #138.
      The kit's `test_foreverdb_loads.lua` (kit revision 78) reads only `*LoadAddOn` calls, so grep each
-     tracked `.lua` outside `libs/` and `tests/` for `LoadFull`, `Available(`, `RequestLoad` and
-     `LoadAddOn`, and read each caller's frame by hand: a call into the library's load functions or a
+     tracked `.lua` outside `libs/` and `tests/` for `LoadFull`, `Available(`, `RequestLoad`,
+     `LoadAddOn` and every ForeverDB data call (`ItemSources`, `Search*`, `Vendor*` and the rest) not
+     behind `IsLoaded()`, and read each caller's frame by hand: a call into the library's load functions or a
      host wrapper of them from a hover, key, tooltip, open, login or regen frame is #138, and a
      legitimate load at login with no record (an allowlist row, or a `docs/performance.md` line where
      the kit cannot see it yet) is #138 too. A search box with an addon timer behind `onChange` as well

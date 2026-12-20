@@ -205,8 +205,8 @@ real on any machine), and the largest ms per window against its budget. An addon
 printed no budget line has not measured performance-§13, and the write-up says so in those words rather
 than reading the perf pass as covering it. Name the deterministic count each check holds (widgets,
 frames, rows, binds, API calls); a check that passed on ms alone protects nothing in the client, since
-the headless mocks understate a frame's cost, and the write-up says so (performance-§13). A breach makes `perf` fail, which blocks the release
-(automated-tests-§3); it is never a commit gate. A permanent `skip` is a standing fact about the addon, not a
+the headless mocks understate a frame's cost, and the write-up says so (performance-§13). A breach
+makes `perf` fail, which blocks the release (automated-tests-§3); it is never a commit gate. A permanent `skip` is a standing fact about the addon, not a
 transient tooling gap, and it should read as one. Two reasons are sanctioned (automated-tests-§3),
 and the write-up says **which**, because they mean different things:
 
