@@ -362,9 +362,12 @@ whichever of **(b)** or **(c)** applies:
   two — toc-file-§2, savedvariables-§4);
 - performance-§6's suspend/resume contract;
 - performance-§9's `tests/perf.lua` offline runner, **unless** the addon draws a window, has a
-  transition or runs stepped work: then performance-§13's budget scenarios survive the exemption
-  (v2.136.0), and `tests/perf.lua` ships carrying them and owes no zero-overhead scenario, because
-  there is no bracket to measure it against;
+  transition (a test or sim mode start included), runs stepped work, builds a settings page of its
+  own or has a report verb past performance-§13's thresholds. In that case performance-§13's budget
+  scenarios survive the exemption (v2.136.0), and `tests/perf.lua` ships carrying them. It owes no
+  zero-overhead scenario, because there is no bracket to measure it against. A window opens out of
+  combat, so "nothing measurable in combat" says nothing about its first open (performance-§13,
+  *Neither exit from the harness suspends them*);
 - documentation-§3's `docs/perf-analysis/README.md`, and with it the `docs/perf-analysis/` store itself
   (performance-§8) — there are no in-game captures to keep.
 
@@ -432,6 +435,45 @@ hover, a key, an event, a timer, an `OnUpdate`), keeps within:
   or sort change that repaints a list, and a back or forward step in a window's history are each a
   transition, measured the same way as an open: the first time in a session, later times, and the
   largest single frame.
+- **A test or sim mode start is a transition (MUST).** Turning test mode on (the unlock preview
+  included), starting a simulator scenario, and turning either off are transitions, held to 16 ms. A
+  sample history or a test layout that cannot be built in that frame is built in steps behind
+  `W.LoadingState`, or once and kept. *Why:* the audit of 2026-12-20 found the two worst single
+  frames outside the ForeverDB loads here: Ka0s Combat Trail's sample history (73 to 103 ms, 20 MB)
+  and Ka0s Aura Master's test FULL (58.5 ms) (Ka0sAddonsCommonTasks
+  `docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md` §6, S-4).
+- **Settings pages and report verbs are in scope (MUST).** "Any frame the addon causes" includes the
+  addon's settings pages and its report verbs, not only its windows:
+  - A settings page's first draw in a session is held to the first-open budget.
+  - A tab or section switch on a page, and a picker's open (the skin picker, a font picker), are
+    transitions.
+  - A slash verb that writes a report (the diagnostics dump, a list, a test report, a `status`) is
+    held to the frame budget in the frame it runs in.
+  - A long console report is written in steps (*The techniques*, below), never all in the verb's frame.
+
+  *Why:* the audit found settings tabs re-rendering whole (Ka0s Aura Master's Spell categories tab,
+  192 widgets a click), a font preload in a settings tab's frame (20 to 150 ms estimated, Ka0s Panel
+  Master) and a 394-line report written in one frame (Ka0s Pretty Chat) (01_AUDIT.md §6, S-1).
+- **Never stacked on the login, world-entry or regen frame (MUST).** The client already runs every
+  addon's own work in the frames of `PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD` (after every loading
+  screen) and `PLAYER_REGEN_ENABLED` (every addon's deferred combat work), so an addon **MUST NOT**
+  add a build there that no player action asked for:
+  - a window or surface built ahead of its first show;
+  - a showroom, sample or preview painted at `OnEnable`;
+  - an apply-all run after every loading screen;
+  - a load or an index warm deferred out of combat and replayed in the regen frame.
+
+  Such work goes through the library's idle queue, `Stepper.WhenIdle(key, fn)` (Stepper minor 1,
+  `LibKa0s v1.137.0`): `IDLE_DELAY` (5) seconds after `PLAYER_ENTERING_WORLD`, out of combat, one
+  job a frame, once a session. If it is long it is stepped as well. Work deferred out of combat
+  starts at least a frame after `PLAYER_REGEN_ENABLED`, through a stepper (paused in combat by
+  default) or `C_Timer.After(0, ...)`. The library's own login work follows the same rule on opt-in
+  through the Options descriptor: `fontPreload = "idle"` for the LibSharedMedia font preload and
+  `skinPickerWarm = "idle"` for the skin picker's faces (*The techniques*). Measured cases: Ka0s Quick
+  Comms' first surfaces built at login (31 to 38 ms), Ka0s Skin Tester's showroom in `OnEnable`, Ka0s
+  Multi Meters' window builds, Ka0s Aura Master's font-primer apply-all after every loading screen,
+  and Ka0s TradeCraft's and Ka0s Item Search's loads in the regen frame (01_AUDIT.md §6, S-2;
+  performance-§14).
 - **The figures are the library's.** `LibKa0s-DebugLog-1.0` publishes them as `FRAME_BUDGETS`
   (`{ FRAME = 16, OPEN = 50, TRANSITION = 16, STEP = 5 }`) and the kit as `PB.BUDGETS`, and
   `LibKa0s-Stepper-1.0` carries the step budget as `BUDGET_MS`. An addon **MUST NOT** restate them
@@ -450,24 +492,69 @@ hover, a key, an event, a timer, an `OnUpdate`), keeps within:
   a wider budget (the check's `spec.budget`) only with a `## Documented deviations` row in
   `docs/ARCHITECTURE.md` naming the window, the figure and why it cannot meet the owner's.
 
-**The techniques (SHOULD).** The menu LibKa0s#149 drew from the NPC Search fixes, to choose from per
-window rather than to apply wholesale:
+**The techniques (SHOULD).** This is the menu LibKa0s#149 drew from the NPC Search fixes. Choose from
+it per window; it is not a list to apply wholesale. Where the library ships the piece (`LibKa0s
+v1.137.0`, the M2b round of 2026-12-20), the addon **SHOULD** use it rather than hand-roll the same:
 
 - **Time-slice** builds across frames (the stepper above).
-- **Never stack work** in the frame of a large load (performance-§14).
+- **Never stack work** in the frame of a large load (performance-§14) or of login, world entry or regen
+  (above).
 - **Show partial data first** and repaint once, with the loading state.
 - **Pack** index entries (one number an entry where the shape allows; NPC Search's indexes fell to a
   third).
 - **Build lazily and cache**, with explicit invalidation named beside the cache.
-- **Paint only the visible rows first**: a virtualized list over a row pool made once.
-- **Pre-warm in idle time** after login, out of combat, behind a setting where it costs memory.
+- **Paint only the visible rows first**: a list over a row pool made once.
+  - The library's piece is `W.VirtualList(parent, { rowHeight, bind, count, create, owner, ... })`
+    (WidgetsVirtualList minor 1). Its pool holds the viewport's rows, each made once in `create` and
+    bound in `bind(row, index, vl)` on a scroll, a count change or a refresh.
+  - `vl:Stats()` answers rows built and binds, which a scenario holds exact.
+  - On a settings page it is built on a fixed-height `SimpleGroup`'s `content`.
+- **Keep built settings tabs.** `O.RenderTabbedSchema`'s `opts.keep = true` (OptionsTabbed minor 4,
+  Options minor 42) keeps the body a tab click leaves and re-shows it with its values refreshed, making
+  no widget.
+  - `O.ViewSwitch(ctx, fn)` keeps tabs across a host's own rail or section switch.
+  - `O.ForgetTabs(ctx)` drops kept bodies when a tab's content changes without a structural refresh.
+  - Any other `ClearScroll` (a profile, skin or schema change) lets every kept body go.
+  - Only a page whose tabs redraw faithfully opts in.
+- **Refresh only what is on screen.** `RefreshAllPanels`, `RefreshScalars` and `RefreshPanel` mark a
+  hidden page dirty and render it once on its next show (Options minor 42, stated in its docs/api). A
+  host wrapper that re-checks `IsShown` or keeps a private dirty flag around them is deleted. Use
+  `RefreshScalars` or `RefreshPanel(ctx, false)` where only values moved.
+- **Repaint only what is shown.** From Skin minor 20, `Skin:Repaint(owner)` paints the recorded
+  frames visible now, and a hidden one paints on its next `OnShow`. A host that measures a hidden
+  frame's painted text after a skin change calls `Skin:PaintPending(owner, frame)` first.
+- **Pre-warm in idle time** after login, out of combat, behind a setting where it costs memory, through
+  `Stepper.WhenIdle(key, fn)`, with `Stepper.RunIdle(key)` as the fallback when a player opens the view
+  first. The library's opt-ins are the Options descriptor's `fontPreload = "idle"` (the LibSharedMedia
+  faces, OptionsScroll minor 14 and OptionsMedia minor 6) and `skinPickerWarm = "idle"` (the skin
+  picker's faces, OptionsSkinPicker minor 15).
+- **Write long reports in steps.** The DebugLog descriptor's `stepReports = true` (DebugLog minor 26)
+  writes a `D:Report` longer than `REPORT_SYNC_LINES` (100) a step a frame. Each step writes at most
+  `REPORT_STEP_LINES` (50) lines within the 5 ms step budget. The host calls `D:CancelReport()` from
+  its stand-down.
+- **Ask a search for the rows it shows.** ForeverDB's `SearchItems`, `SearchNPCs` and `SearchQuests`
+  keep only the best `limit` hits and scan the last query's hits when the new query extends it
+  (ForeverDB minor 8, ForeverDBCreatures minor 2). A host passes the rows it draws as `limit`, not
+  `math.huge`.
 - **Avoid collector spikes**: reuse tables, and no closure per row.
-- **Debounce** search input.
+- **Debounce** search input. `W.SearchBox` debounces typing by default (`opts.debounce`, default
+  `W.SEARCH_BOX.DEBOUNCE`, 0.15 s). Enter, the clear mark and a host's `SetText` act at once, and
+  `W.SearchFlush(box)` applies a pending change now. A host timer behind `onChange` is dropped, or kept
+  alone with `debounce = 0`. The Autocomplete's provider is already asked once a burst
+  (`AUTOCOMPLETE.DEBOUNCE`).
 
 **Measured offline (MUST).** Every addon that draws a window ships, in `tests/perf.lua`, one
-scenario for each window's first open, one for a full repaint, one for each transition, and one for
-each stepped build, through the kit's frame-budget helpers (`tests/_kit/perf_budget.lua`, kit
-revision 78, `LibKa0s v1.137.0`), loaded with `dofile`:
+scenario for each window's first open, one for a full repaint, one for each transition (a test or sim
+mode start included), and one for each stepped build, through the kit's frame-budget helpers
+(`tests/_kit/perf_budget.lua`, kit revision 78, `LibKa0s v1.137.0`), loaded with `dofile`. The same
+holds for the settings pages and report verbs above:
+- a scenario for the first draw and a tab switch of the addon's heaviest settings page, and of any page
+  whose tab carries a host-built list, maker or custom widget (a page drawn wholly by the library's
+  renderer from a small schema is measured in LibKa0s's own `tests/perf.lua`);
+- a `B:frame` scenario for each report verb whose output can pass `REPORT_SYNC_LINES` or whose
+  collection walks SavedVariables.
+
+`docs/performance.md` names the pages and verbs it measured. The kit's helpers:
 
 - `PB.new{ counters }` makes the run, `B:open`, `B:repaint`, `B:transition` and `B:frame` (each
   `B:check(kind, name, fn, spec)`) time a scenario, `B:stepped(name, step, spec)` times stepped
@@ -477,15 +564,27 @@ revision 78, `LibKa0s v1.137.0`), loaded with `dofile`:
   strictly, and its largest ms judged against the budget times `PB.FACTOR` (2). `KA0S_PERF_FACTOR`
   **MAY** widen the factor on a slow machine; nothing narrows it below 1. This is the one wall-clock
   judgment performance-§9 sanctions.
+- **The counts carry the check, not the ms (MUST).** The headless mocks understate a frame's and an
+  AceGUI widget's cost by two to thirty times (01_AUDIT.md §6, S-5), so a scenario that passes on ms
+  alone protects nothing in the client. Each check **MUST** hold at least one deterministic count as a
+  ceiling or exact figure, beyond bytes, through the run's or the check's `counters`. Examples: widgets
+  acquired, frames created, rows built, rows bound (a virtual list's binds), faces loaded, lines
+  written, steps taken, client API calls. The ms stays a factor-scaled check against the budget. An
+  audit's measured widget or frame count is a ready-made ceiling.
 - A ceiling is the measured figure plus a small margin (about 2%), with the measured figures and the
   date in a comment beside it, so a later run can tell a regression from a margin.
 - Data the scenario needs is invented: never a ForeverDB, QuestieDB or other GPL row (clients-§11,
   anti-pattern #129).
 - A window the headless harness cannot drive is named in `docs/performance.md` with the reason, and
   measured in game instead.
-- An addon with no window, no transition and no stepped work owes no budget scenario, and its
-  `docs/performance.md` says so in one sentence. An addon holding the performance-§12 exemption that
-  does draw a window still owes them (performance-§12, *What the exemption suspends*).
+- An addon with no window, no transition, no stepped work, no settings page of its own building and
+  no report verb past the thresholds above owes no budget scenario, and its `docs/performance.md` says
+  so in one sentence.
+- **Neither exit from the harness suspends them (MUST).** An addon holding the performance-§12
+  no-combat-path exemption that draws a window still owes its scenarios (performance-§12, *What the
+  exemption suspends*). So does an addon whose `## Documented deviations` register declines or defers
+  the performance-§1 harness wiring. Both exits are about cost over a fight. A window opens out of
+  combat, and that is the frame this section measures (01_AUDIT.md §6, S-1).
 
 **Measured in game (SHOULD).** Each window's open and each transition **SHOULD** be bracketed by the
 debug console's open timer (`LibKa0s-DebugLog-1.0`, DebugLogTiming minor 1): `local t =
@@ -536,6 +635,12 @@ indexes, whose load or build measures past the 5 ms step budget (performance-§1
 - **Never in combat.** The scheduler waits for `PLAYER_REGEN_ENABLED` and loads on the frame after.
   A host **MUST NOT** route around it, and its own combat deferral for the load is deleted at
   adoption.
+- **Never in the login, world-entry or regen frame.** A large load, or a build over loaded data, never
+  runs in the frame of `PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD` or `PLAYER_REGEN_ENABLED` (performance-§13,
+  *Never stacked on the login, world-entry or regen frame*). The scheduler's idle moment and its
+  post-combat load already keep out of them. A load of the addon's own that was deferred out of combat
+  starts at least a frame after the regen event. Ka0s TradeCraft's and Ka0s Item Search's loads in the
+  regen frame are the measured cases (01_AUDIT.md §6, S-2).
 - **Never by the addon's own `LoadAddOn`.** An addon **MUST NOT** call `LoadAddOn`,
   `C_AddOns.LoadAddOn` or any alias of them on a ForeverDB part (clients-§11). For any **other** large
   LoadOnDemand dependency, until a library scheduler covers it, the addon's own loader keeps the same
@@ -549,6 +654,18 @@ or over an addon's own large SavedVariables, whose build measures past 5 ms runs
 `Stepper.SkipFrame()`, and a step that would have landed in that frame waits for the next.
 `ForeverDBCreatures.PrepareIndexesStep` is the worked example. For an addon's own data the addon
 **SHOULD** also split hot from cold SavedVariables and prune history to a cap.
+
+**Login timers that walk SavedVariables are combat-gated (MUST).** A timer armed at login or world
+entry that walks or rewrites the addon's SavedVariables (a prune, a backfill, a migration sweep, a
+rebuild) **MUST NOT** run in combat, however cheap it measures today:
+- it runs through `Stepper.WhenIdle(key, fn)`, which waits for `PLAYER_REGEN_ENABLED`;
+- or through a stepper paused in combat (the default);
+- or it checks `InCombatLockdown()` when it fires and re-arms for after combat.
+
+A login can land mid-fight (a `/reload` in a raid, a disconnect), and a table that grows with play
+outgrows its first measurement. The measured cases are Ka0s Bank Ledger's, Ka0s Drop Watcher's and
+Ka0s Loot History's prune and backfill timers, all under 4 ms when audited and none combat-gated
+(01_AUDIT.md §6, S-3).
 
 **Time and memory in diagnostics (MUST).** The addon's diagnostics report (debug-logging-§14) shows
 each large load's time and memory. For ForeverDB the library prints `LoadLine()` under its
@@ -570,6 +687,34 @@ in `tests/run.lua` as `{ name = "test_foreverdb_loads", dir = "tests/_kit/" }`. 
 loads are not findings. An excused file is a row in `tests/foreverdb_loads_allow.lua` carrying a
 `path` and a `reason`, and a row with neither, or a stale row, fails. Declining the suite is a
 `## Documented deviations` row under `performance-§14`.
+
+**What the check covers (MUST).** A bare `LoadAddOn` is not the only way a load lands on the wrong
+frame. The rule reaches every call that loads, and so does the check:
+- `LoadAddOn` and its aliases;
+- the library's load functions, which are `LibKa0s-ForeverDB-1.0`'s `LoadFull()` and `Available()`
+  (each loads when its part is not loaded) and a lookup that loads (`ItemSources` and its kin while
+  `IsLoaded()` is false);
+- a host wrapper of any of those. Ka0s TradeCraft's `Classify:LoadSources` and `NS.ForeverDB.LoadFull`
+  are the measured cases; only they and Ka0s Item Search load today (01_AUDIT.md §6, S-6).
+
+Called from a hover, a key, a tooltip, a window's open, a login path or the regen frame, each is the
+same finding as a bare `LoadAddOn`. `ScheduleLoad` and `RequestLoad` are the sanctioned calls, and so
+is a lookup made only after `IsLoaded()` answered true.
+
+A load that is legitimate where it stands is a recorded exception, never a silent pass. The record
+names the file, the call and why that frame is right. The measured case is Ka0s Aura Master's
+`Blizzard_AuraContainer` load at login: a small Blizzard_ addon its containers need before the first
+aura, not a large dependency. Where the kit sees the call, the record is a
+`tests/foreverdb_loads_allow.lua` row with that `reason`. Where it does not yet see it, the record is a
+line in `docs/performance.md`'s large-data list, because an allowlist row that excuses nothing fails as
+stale. It moves into the allowlist in the re-vendor that brings a kit which reads the call.
+
+Kit revision 78 reads only `*LoadAddOn` calls on ForeverDB parts. Until the kit reads the library's
+load functions and host wrappers (open-evolutions, *The load check reads the library's load
+functions*), the audit greps each tracked `.lua` outside `libs/` and `tests/` for them (`LoadFull`,
+`Available(`, `RequestLoad`, `LoadAddOn`) and reads each caller's frame by hand (AUDIT.md). A caller on
+a wrong frame is a MUST finding (anti-pattern #138). A `LoadAddOn` on a login path with no record is a
+finding too.
 
 **An offline scenario (SHOULD).** An addon that builds over large data **SHOULD** carry a
 `B:stepped` scenario (performance-§13) over a large **invented** fixture that asserts the rows exact

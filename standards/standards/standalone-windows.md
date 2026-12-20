@@ -144,6 +144,16 @@ box)` runs once, and keeps the focus; its tooltip reads "Clear"; an owned box dr
 - **Never on settings pages (MUST NOT).** A search or id box on a settings page is built with
   `opts.panel = true` (or `opts.clear = false`), which draws no mark; the settings surfaces follow
   options-ui, not this rule.
+- **Typing is debounced by the box (SHOULD keep the default).** From `LibKa0s v1.137.0`
+  (WidgetsSearchBox minor 1), a typed change reaches `onChange` once,
+  `opts.debounce` seconds after the last key. The default is `W.SEARCH_BOX.DEBOUNCE`, 0.15 s. The hint
+  and the mark still follow every key. Enter, the mark and a host's `SetText` act at once, and
+  `W.SearchFlush(box)` applies a pending change. An addon timer of its own behind `onChange` (Ka0s Bank
+  Ledger's 0.2 s) is dropped, or kept alone with `debounce = 0`. A repaint per key is the cost the
+  audit measured (Ka0s Drop Watcher 13 to 69 ms a key, Ka0s Loot History 23 to 37 ms; performance-§13,
+  *The techniques*). The library's icon browser (IconBrowser minor 6) searches through this box with
+  one clear mark. `opts.clear = true` keeps the mark on a `panel` box that is a companion window over a
+  settings page.
 - **Verification.** A headless case per window search box asserts `box.clear` exists, and a smoke row
   types, clears with the mark and reads the list back, its result left for the owner. A window search
   box with no mark, or an addon's own clear control beside it, is **anti-pattern #139**.

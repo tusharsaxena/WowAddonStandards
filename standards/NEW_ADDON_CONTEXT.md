@@ -1159,7 +1159,18 @@ filter or sort repaint, history step) ≤ 16 ms, any later frame ≤ 16 ms, one 
 `core/Constants.lua`. A build that cannot fit runs through `LibKa0s-Stepper-1.0`, canceled from the
 stand-down, and the view shows `W.LoadingState` until it lands. Each window's open and transitions
 are bracketed by the debug console's open timer, and the diagnostics sections list
-`{ "timing", NS.DebugLog.TimingSection }`:
+`{ "timing", NS.DebugLog.TimingSection }`. The same budgets hold for the addon's settings pages (a
+page's first draw, a tab or section switch, a picker's open), its report verbs, and test and sim mode
+starts, which are transitions. Nothing the player did not ask for runs in the frame of
+`PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD` or `PLAYER_REGEN_ENABLED`. It queues on
+`Stepper.WhenIdle(key, fn)` instead, 5 s after world entry, out of combat. A login timer that walks
+SavedVariables (a prune, a backfill) goes the same way, so it never runs in combat. Reach for the
+library's pieces before writing one:
+- `W.VirtualList` for a long list;
+- `O.RenderTabbedSchema`'s `opts.keep` for heavy settings tabs;
+- `W.SearchBox`'s default debounce;
+- the Options descriptor's `fontPreload = "idle"` and `skinPickerWarm = "idle"`;
+- the DebugLog descriptor's `stepReports = true` with `D:CancelReport()` in the stand-down.
 
 ```lua
 local t = NS.DebugLog:OpenTimer("main.open", "open")      -- "transition" for a tab switch
@@ -1168,8 +1179,10 @@ paintVisible(); t:Done()                                   -- one [TIMING] line 
 ```
 
 `tests/perf.lua` carries one budget scenario per window's first open, repaint and transition, and
-one per stepped build, through the kit's helpers; ceilings are the measured figures plus about 2%,
-with the figures and date in a comment:
+one per stepped build, through the kit's helpers. The headless mocks understate client cost, so every
+check holds a deterministic count beyond bytes, such as widgets, frames, rows bound or API calls, and
+the ms is only factor-scaled. Ceilings are the measured figures plus about 2%, with the figures and
+date in a comment:
 
 ```lua
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -1177,7 +1190,8 @@ local calls = PB.countCalls(mocks)
 local B = PB.new{ counters = { api = calls.count } }
 B:open("main.open", function() NS.Main:Toggle() end,
   { iters = 5, setup = function() NS.Main:Reset() end, ceilings = { bytes = 48000, api = 40 } })
-B:transition("main.tab", function() NS.Main:SelectTab("history") end, { ceilings = { bytes = 9000 } })
+B:transition("main.tab", function() NS.Main:SelectTab("history") end, { ceilings = { bytes = 9000, api = 6 },
+  counters = { rows = function() return NS.Main:RowsBuilt() end }, exact = { rows = 0 } })
 B:finish()                                                 -- exits 1 on any breach
 ```
 
