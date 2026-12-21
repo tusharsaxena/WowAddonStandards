@@ -236,7 +236,7 @@ disagreeing with the collection's intent while looking, in review, like it had b
    every window, and every library window it titles (debug console, perf panel, sim panel, copy and
    export), with the bare name from `BRAND_SHORT`, never `Ka0s <Name>` (standalone-windows, *Title
    text*; v2.135.0; anti-pattern #136), on `LibKa0s v1.138.0`+ draw every item, spell, profession or
-   class icon through `lib.SetIcon` / `lib.CropIcon` (`S.IconBorder` for its edge, `lib.IconText` in a
+   class icon through `lib.SetIcon` / `lib.CropIcon` (`S.IconBorder` or `S.SquareIcon{ crop = true }` for its edge, Widgets' `W.IconText` in a
    line of text) at `lib.ICON_CROP`, 0.08 a side, with any icon zoom setting defaulting to 0.08 or
    more and drawn through `lib.IconFloor`, and never a crop constant of the addon's own (skinning-§11;
    v2.137.0; anti-pattern #140), build every footer

@@ -689,7 +689,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      code for `LibKa0s-ForeverDB-1.0` and `LibKa0s-Recipes-1.0`
      (`grep -rnE 'LibKa0s-(ForeverDB|Recipes)-1\.0' --include='*.lua' . | grep -v '/libs/' | grep -v '/tests/_kit/'`):
      a hit under `no` is #95, because the reader silently gets `nil`; `yes` with no hit is dead
-     weight, a SHOULD finding. A file or TOC line that does not match the declaration is #95 too. A Retail-only addon (clients) never declares `yes`. A
+     weight, a SHOULD finding (the section's **SHOULD NOT**). A file or TOC line that does not match the declaration is #95 too. `yes` in a
+     Retail-only addon (clients) is a **MUST** finding (the section's **MUST NOT**). A
      malformed line, a second line, or a line out of position is a **MUST** finding naming it
      (testing-§11). Below the tag the files still load through `LibKa0s.xml`, and there is nothing to
      grade.
@@ -1274,15 +1275,16 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      and read each hit with what it draws. An item, spell, profession or class icon (a numeric file
      id, an `Interface\Icons\` path, a `GetItemIcon`, `C_Item.GetItemIconByID`,
      `C_Spell.GetSpellTexture` or `GetSpellTexture` result) drawn through `lib.SetIcon`,
-     `lib.CropIcon`, `S.IconBorder` or `lib.IconText` is compliant; one drawn with a hand-written
+     `lib.CropIcon`, `S.IconBorder`, `S.SquareIcon` with `crop = true` or Widgets' `W.IconText` is compliant; one drawn with a hand-written
      `SetTexCoord` constant, a private crop constant, `|T` markup on a 64 grid, or no crop at all, is
-     #140. Then list every `SetTexture` and `|T` site that takes icon art and has no crop beside it:
-     each is #140 too. A `z` above 0.08 is compliant. A player zoom setting: its default is 0.08 or
+     #140. Then list every `SetTexture` and `|T` site that takes icon art and has no crop beside it,
+     where the texture is not then cropped by one of those routes (an `S.SquareIcon` with `crop`, an
+     `S.IconBorder` on it): each is #140 too. A `z` above 0.08 is compliant. A player zoom setting: its default is 0.08 or
      more, its reader draws game icon art through `lib.IconFloor`, and a slider labeled in percent
      starts at 8%; a miss is #140. Art skinning-§11 keeps whole (a Ka0s glyph, an atlas, a raid or
      world marker, a coin, a ready-check mark, a sprite or ink-box piece, a nine-slice or seam
      piece, a `WHITE8X8` swatch, the player's own artwork, a mirrored GlobalString, the logo) is
-     drawn whole; a crop on it is #140. How the crop looks is the owner's in-client smoke.
+     drawn whole; a crop on it is #140, an `S.IconBorder` edge on it without `zoom = false` included. How the crop looks is the owner's in-client smoke.
      How each skin looks, the live switch and the EllesmereUI provider are confirmed only by the
      owner's in-client smoke, never by this read (skinning-§8).
    - **Check display characters (`localization-§7`, v2.93.0).** Code only, `libs/` and `tests/_kit/`
