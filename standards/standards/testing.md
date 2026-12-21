@@ -501,6 +501,19 @@ passing**. Both copies keep working when they drift, so both suites stayed green
        list of pack names.
     4. Each list name **MUST** be a pack folder's path under `media/sounds/` at the bundled tag
        (`callout/<voice>`); a name that is not is a failure naming it.
+- **The Forever data files are compared against their declaration (MUST, from `LibKa0s v1.138.0`,
+  whose testkit carries the Forever step).** The gate reads root `CLAUDE.md`'s `LibKa0s forever:` line
+  and checks two things against it (library-stack-§7, *The Forever data opt-in*). With `yes`, every
+  file the tag's `LibKa0sForever.xml` lists, and `LibKa0sForever.xml` itself, is present and
+  byte-identical, and the root `.toc` lists `libs\LibKa0s\LibKa0sForever.xml` on the line after
+  `libs\LibKa0s\LibKa0s.xml`. With `no`, or with **no line, which is `no`, not a transition**, none
+  of those files is present and the TOC does not list it, so a re-vendor that copied the folder and
+  skipped the prune fails. The line is parsed by the icons grammar above with these differences:
+    1. **Placement.** The next non-blank line after the sounds line where there is one, else after
+       the icons line. A line starting `LibKa0s forever:` anywhere else, or a second one, is
+       **malformed**.
+    2. **Shape.** `^LibKa0s forever: (.-)%.$`.
+    3. **Forms.** Exactly `yes` or `no`. Any other body is **malformed**.
 - **MUST** register as a **skip carrying its reason** when the precondition is absent — the sibling
   checkout is not there, or the ref cannot be resolved. It **MUST NOT** register as a pass, and it
   **MUST NOT** fail: a fresh clone with no sibling has not proven the payload is current and has not

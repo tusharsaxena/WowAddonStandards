@@ -677,7 +677,22 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      (toc-file-§4/§5). A TOC listing individual `LibKa0s` `.lua` files, or a folder missing files the
      ship folder has, is a deviation even when the addon currently works — the majors it does not use
      today are not the ones that will break. The two exceptions are `media/icons/` and
-     `media/sounds/`, which hold the addon's declared subsets (next checks).
+     `media/sounds/`, which hold the addon's declared subsets (next checks), and from
+     `LibKa0s v1.138.0` a third, the WoW Forever data files (the Forever check below).
+   - **Check the Forever data opt-in matches its declaration** (library-stack-§7, *The Forever data
+     opt-in*; anti-pattern #95; v2.137.0, from the addon's re-vendor of `LibKa0s v1.138.0`). Read the `LibKa0s forever:`
+     line under the sounds line, or under the icons line where there is none — **no line means
+     `no`** — and the tag's `LibKa0s/LibKa0sForever.xml`. With `yes`, every file it lists and the XML
+     itself are in `libs/LibKa0s/`, byte-identical, and the TOC lists
+     `libs\LibKa0s\LibKa0sForever.xml` on the line directly after `libs\LibKa0s\LibKa0s.xml`. With
+     `no` or no line, none of them is present and the TOC does not list it. Then grep the addon's own
+     code for `LibKa0s-ForeverDB-1.0` and `LibKa0s-Recipes-1.0`
+     (`grep -rnE 'LibKa0s-(ForeverDB|Recipes)-1\.0' --include='*.lua' . | grep -v '/libs/' | grep -v '/tests/_kit/'`):
+     a hit under `no` is #95, because the reader silently gets `nil`; `yes` with no hit is dead
+     weight, a SHOULD finding. A file or TOC line that does not match the declaration is #95 too. A Retail-only addon (clients) never declares `yes`. A
+     malformed line, a second line, or a line out of position is a **MUST** finding naming it
+     (testing-§11). Below the tag the files still load through `LibKa0s.xml`, and there is nothing to
+     grade.
    - **Check the sound subset matches its declaration** (library-stack-§7, *The sound subset*;
      anti-pattern #95). Read the `LibKa0s sounds:` line directly under the `LibKa0s icons:` line —
      **no line means `none`** — and list `libs/LibKa0s/media/sounds/` recursively. The files present
@@ -1144,7 +1159,7 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      decide adoption: `grep -rn 'RegisterOwner(' --include='*.lua' core modules settings`. **No hit:
      not adopted, not a finding.** File nothing under (b) to (k) or anti-pattern #107, #110 or #111; grade the
      addon's look against the Ka0s Default values the rescoped rules state (skinning-§7), and run (a)
-     only. With a hit, run all of them:
+     and (l) only. With a hit, run all of them:
      (a) From the addon's first re-vendor of `LibKa0s v1.78.0`, adopted or not, the Options
      degradation stub answers `AppearanceTab` and `AppearanceRows` and the surface-parity case
      covers them (skinning-§3, options-ui-§1); a stub missing them is the addon's finding, a vendor
@@ -1252,6 +1267,22 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      alone, a selected row in the skin's accent rather than the gold, or a selected row keeping a
      value color, is #127. A client menu (`MenuUtil`) and AceGUI's settings-page pullout are not
      graded. How it reads in each skin is the owner's in-client smoke.
+     (l) Game icon art is cropped 0.08 through the library (skinning-§11, v2.137.0). Unlike (b) to
+     (k), this binds **adopted or not**, from the addon's re-vendor of `LibKa0s v1.138.0`; below that
+     tag a 0.07 crop is a re-vendor item, not a finding. Run
+     `grep -rnE 'SetTexCoord\(|:64:64:|ICON_ZOOM|ICON_CROP|iconZoom|[Zz]oom' --include='*.lua' core modules settings`
+     and read each hit with what it draws. An item, spell, profession or class icon (a numeric file
+     id, an `Interface\Icons\` path, a `GetItemIcon`, `C_Item.GetItemIconByID`,
+     `C_Spell.GetSpellTexture` or `GetSpellTexture` result) drawn through `lib.SetIcon`,
+     `lib.CropIcon`, `S.IconBorder` or `lib.IconText` is compliant; one drawn with a hand-written
+     `SetTexCoord` constant, a private crop constant, `|T` markup on a 64 grid, or no crop at all, is
+     #140. Then list every `SetTexture` and `|T` site that takes icon art and has no crop beside it:
+     each is #140 too. A `z` above 0.08 is compliant. A player zoom setting: its default is 0.08 or
+     more, its reader draws game icon art through `lib.IconFloor`, and a slider labeled in percent
+     starts at 8%; a miss is #140. Art skinning-§11 keeps whole (a Ka0s glyph, an atlas, a raid or
+     world marker, a coin, a ready-check mark, a sprite or ink-box piece, a nine-slice or seam
+     piece, a `WHITE8X8` swatch, the player's own artwork, a mirrored GlobalString, the logo) is
+     drawn whole; a crop on it is #140. How the crop looks is the owner's in-client smoke.
      How each skin looks, the live switch and the EllesmereUI provider are confirmed only by the
      owner's in-client smoke, never by this read (skinning-§8).
    - **Check display characters (`localization-§7`, v2.93.0).** Code only, `libs/` and `tests/_kit/`
@@ -1421,6 +1452,15 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        `LibKa0s v1.105.0`, whose launcher adds the gap itself. Where it actually opens on screen is
        the owner's in-client smoke (the `docs/smoke-tests.md` line the section requires; its
        absence is a finding).
+       **Then check TooltipBlock's line roles** (library-stack-§7, *TooltipBlock's line roles and
+       rules*; v2.137.0, SHOULD, from `LibKa0s v1.138.0`). Where the addon calls
+       `LibKa0s-TooltipBlock-1.0` (`grep -rn 'NewBlock\|HookType' --include='*.lua' . | grep -v '/libs/'`),
+       read how its lines are colored and sized: through the block's roles and its rules is
+       compliant; a tone or size table of the addon's own (a `TONES` or `SIZES` map, `gtip.*` tokens
+       picked per line at the call site) or one-pixel dividers hung by hand beside the block's rules
+       is a **SHOULD** finding. A meaning color on a line (an item quality, a gain or loss) is not.
+       Character Ledger, Item Search, Loot History and TradeCraft owe it from their re-vendor of the
+       tag (ruling R16); any other addon at its adoption.
        **Then check the v2.113.0 adoption rules, each only where the addon has adopted its
        feature** (library-stack-§7, *What a re-vendor owes and what adoption owes*). Read adoption
        from code: `D:Report` / `:Report(` calls for the report seam, `HeaderButtons(` for the

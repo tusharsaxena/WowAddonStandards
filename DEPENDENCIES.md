@@ -81,7 +81,7 @@ existing `### N.` heading, none targets an unnumbered file, none is malformed), 
 date are restated in `README.md` Status, `EXECUTIVE_SUMMARY.md`, `NEW_ADDON_CONTEXT.md` line 1 and
 `CLAUDE.md`'s "As of" line), `links` (every relative `.md` link in a live doc resolves) and
 `libka0s-counts` (the `LibKa0s` major and file counts stated in library-stack-§7, the index blurb and
-`EXECUTIVE_SUMMARY.md`, written in words up to *nine hundred and ninety-nine*, equal `tests/majors.lua`'s majors and `LibKa0s.xml`'s `<Script>` entries at the
+`EXECUTIVE_SUMMARY.md`, written in words up to *nine hundred and ninety-nine*, equal `tests/majors.lua`'s majors and the `<Script>` entries of `LibKa0s.xml` plus, from `LibKa0s v1.138.0`, `LibKa0sForever.xml` at the
 library's newest tag; and, since v2.127.0, **every restatement** in a live doc, the index's own
 changelog entry excluded: each spelled count of **twenty or more** majors must equal the manifest — a
 smaller count names a subset, *the three majors that ship from v1.55.0*, never the library — each

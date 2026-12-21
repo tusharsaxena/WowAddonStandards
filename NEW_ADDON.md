@@ -65,14 +65,19 @@ disagreeing with the collection's intent while looking, in review, like it had b
      part of a multi-file major is anti-pattern #48: the dependent modules refuse to register without
      `Core.lua` and go silently **absent**, and a shell without its attach file `:New`s successfully
      and fails at **call** time, a panel build later. Then prune **`libs/LibKa0s/media/icons/`** to
-     the icons the addon declares — the first of the two carve-outs from whole-folder vendoring (library-stack-§7,
+     the icons the addon declares — the first of the three carve-outs from whole-folder vendoring (library-stack-§7,
      *The icon subset*): keep each declared icon, the icons the library draws on the addon's behalf
      (`close`, `copy`, `clear` for the debug console), and the attribution files of each set kept;
      keep the whole folder only for an addon that offers the player a choice among the catalog.
      Prune **`libs/LibKa0s/media/sounds/`** too, the second carve-out (library-stack-§7, *The sound
      subset*): a new addon declares no `LibKa0s sounds:` line, which means none, so the folder goes,
      unless it adopts `LibKa0s-Callout-1.0` with a bundled voice and keeps the packs it declares.
-     The tag's own `tools/prune-icons.lua` does both prunes in one run.
+     The tag's own `tools/prune-icons.lua` does both prunes in one run. From `LibKa0s v1.138.0`
+     prune the WoW Forever data files too, the third carve-out (library-stack-§7, *The Forever data
+     opt-in*): a new addon declares no `LibKa0s forever:` line, which means `no`, so every file the
+     tag's `LibKa0sForever.xml` lists, and that file, goes and the TOC does not list it, unless the
+     addon reads `LibKa0s-ForeverDB-1.0` or `LibKa0s-Recipes-1.0`; then it declares `yes`, keeps
+     them, and lists `libs\LibKa0s\LibKa0sForever.xml` on the TOC line after `LibKa0s.xml`.
    - the repo's **`testkit/` folder → `tests/_kit/`** — the shared headless harness (testing). It goes
      under `tests/`, **never** `libs/`, because it must not ship with the addon.
 4. **Fill in the starters.** Work through the *Starter snippets* and *Hard rules cheat sheet* in the
@@ -230,7 +235,11 @@ disagreeing with the collection's intent while looking, in review, like it had b
    grip is hidden and never inert (standalone-windows, *Locking*; v2.134.0; anti-pattern #135), title
    every window, and every library window it titles (debug console, perf panel, sim panel, copy and
    export), with the bare name from `BRAND_SHORT`, never `Ka0s <Name>` (standalone-windows, *Title
-   text*; v2.135.0; anti-pattern #136), build every footer
+   text*; v2.135.0; anti-pattern #136), on `LibKa0s v1.138.0`+ draw every item, spell, profession or
+   class icon through `lib.SetIcon` / `lib.CropIcon` (`S.IconBorder` for its edge, `lib.IconText` in a
+   line of text) at `lib.ICON_CROP`, 0.08 a side, with any icon zoom setting defaulting to 0.08 or
+   more and drawn through `lib.IconFloor`, and never a crop constant of the addon's own (skinning-§11;
+   v2.137.0; anti-pattern #140), build every footer
    button through the library's painters so it hovers by the skin's tokens, a plain one's label
    lighting `btn.hover` and a primary one's fill turning `btnPrimary.hoverBg` (*The footer*),
    paint every list's section headers with `list.header.bg` (skinning-§4), write every multi-line report through
@@ -395,7 +404,9 @@ disagreeing with the collection's intent while looking, in review, like it had b
    picker).` for an addon whose player chooses among the catalog — which the same gate reads
    (library-stack-§7, *The icon subset*). A **sounds line** goes directly under the icons line only
    when the addon keeps a voice pack (`LibKa0s sounds: callout/<voice>.`); with none, write none
-   (library-stack-§7, *The sound subset*).
+   (library-stack-§7, *The sound subset*). A **Forever line** goes under those only when the addon
+   kept the Forever data files in step 3 (`LibKa0s forever: yes.`); with none, write none, which
+   means `no` (library-stack-§7, *The Forever data opt-in*).
 6b. **Write the `docs/` set to documentation-§3's tier model.** The canonical trio
    (`ARCHITECTURE.md`, `testing.md`, `smoke-tests.md`) plus **all six Tier 1 docs, under exactly
    these names**: `scope.md`, `module-map.md`, `schema.md`, `settings-panel.md`, `data-flow.md`,
