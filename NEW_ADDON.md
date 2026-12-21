@@ -433,7 +433,9 @@ disagreeing with the collection's intent while looking, in review, like it had b
    needs; a speculative entry costs the reader's trust in the whole list. A new addon's honest runtime
    section is normally "World of Warcraft (Retail); nothing else", because every library is vendored
    (library-stack). It answers *what to install*; `docs/testing.md` answers *how to verify* — point at
-   it rather than restating it.
+   it rather than restating it. Its runtime section carries `Large data: none` or one `Large data` row
+   per large data dependency (performance-§14): a new addon that reads ForeverDB names it there with its
+   size, its load moment through the library's scheduler and its combat rule.
 8. **Produce the first automated-test bundle.** Run the **vendored** runner from the repo root —
    `tests/_kit/run-automated-tests.sh --release 0.1.0` — which writes a frozen
    `docs/automated-tests/<YYYYMMDD-HHMMSS>/` bundle across all four out-of-game suites (lint, tests,
@@ -443,7 +445,11 @@ disagreeing with the collection's intent while looking, in review, like it had b
    diff between releases, so the first release is what gives every later one something to diff against.
    **`docs/complexity.md` is retired** (automated-tests-§7) — do not create one; the `lizard` output,
    measured over the kit's sighted shadow, is the bundle's `complexity.txt` and the trend line is
-   `RESULTS.md`. The **tag** is gated on all four suites passing plus zero functions above CCN 15 and
+   `RESULTS.md`. Before the run, `tests/perf.lua` carries a frame-budget scenario for each window's
+   first open, a repaint, each transition and each stepped build through `tests/_kit/perf_budget.lua`
+   (performance-§13; the context pack's *Frame budgets and large loads*), and the run's perf cell reads
+   `pass (budgets K/M)` with no check over; an addon with no window says so in `docs/performance.md`.
+   The **tag** is gated on all four suites passing plus zero functions above CCN 15 and
    `blindFiles` at 0 and a run on which `lizard` did not raise (automated-tests-§3, *The complexity
    gate is sighted*); the **commit** gate stays
    lint + the harness only (testing-§4).

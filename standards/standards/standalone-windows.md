@@ -124,6 +124,40 @@ The owner, 2026-12-18, on Ka0s Loot History's browser, whose title bar read "Ka0
 - **Verification (MUST).** The headless suite carries a case per window the addon titles that asserts the title text is the bare name (or `<Name> · <View>`), and fails on the branded string; `docs/smoke-tests.md` carries a row that opens each window and reads its title bar. Each row is the owner's to run (audit-review-history).
 - **When it binds.** From v2.135.0, on any `LibKa0s` tag: it needs nothing from the library, so it is owed at the addon's next touch. The 2026-12-18 fix run (Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`) brings thirteen addons into line: Ka0s Loot History, Ka0s Bank Ledger, Ka0s Skin Tester, Ka0s Quick Comms, Ka0s KickCD, Ka0s WhatGroup, Ka0s Combat Trail, Ka0s Drop Watcher, Ka0s Outfitter Reborn, Ka0s Multi Meters, Ka0s Character Ledger, Ka0s Premade Groups Filter Extension and Ka0s Consumable Master (its empty-macro icon browser, found by the run's review). Ka0s Item Search's section icon browser still reads `Ka0s Item Search` and is owed at its next touch. A window title bar carrying the brand, or a brand dropped from a place the fourth bullet keeps it, is **anti-pattern #136**.
 
+### Search boxes clear with the library's mark (MUST from the re-vendor, v2.136.0, owner ruling of 2026-12-19, from `LibKa0s v1.137.0`; LibKa0s#148)
+
+LibKa0s#148: a search box in an addon window had no quick way to empty it, and Ka0s Item Search drew
+its own separate Clear button beside its box. From Widgets minor 34 (`WidgetsSearchBox.lua`,
+`LibKa0s v1.137.0`), `lib.SearchBox` draws an "x" clear mark, `box.clear`, inside its right edge
+while the box holds text: a click empties the box through its own `OnTextChanged`, so `onChange("",
+box)` runs once, and keeps the focus; its tooltip reads "Clear"; an owned box draws the library's
+`close` art in the owner's skin. The owner's rulings of 2026-12-19:
+
+- **Every search box in an addon window clears through the library's mark (MUST).** A filter-bar
+  search box in a window or HUD display is `lib.SearchBox` with its default mark, given its `owner`
+  (skinning). A hand-rolled box moves to `lib.SearchBox` where it can; one that cannot carries a
+  `## Documented deviations` row saying why.
+- **The mark replaces the addon's own clear control (MUST).** A separate button, link or key that
+  only empties the search box (Ka0s Item Search's Clear button) is deleted. A control that resets the
+  whole view, filters and search together (Ka0s Bank Ledger's and Ka0s Loot History's bar "Clear"),
+  is a view reset and stays.
+- **Never on settings pages (MUST NOT).** A search or id box on a settings page is built with
+  `opts.panel = true` (or `opts.clear = false`), which draws no mark; the settings surfaces follow
+  options-ui, not this rule.
+- **Typing is debounced by the box (SHOULD keep the default).** From `LibKa0s v1.137.0`
+  (WidgetsSearchBox minor 1), a typed change reaches `onChange` once,
+  `opts.debounce` seconds after the last key. The default is `W.SEARCH_BOX.DEBOUNCE`, 0.15 s. The hint
+  and the mark still follow every key. Enter, the mark and a host's `SetText` act at once, and
+  `W.SearchFlush(box)` applies a pending change. An addon timer of its own behind `onChange` (Ka0s Bank
+  Ledger's 0.2 s) is dropped, or kept alone with `debounce = 0`. A repaint per key is the cost the
+  audit measured (Ka0s Drop Watcher 13 to 69 ms a key, Ka0s Loot History 23 to 37 ms; performance-§13,
+  *The techniques*). The library's icon browser (IconBrowser minor 6) searches through this box with
+  one clear mark. `opts.clear = true` keeps the mark on a `panel` box that is a companion window over a
+  settings page.
+- **Verification.** A headless case per window search box asserts `box.clear` exists, and a smoke row
+  types, clears with the mark and reads the list back, its result left for the owner. A window search
+  box with no mark, or an addon's own clear control beside it, is **anti-pattern #139**.
+
 ### The footer (MUST, v2.110.0, owner ruling of 2026-11-15)
 
 A **footer** is the band along a window's bottom edge that carries a status line (a record count, a refresh rate, a database size, a hint) and sometimes a control or two. Every window that has one, a host's window or a library's, **MUST** build it with `LibKa0s-Widgets-1.0`'s **`Footer`** (LibKa0s-Widgets-1.0 Footer and TestStrip docking, Widgets minor 27, `LibKa0s v1.103.0`). The look is the one the collection's combat-meter HUD window drew (in the collection), with no fill of its own under a hairline rule. The owner asked on 2026-11-15 that "the footer of any window that has one should look like" it, in place of the dark band other windows drew. These are the values; the colors are Ka0s Default's, and an adopted addon's footer reads the same tokens from its owner's skin (skinning-§7):
