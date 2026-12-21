@@ -1,0 +1,8 @@
+IR-STD-REV review of c34a2d1 (v2.137.0). Verdicts:
+F1 skinning-§11 lib.IconText is a Widgets member, width optional: CONFIRMED (LibKa0s Widgets.lua:892), FIXED everywhere as W.IconText(icon, size[, width[, z]]).
+F2 library-stack-§7 count/Core row miss CoreIcon.lua: CONFIRMED. Core row + ForeverDB/Recipes rows FIXED; the 122-file count is deliberately left at the v1.137.0 recount (libka0s-counts reads the newest tag, still v1.137.0; v1.138.0 payload not final). Recount OWED at IR-LK-REL / before the standard ships.
+F3 index testing/toc-file blurbs miss Forever opt-in: CONFIRMED, FIXED.
+F4 S.IconBorder crops glyphs unless zoom=false; S.SquareIcon crop not listed: CONFIRMED (SkinPaintControls zoomIcon), FIXED in skinning-§11, #140, AUDIT (l), NEW_ADDON(_CONTEXT), index, summary.
+F5 #95 garbled sentence + headline: CONFIRMED, FIXED.
+F6 AUDIT grades not stated in library-stack-§7: CONFIRMED, FIXED (SHOULD NOT yes without a reader; Retail-only MUST NOT yes).
+Gate: scripts/check-standard.sh all checks passed.
