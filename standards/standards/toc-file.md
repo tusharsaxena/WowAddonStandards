@@ -101,6 +101,7 @@ libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
 libs\AceAddon-3.0\AceAddon-3.0.lua
 ...
 libs\LibKa0s\LibKa0s.xml                 -- Ka0s-owned shared modules, after Ace3 (library-stack-§7)
+libs\LibKa0s\LibKa0sForever.xml          -- only with "LibKa0s forever: yes." (library-stack-§7)
 
 # Locales
 locales\enUS.lua

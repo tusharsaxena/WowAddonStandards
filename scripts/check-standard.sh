@@ -23,7 +23,8 @@
 #   links           every relative .md link in a live doc resolves
 #   libka0s-counts  the LibKa0s major and file counts stated in library-stack,
 #                   the index blurb and EXECUTIVE_SUMMARY.md equal the library's
-#                   own manifest (tests/majors.lua, LibKa0s.xml) at its newest
+#                   own manifest (tests/majors.lua, LibKa0s.xml plus
+#                   LibKa0sForever.xml where the tag has it) at its newest
 #                   tag, read from a ../LibKa0s checkout; SKIP when there is none.
 #                   Then every restatement in a live doc (the index's changelog
 #                   entry excluded): each "N (LibStub )majors" with N twenty or
@@ -278,7 +279,7 @@ words_to_n() { # words_to_n "one hundred and two" -> 102; prints nothing when un
     print s }'
 }
 check_libka0s_counts() {
-  local lib=../LibKa0s tag majors files n=0 f label pat text m x
+  local lib=../LibKa0s tag majors files fever n=0 f label pat text m x
   if ! git -C "$lib" rev-parse --git-dir >/dev/null 2>&1; then
     echo "skip libka0s-counts: no ../LibKa0s checkout beside this repo"
     return
@@ -286,6 +287,11 @@ check_libka0s_counts() {
   tag=$(git -C "$lib" tag --list 'v*' --sort=-v:refname | head -1)
   majors=$(git -C "$lib" show "$tag:tests/majors.lua" 2>/dev/null | grep -c 'major = "LibKa0s-')
   files=$(git -C "$lib" show "$tag:LibKa0s/LibKa0s.xml" 2>/dev/null | grep -c '<Script file=')
+  # From LibKa0s v1.138.0 the Forever data files load from a second aggregate,
+  # LibKa0sForever.xml (library-stack-§7, "The Forever data opt-in"); the files
+  # are still the library's, so both lists count. A tag without it adds 0.
+  fever=$(git -C "$lib" show "$tag:LibKa0s/LibKa0sForever.xml" 2>/dev/null | grep -c '<Script file=')
+  files=$((files + fever))
   if [ -z "$tag" ] || [ "$majors" -eq 0 ] || [ "$files" -eq 0 ]; then
     fail libka0s-counts "could not read the manifest at ../LibKa0s tag '${tag:-none}'"
     return

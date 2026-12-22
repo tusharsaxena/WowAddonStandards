@@ -179,6 +179,8 @@ There is **no** `## Testing` section in the README (removed in the standard's v2
 
    **Its second companion: the sounds line (opt-in, from `LibKa0s v1.96.0`).** Directly under the icons line **MAY** sit **one** line declaring which of the library's voice packs this addon vendors (library-stack-§7, *The sound subset*): `LibKa0s sounds: none.`, `LibKa0s sounds: all.`, or a list of pack folders under `media/sounds/` such as `LibKa0s sounds: callout/<voice>.`. **No line means `none`**, the opposite of the icons line, because only an addon that adopts `LibKa0s-Callout-1.0` with a bundled voice needs a pack, and the gate then holds `media/sounds/` empty. The grammar is the icons line's with its own prefix and placement and a bare `all` (testing-§11), and the line moves in the **same commit** as the bytes.
 
+   **Its third companion: the Forever line (opt-in, from `LibKa0s v1.138.0`).** Directly under the sounds line, or under the icons line where there is no sounds line, **MAY** sit **one** line declaring whether this addon vendors the library's WoW Forever data files (library-stack-§7, *The Forever data opt-in*): `LibKa0s forever: yes.` or `LibKa0s forever: no.`. **No line means `no`**: the re-vendor prunes the files `LibKa0sForever.xml` lists, and the TOC does not list it. An addon that reads `LibKa0s-ForeverDB-1.0` or `LibKa0s-Recipes-1.0` declares `yes`. The grammar is the icons line's with its own prefix and placement and the two bodies (testing-§11), and the line moves in the **same commit** as the bytes.
+
 Reference implementation (in the collection): the absorb-shield tracker's root `CLAUDE.md`.
 
 ### 3. `docs/`
