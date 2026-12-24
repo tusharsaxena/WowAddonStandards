@@ -432,8 +432,10 @@ plan), and `docs/settings-rework/<date>/` is the bundle `/dev-copilot:wow-settin
 `/dev-copilot:wow-settings-coverage` writes (its inventory, coverage matrix, gap list and
 fixed-by-design draft, options-ui-§25) and `docs/settings-review/<date>/` the one
 `/dev-copilot:wow-settings-review` writes (the owner's captures and `findings.md`, options-ui-§35).
-The plan's ledger moves while its run is in progress; each bundle is frozen once its run completes
-and is never edited after the fact (v2.129.0). On 2026-12-09 twenty
+The plan's ledger moves while its run is in progress (for a settings review, `findings.md` and its fix
+ledger, until it reads `Status: fixed`; for a coverage bundle, `06_PLAN.md`'s ledger); each bundle is
+frozen once its last step closes and is never edited after the fact, a later pass being a new bundle
+(v2.129.0, v2.138.0). On 2026-12-09 twenty
 addons kept the stores and each registered them in its own words, which is the drift this list exists
 to prevent, so both are named here, and a shared kit that skips the frozen stores skips these too.
 
