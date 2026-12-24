@@ -619,3 +619,73 @@ Every addon's **General** page **MUST** carry a tab named exactly **`Window`**, 
 - **Where the tab sits (SHOULD).** After *Master controls* (§15) and the addon's other schema-drawn General-page tabs (*Behavior*, *Simulator*), and before the host tabs, *Skin* (skinning-§3) and then *Keybindings*, which stays last (§20). Its three rows meet §13's two-line floor; the tab holds one subject, so it carries no subsection heading (§7).
 - **Not the hover fade.** A per-instance *Fade unless hovered* with its *Faded opacity* (§21, *Shared family names*) sets a display's resting opacity and stays on the instance's *Visibility* subsection; this tab sets how windows and displays fade in and out.
 - **Commencement.** From the addon's re-vendor of `LibKa0s v1.134.0`. Below that tag a missing tab is a re-vendor item, not a finding. On it, a General page with no *Window* tab, a tab whose fade rows are hand-written, reworded or stored outside the profile, or an addon that draws the rows without registering its config is **anti-pattern #134** (AUDIT.md's settings check (n)).
+
+### 25. Settings coverage: what a player can change (MUST, v2.138.0; LibKa0s#164, owner rulings of 2026-12-24)
+
+Most of what a player sees and most of what an addon does is the player's to change (owner, 2026-12-24: "I would ideally want most behaviors and most visual elements to be configurable"). Every player-visible element and every behavior with a knob in it is either **covered** (a skin token, a settings row, or both) or **listed** on the addon's fixed-by-design register (§27). An element that is neither is the finding.
+
+- **Look goes through the skin (MUST, ruling 4).** Every color, font face, font flags and shadow, texture, border and background an addon draws is reached through a skin token, the one control the whole collection shares (skinning-§1, skinning-§6, skinning-§9). Where no token describes the element, the addon declares an owner token (skinning-§1) or the library gains one (skinning-§4); an addon **MUST NOT** add a per-addon row that duplicates a token's job. A per-addon override of a look stays the composed `<key>FromSkin` companion and its picker or swatch (options-ui-§16, options-ui-§17), never a second route.
+- **Size, position and what shows are rows (MUST, ruling 4).** Sizes (a frame's width and height, an icon, a bar, a font size, a spacing a player sees as part of the display), offsets and anchors, scale and opacity, and **what an addon shows** (which elements a display draws, which fields a tooltip block, a chat line or a toast carries, which counters a readout lists) are rows in that addon's own settings, worded per options-ui-§21.
+- **Behavior knobs are settings (MUST).** Every threshold, duration, interval, count limit, trigger condition, filter, sound and output target (a chat channel, a frame, a toast) that a player could reasonably want different is a setting. "Reasonably" is the register's test (§27): a knob left fixed carries its reason there.
+- **Where coverage stops (ruling 3).** Everything above is in scope, except the **internal geometry of a complex window**: a list's column widths, a tooltip's padding, the spacing inside a multi-pane window's layout, a chart's axis margins. Such geometry **MAY** stay fixed, and each fixed piece is one row on the register (§27). The carve-out is for geometry inside a window; the window's own size, position, scale, opacity and fonts are not geometry in this sense and stay rows or tokens.
+- **The library first.** A hard-coded visual in `LibKa0s` is hard-coded in every addon, so the library's own widgets, HUD pieces, tooltip blocks, toasts, callouts, glow, charts, windows and options chrome follow this section too, through skin tokens for look and through the spec a host passes (or a library row) for size and what shows. A library element an addon cannot reach is the library's gap, filed there, not the addon's.
+- **How coverage is found.** `/dev-copilot:wow-settings-coverage` inventories every element and knob, maps each to its control (a row, a token, a slash option, or nothing) and drafts the gap list, written as a frozen `docs/settings-coverage/<YYYY-MM-DD>/` bundle; the owner rules each gap (a setting, or a register row) before anything is built.
+- **Commencement.** Per addon, from its first `docs/settings-coverage/<YYYY-MM-DD>/` bundle with the owner's rulings applied (the pilot, LibKa0s and Ka0s KickCD, first). Before that bundle an uncovered element is a coverage item, not a finding. From it, an element that is neither covered nor on the register is **anti-pattern #141**. §26, §28, §29 and §30 bind every setting added after v2.138.0, whatever the addon's coverage state.
+
+### 26. Defaults keep today (MUST, v2.138.0)
+
+Adding a setting never changes anyone's game. A new setting's default reproduces **exactly** what the addon drew and did before the setting existed: the same size, offset, color, timing, threshold, sound and text. No player sees a change without touching the setting.
+
+- **Look already on the skin stays on the skin.** Where today's draw already follows the skin (skinning-§9), the new row's default is the skin's value, through its `<key>FromSkin` companion defaulting `true`, not a copy of the value the skin draws today; a skin change still moves a player who never picked.
+- **A typed default is today's literal.** Where today's draw is a literal (a size, a duration, a count), the default is that literal, and the literal leaves the draw code for the setting's read.
+- **New keys with defaults need no migration.** A setting at a new path with its default is additive (savedvariables), so it is no schema step. A setting that replaces an older stored key moves the player's stored value to the new path in one migration step (savedvariables-§1), so the player's look and behavior survive the move.
+- **Proved by a test.** The setting's test (§28) asserts that the default draws or acts as the code did before it.
+- A new setting whose default changes what a player sees or what the addon does, a default "improved" in the same change included, is **anti-pattern #142**. A deliberate change of look or behavior is its own owner ruling and its own change, never folded into adding a setting.
+
+### 27. The fixed-by-design register (MUST, v2.138.0)
+
+Anything a player can see or that the addon decides, and that stays fixed, is recorded with its reason, so "not configurable" is a decision rather than an omission.
+
+- **Where it lives.** A section headed exactly **`## Fixed by design`** at the end of the addon's `docs/settings-panel.md` (documentation-§3, Tier 1, required in every addon). It is a living section, edited in place; the frozen `docs/settings-coverage/<YYYY-MM-DD>/` bundles record the drafts and rulings that fed it. `LibKa0s`, which has no settings panel of its own and whose `docs/api/` documents are frozen per minor, keeps its register in a living `docs/fixed-by-design.md` under the same heading and table. No other file holds register rows, and a register row is not a `## Documented deviations` row: it records a choice the standard allows, not a departure from it.
+- **Its columns.** One table, one row per fixed element or knob:
+
+  | Column | Holds |
+  |---|---|
+  | Element | what is fixed, in the player's words (*Row height in the history list*) |
+  | Where | the module, or `file:line`, that draws or decides it |
+  | Fixed value | the value as shipped (*18 px*, *0.5 seconds*) |
+  | Why | the reason it stays fixed: complex window geometry (§25), a client limit, a value with no player meaning, a value a setting would break |
+  | Re-open when | the trigger that would reopen it (*a player asks for denser rows*, *the list gains a compact mode*, *the client lifts the limit*) |
+  | Ruled | the date and the ruling's source (a coverage bundle's id, an issue) |
+
+- **Color and texture literals.** A literal that skinning-§9's `Kit.skinValues.rows` already allows with its `why` and `cause` (or kit `category`) is registered there, and the register **MUST NOT** repeat it; the register holds what the kit does not see (sizes, timings, counts, geometry, behavior).
+- **Re-opening.** When a row's trigger fires (a player asks, a CurseForge comment or GitHub issue names the element, the layout changes), the element goes back on the next coverage run's gap list for a fresh ruling. A row whose element no longer exists is deleted in the change that removes the element.
+- **"It looks better this way" is no reason**, as in skinning-§9; nor is "nobody asked". A row with an empty *Why* or *Re-open when* cell is the finding.
+
+### 28. A complete setting (MUST, v2.138.0)
+
+A setting is complete only when it has all of the following, delivered in the same change that adds it:
+
+- **A label and a tooltip** saying what it changes, worded per options-ui-§21 (case, units, dependent-row tails, location strings).
+- **A schema path and its default**, declared in the AceDB defaults and on the row with the same value (as options-ui-§16 asks of a companion's default), and recorded in `docs/schema.md`.
+- **A range and units** for a numeric row: `min`, `max` and `step` on the slider, the unit in the label (options-ui-§21), and a sentinel spelled in the same parenthesis where one exists.
+- **A test** in the headless harness: the default reproduces today (§26), the bounds are enforced on a `/<slash> set`, and the value reaches the draw or the decision it names.
+- **A smoke row** in `docs/smoke-tests.md` with a blank Result, saying what to change in game and what should happen; the owner runs it (audit-review-history).
+- **Live apply.** The write goes through the single write seam (options-ui-§1), and its `onChange` applies the value at once, on screen, with no `/reload`. A setting that genuinely cannot apply live (a value the client reads only at load) says so: its tooltip ends with exactly 'Applies after a /reload.', and its `onChange` prints that one line once. A setting that silently waits for a reload is the finding.
+- **Its place in the docs**: the row in `docs/settings-panel.md`'s page → tab → row tree.
+- A setting shipped without any of these is **anti-pattern #144**.
+
+### 29. Cost stays bounded on hot paths (MUST, v2.138.0)
+
+A setting adds a read, and a read on a hot path is paid every frame or every event. A setting read on a hot path (an `OnUpdate`, a combat event handler, a tooltip fill, a unit or aura event, a per-row paint in a scrolling list) **MUST** be cached: resolved once into an upvalue or a field on the drawing object when it changes (the row's `onChange`, the profile-changed callback, a skin-changed callback) and read from there, never walked out of `self.db.profile` or resolved through the skin facade per call.
+
+- **The budgets still pass.** The addon's `tests/perf.lua` scenarios (performance-§9) and frame budgets (performance-§13) pass at their existing ceilings with the new settings in place; a setting that needs a wider ceiling is a `## Documented deviations` row, never a quiet edit of the ceiling.
+- **Every route refreshes the cache.** A profile switch, a copy, *Reset all settings*, a page Defaults and a `/<slash> set` all reach the same refresh, because each goes through the write seam or the profile callback. A cache that one route leaves stale is the finding.
+- A setting read uncached on a hot path is **anti-pattern #143**.
+
+### 30. Advanced settings and where a setting is stored (v2.138.0)
+
+More settings is a real cost: a page a player cannot scan is a page they do not use.
+
+- **Advanced (SHOULD).** A knob most players never touch (a fine timing, an internal limit, a debug-adjacent threshold) goes in a subsection, or a tab, named exactly **`Advanced`**, placed last among the schema-drawn tabs of its page (before the host tabs, options-ui-§24's order), so the main tabs stay scannable. An Advanced row is a complete setting (§28) like any other, and the page's Defaults resets it. Where a tab would pass the density limits of the panel-review parts, the rows that move are the Advanced ones first.
+- **Profile scope by default (MUST).** A new setting is stored in the **profile** (savedvariables-§1), so a profile switch or copy carries it. It is stored per character (`char`) or account-wide (`global`) only where the value is genuinely about one character or the account (a per-character choice the profile cannot know, a record the account shares), and then its tooltip says so: an account-wide row opens 'Account-wide: shared by every profile.' (options-ui-§21), a per-character row opens 'Per character: each character keeps its own.' A setting stored outside the profile with no such reason, or with no such tooltip opening, is the finding.
