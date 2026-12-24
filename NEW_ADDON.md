@@ -239,7 +239,14 @@ disagreeing with the collection's intent while looking, in review, like it had b
    class icon through `lib.SetIcon` / `lib.CropIcon` (`S.IconBorder` or `S.SquareIcon{ crop = true }` for its edge, Widgets' `W.IconText` in a
    line of text) at `lib.ICON_CROP`, 0.08 a side, with any icon zoom setting defaulting to 0.08 or
    more and drawn through `lib.IconFloor`, and never a crop constant of the addon's own (skinning-§11;
-   v2.137.0; anti-pattern #140), build every footer
+   v2.137.0; anti-pattern #140), cover every player-visible element and behavior knob with a skin
+   token (look), a row (size, position, what shows) or a setting (thresholds, timings, filters,
+   sounds, outputs), each one complete, defaulting to what the code drew, cached on any hot path and
+   stored in the profile, with what stays fixed listed under `## Fixed by design` at the end of
+   `docs/settings-panel.md` (options-ui-§25 to §30; v2.138.0; anti-patterns #141 to #144), name every
+   tab and section for the player's task or the thing on screen and word every label and tooltip in
+   options-ui-§33's glossary and options-ui-§32's order (options-ui-§31 to §34; v2.138.0; anti-patterns
+   #145 to #147), build every footer
    button through the library's painters so it hovers by the skin's tokens, a plain one's label
    lighting `btn.hover` and a primary one's fill turning `btnPrimary.hoverBg` (*The footer*),
    paint every list's section headers with `list.header.bg` (skinning-§4), write every multi-line report through
