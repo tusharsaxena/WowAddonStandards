@@ -49,4 +49,6 @@ the strong form below — the root entries it actually has, each ignored or just
 - **MUST NOT** use `enable-toc-creation` flavor fan-out — every addon, whichever clients it supports, ships one unsuffixed TOC, and a dual-client addon's two-number `## Interface:` line (toc-file-§3) is what tags the file for both clients. The packager reads that line; the first port verifies on CurseForge that the file is tagged for both (open-evolutions).
 - **MAY** use `move-folders:` only when the repo is a monorepo for multiple addons (out of scope today).
 
+**The package is built by CurseForge from the release tag.** Everything that precedes that tag, the pre-release checklist, the version bump, the record and the tag itself, and the journal run that confirms the file was built for every client the addon ships, is the releasing section (releasing-§2, releasing-§5).
+
 CI (GitHub Actions) is **out of scope** for this standard per Ka0s decision. **Local** testing and linting are **in scope** — see testing.
