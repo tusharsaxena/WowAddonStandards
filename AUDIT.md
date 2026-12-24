@@ -1872,7 +1872,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        A hit inside a hot-path handler body is #143; a hit in a refresh or `onChange` is the cache.
        A new setting stored in `char` or `global` with no 'Per character: ...' or 'Account-wide: ...'
        tooltip opening is a §30 finding, and *Advanced* placed anywhere but last among the page's
-       schema-drawn tabs is a §30 SHOULD finding.
+       own schema-drawn tabs (on the General page: after *Master controls* and the other tabs, and
+       directly before *Window*, *Skin* and *Keybindings*, §24) is a §30 SHOULD finding.
      - **(p) The panel review (options-ui-§31 to §35, anti-patterns #145 to #147, v2.138.0).** Find
        the newest review bundle, `ls -d docs/settings-review/*/`. With none, the review is not yet
        done: list the tabs and rows that would draw a finding as **review items**, never as #145,
@@ -2117,13 +2118,15 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
    - **Check the release record against the releasing section (releasing, v2.138.0).** Releases cut
      before v2.138.0 are not re-audited. For each release tag since (`git tag --list '*-release'
      --sort=-v:refname`), check what the tree can show: the tag has the `<X.Y.Z>-release` form and
-     sits on the record commit, after the bump commit, carrying the release run's
-     `docs/automated-tests/<run>/` bundle (releasing-§4); the version moved by the level
+     sits on the bump commit, or on the `--no-ff` merge that brings it onto the default branch, and
+     the bump commit carries the release run's `docs/automated-tests/<run>/` bundle (releasing-§4,
+     automated-tests-§6); the version moved by the level
      releasing-§3 reads from the commits since the previous tag, and was not set to match another
      addon (releasing-§1); the vendored LibKa0s and the quirks blocks were current at the tag
      (releasing-§2.B2, B3, B6, read with `git show <tag>:CLAUDE.md` and the quirks files at the tag);
-     every smoke row added between the two tags had a cleared `Result:` at the tag (B8, `git show
-     <tag>:docs/smoke-tests.md`); a schema change between the two tags has its upgrade test (B10);
+     every smoke check new between the two tags was cleared at the tag, by releasing-§2's *A `Result:`
+     line's state* (B8, `git show <tag>:docs/smoke-tests.md`); a schema change between the two tags
+     has its upgrade test (B10);
      and the version is named in the TOC, the README's Version History and every constant (B12). A
      tag that was moved or recreated, or a version number reused for a different build, is a
      releasing-§6 MUST failure (`git ls-remote --tags origin` against the local tags). Do not run

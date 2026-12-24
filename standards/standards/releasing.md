@@ -52,6 +52,25 @@ change to this standard, with its version bump.
 - **The current standard version**: the version in the title line of `standards/STANDARDS.md` on the
   standard repo's default branch as pushed (*Ka0s WoW Addon Standard (vX.Y.Z, date)*).
 - **The repo slug**: the repository URL in the addon's `ADDONS.md` row, never a name typed from memory.
+- **A smoke check, and new since `<tag>`.** A check in `docs/smoke-tests.md` is cited by the id that
+  opens it in bold (`**INSTALL-1.**`, or the first cell of a table row). A check is **new since `<tag>`**
+  when its id is in the file at HEAD and not in `git show <tag>:docs/smoke-tests.md`, or when the line
+  that opens it is an added line of `git diff <tag>..HEAD -- docs/smoke-tests.md`. A check whose only
+  change since `<tag>` is an edited `Result:` line is not new.
+- **A `Result:` line's state.** Each `Result:` line of a check is read case-insensitively, after an
+  optional client label (`Retail:` or `Forever:`, B7), and has exactly one of four states:
+  - **cleared**: the text starts with `pass`, `passed`, `owner reported pass` or `ruled passed`. A run in
+    game is written `pass (owner, <YYYY-MM-DD>)`; the shapes the roster's files already hold
+    (`pass (owner-marked <YYYY-MM-DD>)`, `Passed (owner, <YYYY-MM-DD>)`, `Owner reported pass,
+    <YYYY-MM-DD>`) are cleared too. The owner's ruling without a run is written
+    `ruled passed (owner, <YYYY-MM-DD>)`. A line written from v2.138.0 **MUST** carry the date it was run
+    or ruled; the line's date is the first `YYYY-MM-DD` on it. B8 reads the state only; B7 reads the
+    date as well.
+  - **failed**: the text starts with `fail` or `failed`.
+  - **retired**: the text starts with `retired` or `superseded`. A retired check is counted by neither
+    B8 nor W1.
+  - **blank**: anything else, an empty line, `owed`, `pending`, `not run` or any other text included.
+  A check is cleared only when every one of its `Result:` lines is cleared or retired.
 - **Evaluated by.** Most checks are evaluated by the pre-release check itself (`check`). Two kinds are
   evaluated later and say so: the full four-suite battery is evaluated by `/dev-copilot:bump-version`
   (`bump`), as it is today, and a check that reads the new version number can only pass once the bump
@@ -94,8 +113,9 @@ the proposed version (releasing-§3).
 - **releasing-§2.B5 — Each Interface number is current (ruling 5).** *Evidence:* the TOC's
   `## Interface:` line has the shape the roster's Clients value asks for (toc-file-§3); its Retail number
   is the current Live Retail interface, the number `/dev-copilot:wow-bump-interface` determines (when
-  the check cannot determine it, it asks rather than guessing); its Forever number is the one in
-  clients-§1's table; and the README's Interface badges show the same numbers (documentation-§1). *Fix:*
+  the check cannot determine it, the row is `not evaluated`, which blocks, and names the number to
+  confirm; the owner's confirmed number, passed to the check as an argument, is then the evidence); its
+  Forever number is the one in clients-§1's table; and the README's Interface badges show the same numbers (documentation-§1). *Fix:*
   `/dev-copilot:wow-bump-interface`. *Evaluated by:* check.
 - **releasing-§2.B6 — Each client's quirks catalog is current (ruling 5).** *Evidence:* every quirks file
   the roster's Clients value requires exists, `docs/midnight-quirks.md` when Clients includes Retail
@@ -105,15 +125,19 @@ the proposed version (releasing-§3).
   `/dev-copilot:wow-revendor-standards`. *Evaluated by:* check.
 - **releasing-§2.B7 — A dual-client addon loads cleanly on each client (ruling 5).** Applies when the
   roster's Clients value is `Retail · Forever`; `n/a` otherwise. *Evidence:* `docs/smoke-tests.md` has a
-  check that the addon loads with no Lua error at login and after `/reload`, with one `Result:` line per
-  client (clients-§6), and each of those two lines reads `pass` with a date on or after `<tag>`'s date,
-  so this release's build was loaded on both clients. *Evaluated by:* check.
-- **releasing-§2.B8 — No smoke debt since the last release (ruling 3).** *Evidence:* the smoke check ids
-  added to `docs/smoke-tests.md` since `<tag>` (`git diff <tag>..HEAD -- docs/smoke-tests.md`, the ids on
-  added lines), each read at HEAD. Every one of their `Result:` lines **MUST** be cleared, in one of two
-  recorded forms: `pass` (run in game), or `ruled passed (owner, <YYYY-MM-DD>)` (the owner's ruling
-  without a run). A blank `Result:`, or one that records what went wrong instead, blocks. Older rows are
-  W1. *Evaluated by:* check.
+  check that the addon loads with no Lua error at login and after `/reload` (naming its clients, as
+  clients-§6 asks of every dual-client check), with one result per client in one of two shapes: one
+  `Result:` line holding a part per client, each opening with the client's name and a colon
+  (`Result: Retail: pass (owner, <YYYY-MM-DD>); Forever: pass (owner, <YYYY-MM-DD>)`), or one
+  `Result (Retail):` and one `Result (Forever):` line. Each client's result is cleared (*A `Result:`
+  line's state*, above) and its date is on or after `<tag>`'s date, `git log -1 --format=%cs <tag>`,
+  so this release's build was loaded on both clients. A cleared result with no date does not meet B7.
+  *Evaluated by:* check.
+- **releasing-§2.B8 — No smoke debt since the last release (ruling 3).** *Evidence:* the smoke checks
+  new since `<tag>` (*A smoke check, and new since `<tag>`*, above), each read at HEAD. Every one
+  **MUST** be cleared (*A `Result:` line's state*, above), run in game or ruled by the owner, recorded
+  either way. A check with a blank or failed `Result:` line, or with no `Result:` line, blocks. Older
+  checks are W1. *Evaluated by:* check.
 - **releasing-§2.B9 — No open critical or high bug (ruling 4).** *Evidence:* `gh issue list --repo <slug>
   --state open --label bug --label severity:critical` and the same with `severity:high` (the labels of
   audit-review-history, *Pending-audit decisions live in GitHub issues*) both list nothing. Medium and
@@ -140,9 +164,13 @@ the proposed version (releasing-§3).
   the top row of the README's `## Version History` (with its date) and any code constant or README badge
   carrying the version (versioning-git) all name the new version; a Ka0s-owned library also names it
   in its root `CHANGELOG.md` heading (library-stack-§7). *Evaluated by:* after bump.
-- **releasing-§2.B13 — The docs have not drifted (ruling 8).** *Evidence:* a `/dev-copilot:sync-docs`
-  pass over the tree finds nothing to change; anything it would rewrite blocks until it is synced and
-  committed. *Evaluated by:* check.
+- **releasing-§2.B13 — The docs have not drifted (ruling 8).** *Evidence:* `/dev-copilot:sync-docs`'s
+  analysis, run over the tree **in report-only form**, finds nothing to change: the check reads the
+  sync-docs spec and runs its analysis (count claims, command parity, dead exports, comment citations,
+  a doc that misdescribes the code) and lists each finding with its `file:line`, editing nothing, so
+  the check stays read-only. sync-docs itself has no report-only mode; when its analysis cannot be run
+  that way, the row is `not evaluated`, which blocks. Any finding blocks until `/dev-copilot:sync-docs`
+  is run and its changes committed. *Evaluated by:* check.
 - **releasing-§2.B14 — The CurseForge project matches the repo (ruling 8).** *Evidence:*
   `docs/curseforge.json` exists, and `/dev-copilot:wow-update-curseforge-project check` (which writes
   nothing to CurseForge) shows no difference in the description or the settings. *Fix:* the same
@@ -153,9 +181,10 @@ the proposed version (releasing-§3).
 
 #### Warnings
 
-- **releasing-§2.W1 — Older smoke debt (ruling 3).** Smoke checks that already existed at `<tag>` and
-  still have a blank `Result:` line. *Evidence:* the ids and their count, read from
-  `docs/smoke-tests.md` at HEAD minus the ids B8 covers.
+- **releasing-§2.W1 — Older smoke debt (ruling 3).** Smoke checks that are not new since `<tag>` and
+  are not cleared: a blank or failed `Result:` line (*A `Result:` line's state*, above), or none.
+  *Evidence:* the ids, their states and their count, read from `docs/smoke-tests.md` at HEAD minus the
+  checks B8 covers.
 - **releasing-§2.W2 — Open lesser bugs and enhancements (ruling 4).** *Evidence:* `gh issue list --repo
   <slug> --state open` with `--label bug` and `severity:medium` or `severity:low`, and with
   `--label enhancement`; counts and titles.
@@ -194,15 +223,17 @@ takes the confirmed number. Nobody picks a number to match another addon's (rele
    the owner runs or rules (B7, B8), the fixes and issues (B9), the upgrade test (B10), a capture
    (B11), the doc sync (B13), the CurseForge apply (B14). Re-run it until the only rows left are `owed`.
 3. **Confirm the proposed version** (releasing-§3) with the owner.
-4. **Bump** with `/dev-copilot:bump-version <X.Y.Z>`. It runs the pre-release check first and refuses on
-   any blocker, then runs the four-suite battery (B4) and the test and sim re-look (B15), and writes the
-   version (B12). Commit the bump.
-5. **Record.** Commit the release run's `docs/automated-tests/<run>/` bundle and its `RESULTS.md` row
-   (automated-tests-§4), as a commit of its own after the bump. Re-run the check: the `after bump` and
-   `bump` rows now evaluate, and every row is `pass`, `warn` or `n/a`.
-6. **Tag only on the owner's ask.** `<X.Y.Z>-release` on the record commit, created only when the owner
-   explicitly asks for it (versioning-git). No tool tags on its own.
-7. **Push on the owner's ask.** The default branch, then the tag. CurseForge builds the file from the
+4. **Bump and record, in one commit,** with `/dev-copilot:bump-version <X.Y.Z>`. It runs the pre-release
+   check first and refuses on any blocker, then runs the four-suite battery (B4) and the test and sim
+   re-look (B15), and writes the version (B12). The release run's `docs/automated-tests/<run>/` bundle
+   and its `RESULTS.md` row are committed in the same change that bumps the version and rolls the README
+   forward (automated-tests-§4, automated-tests-§6). Re-run the check: the `after bump` and `bump` rows
+   now evaluate, and every row is `pass`, `warn` or `n/a`.
+5. **Tag only on the owner's ask.** `<X.Y.Z>-release` on the bump commit, or, when the release was cut
+   on a feature branch, on the `--no-ff` merge that brings it onto the default branch (where the
+   2.1.0 tags sit), created only when the owner explicitly asks for it (versioning-git). No tool tags on
+   its own.
+6. **Push on the owner's ask.** The default branch, then the tag. CurseForge builds the file from the
    tag.
 
 ### 5. After the tag (MUST, owner ruling 11)
