@@ -1844,6 +1844,59 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        finding. The tab's place (after *Master controls* and the addon's own schema-drawn tabs,
        before *Skin* and *Keybindings*) is a SHOULD. On an older vendor all of this is a re-vendor
        item, not a finding.
+     - **(o) Settings coverage and the register (options-ui-§25 to §30, anti-patterns #141 to #144,
+       v2.138.0).** Find the addon's newest coverage bundle, `ls -d docs/settings-coverage/*/`. With
+       none, coverage has not run: an uncovered element is a **coverage item**, listed in the report
+       for the next `/dev-copilot:wow-settings-coverage` run, never a #141 finding (§25,
+       *Commencement*). With one, read its gap list and the owner's rulings and confirm each ruled gap
+       landed: a gap ruled *setting* is a row at the path the ruling names, and a gap ruled *fixed* is
+       a row in the register. Then read the register itself: `docs/settings-panel.md` ends in a section
+       headed exactly `## Fixed by design` (LibKa0s: `docs/fixed-by-design.md`) holding one table with
+       the six columns of §27; a row with an empty *Why* or *Re-open when* cell, a *Why* of taste
+       ("looks better", "nobody asked"), or a color or texture literal `Kit.skinValues` already allows
+       repeated there is a §27 finding. An element the bundle ruled and the tree no longer covers is
+       #141. Whatever the coverage state, check every setting added after v2.138.0 (`git log -p` over
+       the schema and defaults files since the addon's first commit on v2.138.0 or later): its
+       default reproduces the code it replaced and a test asserts it (§26, #142); its label, tooltip,
+       schema path with the same default in the defaults and on the row, `docs/schema.md` line, range
+       and units, harness test, smoke row with a blank Result, `onChange` that applies live (or the
+       'Applies after a /reload.' tail) and settings-tree line are all present (§28, #144); and,
+       where it is read on a hot path (an `OnUpdate`, a combat or unit event, a tooltip fill, a
+       per-row paint), it is cached and refreshed by the profile callback and the write seam (§29,
+       #143). One grep finds the uncached reads to classify:
+
+       ```bash
+       grep -rnE 'db\.profile\.|:Get(Color|Font|Texture)\(' --include='*.lua' modules core | grep -v -e '/libs/' -e '/tests/_kit/'
+       ```
+
+       A hit inside a hot-path handler body is #143; a hit in a refresh or `onChange` is the cache.
+       A new setting stored in `char` or `global` with no 'Per character: ...' or 'Account-wide: ...'
+       tooltip opening is a §30 finding, and *Advanced* placed anywhere but last among the page's
+       own schema-drawn tabs (on the General page: after *Master controls* and the other tabs, and
+       directly before *Window*, *Skin* and *Keybindings*, §24) is a §30 SHOULD finding.
+     - **(p) The panel review (options-ui-§31 to §35, anti-patterns #145 to #147, v2.138.0).** Find
+       the newest review bundle, `ls -d docs/settings-review/*/`. With none, the review is not yet
+       done: list the tabs and rows that would draw a finding as **review items**, never as #145,
+       #146 or #147 findings, except for a tab, section, row or label added after v2.138.0, which
+       binds from the start. With one, confirm its shape (§35): a `captures/` folder with a
+       screenshot of every tab of every page, under *Ka0s Default* and one other skin, on each client
+       the roster's Clients value names, and `findings.md` with each finding citing a rule in
+       `filename-§N` form and carrying the owner's ruling; a fix made with no ruling, or a tab with no
+       screenshot, is a §35 finding. Then confirm each finding ruled *fix* landed. Read the schema
+       for what binds today: a `group` or subsection named for a module, file, key or path, or one of
+       *Misc*, *Other*, *Miscellaneous*, *Extra*, *More*, *Settings*, *Options* (#145); a row with no
+       tooltip, a tooltip with no 'Default: <value>.' where §32 asks for it, tails out of §32's order,
+       a number with no unit in its label, or a dependent row with no `disabledIf`/`shownWhen` and no
+       'Needs ...' tail (#146); a label or tooltip in a form the glossary's *Not* column lists
+       (#147):
+
+       ```bash
+       grep -rnE '"[^"]*\b(Alpha|Transparency|Max [A-Za-z]|Frequency|Toggle |Enabled|Border size|Gap)\b' --include='*.lua' settings locales
+       ```
+
+       Classify every hit before filing: a composed row's library text is never the host's finding
+       (§32, §33), and a gap in it is filed on `LibKa0s`. A section over 12 rows or a tab over 6
+       sections with no reason recorded in a review bundle is a §34 SHOULD finding (no anti-pattern).
      - **Not a deviation:** an addon on a LibKa0s tag that predates the composers, the reorder
        widget or the mandatory strip has nothing to adopt yet. Say which tag it carries (root
        `CLAUDE.md`'s provenance line) and file the adoption as a re-vendor item rather than as a
@@ -2062,6 +2115,23 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      (#43) — an untested function refactored with no characterization test pinning its prior behavior
      (testing-§13), and `t.k = stored.k or D.k` introduced over fields whose stored `false`/`""`/empty
      set is a user choice (savedvariables-§5, anti-pattern #54).
+   - **Check the release record against the releasing section (releasing, v2.138.0).** Releases cut
+     before v2.138.0 are not re-audited. For each release tag since (`git tag --list '*-release'
+     --sort=-v:refname`), check what the tree can show: the tag has the `<X.Y.Z>-release` form and
+     sits on the bump commit, or on the `--no-ff` merge that brings it onto the default branch, and
+     the bump commit carries the release run's `docs/automated-tests/<run>/` bundle (releasing-§4,
+     automated-tests-§6); the version moved by the level
+     releasing-§3 reads from the commits since the previous tag, and was not set to match another
+     addon (releasing-§1); the vendored LibKa0s and the quirks blocks were current at the tag
+     (releasing-§2.B2, B3, B6, read with `git show <tag>:CLAUDE.md` and the quirks files at the tag);
+     every smoke check new between the two tags was cleared at the tag, by releasing-§2's *A `Result:`
+     line's state* (B8, `git show <tag>:docs/smoke-tests.md`); a schema change between the two tags
+     has its upgrade test (B10);
+     and the version is named in the TOC, the README's Version History and every constant (B12). A
+     tag that was moved or recreated, or a version number reused for a different build, is a
+     releasing-§6 MUST failure (`git ls-remote --tags origin` against the local tags). Do not run
+     the pre-release check from an audit: it is a release step, read-only but network-bound, and the
+     audit reports the record, not a fresh verdict.
    - **Evidence for a shared-subsystem finding cites the descriptor, not the behavior.** The
      compliance claim for e.g. the debug console is `core/DebugLogSetup.lua:<line>` showing the
      `LibStub("LibKa0s-DebugLog-1.0")` lookup, the descriptor fields, and the stub branch — plus the

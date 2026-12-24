@@ -298,7 +298,7 @@ Every addon **MUST** ship all six, under **exactly** these names:
 | `docs/scope.md` | what is this addon for? | what it does, and — explicitly — what it deliberately does **not** do. The out-of-scope half is the load-bearing half; it is the answer to "why doesn't it just also…" |
 | `docs/module-map.md` | where does the code live? | every non-vendored file, its one-line responsibility, and **load order** (the TOC's file order and why it is that order) |
 | `docs/schema.md` | what is persisted? | the SavedVariables shape, every default, and the **migration** path for each schema version bump (savedvariables) |
-| `docs/settings-panel.md` | how is it configured? | **the `Page \| Covers` table** (one row per settings subcategory page, options-ui-§5; the column is the page because a page is what a subcategory is, and the tabs belong to the tree below) — moved here from the README at v2.41.0, because it is a contents page for a panel rather than something a player reads before opening it — then the panel/subcategory tree, per-option behavior, and how each control maps to its schema key (options-ui-§5). Since every page is a tab strip (options-ui-§13), the tree is **page → tab → row** and is written that way — one heading per page, the tabs in `group` declaration order, the rows under each. The table is **derived from the schema**, which is also where an audit reads it from, so a page → tab list here that the schema does not produce is the finding rather than the record |
+| `docs/settings-panel.md` | how is it configured? | **the `Page \| Covers` table** (one row per settings subcategory page, options-ui-§5; the column is the page because a page is what a subcategory is, and the tabs belong to the tree below) — moved here from the README at v2.41.0, because it is a contents page for a panel rather than something a player reads before opening it — then the panel/subcategory tree, per-option behavior, and how each control maps to its schema key (options-ui-§5). Since every page is a tab strip (options-ui-§13), the tree is **page → tab → row** and is written that way — one heading per page, the tabs in `group` declaration order, the rows under each. From v2.138.0 it ends in the **`## Fixed by design`** section, the register of every element and knob the addon keeps fixed, with its reason and its re-open trigger (options-ui-§27). The table is **derived from the schema**, which is also where an audit reads it from, so a page → tab list here that the schema does not produce is the finding rather than the record |
 | `docs/data-flow.md` | how does it actually work? | the core mechanic as a pipeline — event or trigger in, processing, what the user ends up seeing. The engineer counterpart to the README's player-facing `## How <it> works` (documentation-§1 item 6); the two describe one pipeline at two levels and **MUST NOT** contradict each other |
 | `docs/common-tasks.md` | how do I change it? | recipes for the changes actually made most often in *this* addon — add a setting, add a slash command, add a tracked entity, add a locale string — each as concrete steps naming real files |
 
@@ -419,8 +419,8 @@ required doc and an orphaned undocumented one are both findings, where previousl
 Frozen and generated material is **out of scope** and **MUST NOT** be enumerated row by row:
 `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
 `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/test-sim/<date>/`,
-`docs/settings-rework/<date>/`, `docs/superpowers/` and `docs/investigations/` are named as
-directories, once each. A register that grows a row per audit is
+`docs/settings-rework/<date>/`, `docs/settings-coverage/<date>/`, `docs/settings-review/<date>/`,
+`docs/superpowers/` and `docs/investigations/` are named as directories, once each. A register that grows a row per audit is
 a register nobody re-reads. `docs/seed-research/<date>-<flavor>/` is the seed bundle clients-§10
 freezes, one per validation run (v2.122.0, WowAddonStandards#15): on 2026-11-28 thirteen addons and
 `LibKa0s` kept the store, and Drop Watcher's and Item Search's maps already named it frozen, so the
@@ -428,8 +428,14 @@ list now says what they do. A seed store a repo keeps under another name (an aur
 `docs/spell-research/`) stays a repo-own frozen store (§6). `docs/test-sim/<date>/` is the bundle
 `/dev-copilot:wow-test-sim-mode-data` writes per run (its inventory, coverage matrix, fix list and
 plan), and `docs/settings-rework/<date>/` is the bundle `/dev-copilot:wow-settings-rework` writes
-(its inventory, proposal and plan). The plan's ledger moves while its run is in progress; each bundle
-is frozen once its run completes and is never edited after the fact (v2.129.0). On 2026-12-09 twenty
+(its inventory, proposal and plan). From v2.138.0, `docs/settings-coverage/<date>/` is the bundle
+`/dev-copilot:wow-settings-coverage` writes (its inventory, coverage matrix, gap list and
+fixed-by-design draft, options-ui-§25) and `docs/settings-review/<date>/` the one
+`/dev-copilot:wow-settings-review` writes (the owner's captures and `findings.md`, options-ui-§35).
+The plan's ledger moves while its run is in progress (for a settings review, `findings.md` and its fix
+ledger, until it reads `Status: fixed`; for a coverage bundle, `06_PLAN.md`'s ledger); each bundle is
+frozen once its last step closes and is never edited after the fact, a later pass being a new bundle
+(v2.129.0, v2.138.0). On 2026-12-09 twenty
 addons kept the stores and each registered them in its own words, which is the drift this list exists
 to prevent, so both are named here, and a shared kit that skips the frozen stores skips these too.
 
@@ -749,6 +755,7 @@ git ls-files -z -- '*.md' \
   ':!:docs/audits/**' ':!:docs/reviews/**' ':!:docs/automated-tests/*/**' \
   ':!:docs/perf-analysis/*/**' ':!:docs/revendor/*/**' ':!:docs/seed-research/*/**' \
   ':!:docs/test-sim/*/**' ':!:docs/settings-rework/*/**' \
+  ':!:docs/settings-coverage/*/**' ':!:docs/settings-review/*/**' \
   ':!:docs/superpowers/**' ':!:docs/investigations/**' ':!:libs/**' ':!:tests/_kit/**' \
   ':!:harvests/**' ':!:standards/_raw/**' \
   | xargs -0 grep -nE '§[0-9]+\.[0-9]'
