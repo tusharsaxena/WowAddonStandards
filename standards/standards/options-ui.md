@@ -692,7 +692,7 @@ More settings is a real cost: a page a player cannot scan is a page they do not 
 
 ### 31. Grouping by player intent (MUST, v2.138.0; LibKa0s#165, owner request of 2026-12-24)
 
-A settings page is read by a player who wants to change one thing, so it is laid out by what players want to do, not by how the code is split (owner, 2026-12-24: "make sure they are well structured, complete, well defined and well layouted"). §31 to §35 are the **panel review**: what a page must be when a player looks at it in the client. §5, §13, §15, §20 and §24 fix where the pages and host tabs go, and §6 to §8, §10 and §16 fix the grid. These parts cite those rules and do not restate them.
+A settings page is read by a player who wants to change one thing, so it is laid out by what players want to do, not by how the code is split (owner, 2026-12-24: "make sure they are well structured, complete, well defined and well layouted"). §31 to §35 are the **panel review**: what a page must be when a player opens it, checked from the addon's code, never from screenshots (§35, v2.139.0). §5, §13, §15, §20 and §24 fix where the pages and host tabs go, and §6 to §8, §10 and §16 fix the grid. These parts cite those rules and do not restate them.
 
 - **Name tabs and sections for a task or for a thing on screen (MUST).** A tab or a subsection (§7) is named for what the player is doing (*When it appears*, *What the tooltip shows*, *Size and position*) or for the thing it changes (*Icons*, *Cast bar*, *Ready glow*). Never name one after a module, a file, a table key or a stored path (*CastbarModule*, *db.icons*). Never use a catch-all name (*Misc*, *Other*, *Miscellaneous*, *Extra*, *More*, *Settings*, *Options*). Never repeat the tab's name in a subsection under it (§7). A knob most players never touch goes in *Advanced* (§30), never a catch-all.
 - **Every row sits where its section's name says (MUST).** A row whose section name does not describe it is an orphan, and it moves to the section that does. This applies to a row left behind by an older layout too. The move keeps the row's stored path (`/dev-copilot:wow-settings-rework`), because a label or place change is never a migration (§21).
@@ -769,26 +769,20 @@ A page a player cannot scan is a page they do not use. Two soft ceilings:
 - **The library's tabs are measured too.** *Master controls* (§15), *Skin* (skinning-§3), *Keybindings* (§20) and *Window* (§24) are counted like any other tab, and a breach there is a `LibKa0s` finding.
 - There is no anti-pattern: a tab over a ceiling with no recorded reason is a review finding against this part.
 
-### 35. Review evidence: the settings review bundle (MUST, v2.138.0; LibKa0s#165)
+### 35. Review evidence: the settings review bundle (MUST, v2.138.0; read from code, v2.139.0; LibKa0s#165, owner ruling of 2026-12-25)
 
-A panel review is done on the client, from what a player sees, not from a code read. Claude cannot drive the client, so the review is driven by the owner's captures, the same way a showcase is.
+A panel review is done from the addon's code: its settings schema, its locale strings and the library's composed rows, read the way the client draws them. It never asks the owner for a screenshot (owner, 2026-12-25: "no screenshots, and remove the screenshot step from the skill altogether"). Nothing a picture alone could show is reviewed here. The visual layout (clipped, wrapped or overlapping text, misaligned widgets, a skin or a client drawing a row differently) is left to the owner's ordinary in-game use and to the addon's smoke rows, and never to a capture checklist.
 
-- **Where it is recorded.** Each review is a dated bundle, `docs/settings-review/<YYYY-MM-DD>/`, in the addon's repo (for the library's chrome, in `LibKa0s`). `/dev-copilot:wow-settings-review` writes it. The bundle stays open while its steps run: the captures are identified, the findings written and ruled, and the fixes made, with `findings.md` updated at each step and, once the rulings are in, only its fix ledger moving. It freezes when the last step closes, with `findings.md` reading `Status: fixed`, and is never edited after that: a later review is a new bundle.
-- **What it holds.** A `captures/` folder holds the owner's screenshots, and a `findings.md` holds the capture checklist, the findings and the fix list. The minimum captures are:
-  - every tab of every page, one screenshot each;
-  - under *Ka0s Default* and at least one other skin;
-  - on each client the addon ships for (Retail and WoW Forever, per the roster's Clients);
-  - one capture of each state that shows hidden or dependent rows (§22, §32);
-  - one capture at the panel's minimum size.
-
-  A tab with no screenshot has not been reviewed.
-- **Each finding cites a rule.** A finding names the tab, says what is wrong, cites the rule it breaks in `filename-§N` form (an options-ui part, a skinning part, an anti-pattern number), and proposes a fix. A finding that cites no rule is a taste note: it goes in a separate list and is fixed only if the owner rules it in. The owner's ruling on each finding (fix, keep with reason, file) is recorded in the bundle before any fix is made.
-- **What the review checks.** Each check cites its rule:
-  - **structure:** §31, §3, §13, §15, §20 and §24;
-  - **complete:** every feature reachable, every setting §25's coverage ruled in placed, and reset per §12;
-  - **well defined:** §32, §33, §21 and §22;
-  - **laid out:** §6, §7, §8, §10, §16, §23 and §34, with no clipped or overlapping text and no misaligned widgets at the minimum size and under every skin captured;
-  - **live and safe:** §11's in-place refresh, §2's combat lockdown, and no Lua error or taint when any row is opened or changed.
+- **Where it is recorded.** Each review is a dated bundle, `docs/settings-review/<YYYY-MM-DD>/`, in the addon's repo (for the library's chrome, in `LibKa0s`). `/dev-copilot:wow-settings-review` writes it. The bundle is one file, `findings.md`. There is no `captures/` folder and no capture checklist.
+- **Its lifecycle.** The bundle opens when the review step writes its findings and fix list, and `findings.md` reads `Status: awaiting rulings`. Once the owner's rulings are recorded it reads `Status: fixing`, and from then only its fix ledger moves. It closes when the fix step lands the last fix ruled in, with `findings.md` reading `Status: fixed`, and it is never edited after that: a later review is a new bundle.
+- **Each finding cites a rule.** A finding names the page, the tab and the row (by its label and its schema path), says what is wrong, cites the rule it breaks in `filename-§N` form (an options-ui part, a skinning part, an anti-pattern number), and proposes a fix. A finding that cites no rule is a taste note: it goes in a separate list and is fixed only if the owner rules it in. The owner's ruling on each finding (fix, keep with reason, file) is recorded in the bundle before any fix is made.
+- **What the review checks.** Every check is read from code, and each cites its rule:
+  - **structure:** §31, §3, §13, §15, §20 and §24: tabs and sections named for the code or by a catch-all, an orphan row, the fixed places in their order;
+  - **complete:** every feature reachable, every setting §25's coverage ruled in placed, the schema's defaults agreeing with the defaults table, and reset per §12;
+  - **well defined:** §32, §33, §21 and §22: a missing tooltip, a number with no unit, a missing or wrong 'Default: <value>.' sentence, tails out of order, a dependent row with no parent (`disabledIf` or `shownWhen`) or no 'Needs ...' tail, and glossary drift;
+  - **dense:** §34's ceilings, counted from the schema in the state that shows the most rows;
+  - **label length:** a row label longer than 40 characters, counted on the resolved enUS string with its parenthesis, is a SHOULD finding against §6, because a label that long is likely to wrap in a half-width cell. It is the one layout proxy the review keeps, because the schema gives it for free;
+  - **live and safe:** §11's in-place refresh wired for every row, and §2's combat lockdown guarding every write. A Lua error or taint seen when a row is opened or changed in the client is a smoke row's result, not a review check.
 - **Fixes.** Wording, tooltip and definition fixes are applied in the review's fix step. A move between tabs or pages goes through `/dev-copilot:wow-settings-rework`, which keeps stored paths. Each fix comes with its test, docs and a smoke row with a blank Result (§28). The owner runs the smoke rows, and the review never marks one passed.
 - **When.** After the addon's settings coverage pass (§25), so the review sees the final set of rows. Then again after any change that adds a tab or moves sections.
-- **Commencement.** The pilot (LibKa0s and Ka0s KickCD) first, then each roster addon in turn. There is no anti-pattern: a missing bundle is a review not yet done. A bundle without a screenshot per tab, or with a finding that cites no rule but is fixed without a ruling, is a finding against this part.
+- **Commencement.** The pilot (LibKa0s and Ka0s KickCD) first, then each roster addon in turn. There is no anti-pattern: a missing bundle is a review not yet done. A finding that cites no rule but is fixed without a ruling is a finding against this part. A bundle written under v2.138.0 with a `captures/` folder and a capture checklist is not redone: from v2.139.0 its open capture step is dropped, and its code-read findings carry on to rulings and fixes.
