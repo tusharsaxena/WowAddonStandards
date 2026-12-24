@@ -687,5 +687,108 @@ A setting adds a read, and a read on a hot path is paid every frame or every eve
 
 More settings is a real cost: a page a player cannot scan is a page they do not use.
 
-- **Advanced (SHOULD).** A knob most players never touch (a fine timing, an internal limit, a debug-adjacent threshold) goes in a subsection, or a tab, named exactly **`Advanced`**, placed last among the schema-drawn tabs of its page (before the host tabs, options-ui-§24's order), so the main tabs stay scannable. An Advanced row is a complete setting (§28) like any other, and the page's Defaults resets it. Where a tab would pass the density limits of the panel-review parts, the rows that move are the Advanced ones first.
+- **Advanced (SHOULD).** A knob most players never touch (a fine timing, an internal limit, a debug-adjacent threshold) goes in a subsection, or a tab, named exactly **`Advanced`**, placed last among the schema-drawn tabs of its page (before the host tabs, options-ui-§24's order), so the main tabs stay scannable. An Advanced row is a complete setting (§28) like any other, and the page's Defaults resets it. Where a tab would pass §34's density limits, the rows that move are the Advanced ones first.
 - **Profile scope by default (MUST).** A new setting is stored in the **profile** (savedvariables-§1), so a profile switch or copy carries it. It is stored per character (`char`) or account-wide (`global`) only where the value is genuinely about one character or the account (a per-character choice the profile cannot know, a record the account shares), and then its tooltip says so: an account-wide row opens 'Account-wide: shared by every profile.' (options-ui-§21), a per-character row opens 'Per character: each character keeps its own.' A setting stored outside the profile with no such reason, or with no such tooltip opening, is the finding.
+
+### 31. Grouping by player intent (MUST, v2.138.0; LibKa0s#165, owner request of 2026-12-24)
+
+A settings page is read by a player who wants to change one thing, so it is laid out by what players want to do, not by how the code is split (owner, 2026-12-24: "make sure they are well structured, complete, well defined and well layouted"). §31 to §35 are the **panel review**: what a page must be when a player looks at it in the client. §5, §13, §15, §20 and §24 fix where the pages and host tabs go, and §6 to §8, §10 and §16 fix the grid. These parts cite those rules and do not restate them.
+
+- **Name tabs and sections for a task or for a thing on screen (MUST).** A tab or a subsection (§7) is named for what the player is doing (*When it appears*, *What the tooltip shows*, *Size and position*) or for the thing it changes (*Icons*, *Cast bar*, *Ready glow*). Never name one after a module, a file, a table key or a stored path (*CastbarModule*, *db.icons*). Never use a catch-all name (*Misc*, *Other*, *Miscellaneous*, *Extra*, *More*, *Settings*, *Options*). Never repeat the tab's name in a subsection under it (§7). A knob most players never touch goes in *Advanced* (§30), never a catch-all.
+- **Every row sits where its section's name says (MUST).** A row whose section name does not describe it is an orphan, and it moves to the section that does. This applies to a row left behind by an older layout too. The move keeps the row's stored path (`/dev-copilot:wow-settings-rework`), because a label or place change is never a migration (§21).
+- **Most-used first (SHOULD).** Within a page the tabs, and within a tab the sections and rows, run from most to least used: switching the thing on and what it shows come before how it looks, and how it looks comes before fine timing. The fixed places come first: §15's *Master controls* opens the General page, the host tabs close it in §24's order, and *Advanced* is the last schema-drawn tab (§30).
+- **No tab too full or too empty.** Past §34's ceilings, split the tab. A tab below §13's two-line floor folds into a neighbor.
+- **Commencement.** Per addon, from its first `docs/settings-review/<YYYY-MM-DD>/` bundle (§35) with the owner's approved fixes applied; the pilot (LibKa0s and Ka0s KickCD) goes first. Before that bundle a stray is a review item. From it, a tab or section named for the code or by a catch-all is **anti-pattern #145**. A tab or section added after v2.138.0 follows this part from the start.
+
+### 32. A complete row definition (MUST, v2.138.0; LibKa0s#165)
+
+§28 says what a *new* setting delivers. This part says what *every* drawn row shows the player, old or new, so a player can find, understand and trust each one without opening the addon's docs.
+
+- **A label** in the glossary's words (§33), worded per §21: case, units, offsets, *Maximum ...*, no '+'.
+- **A tooltip** that says, in this order:
+  1. the scope opening, where there is one ('Account-wide: shared by every profile.' or 'Per character: each character keeps its own.', §21 and §30);
+  2. **what it changes**, in the glossary's tooltip pattern for the concept (§33);
+  3. **any side effect**: something else it turns off or overrides, a cost the player feels, a value it caps;
+  4. **its default**, as 'Default: <value>.' with the value in the label's unit or the entry's on-screen label (*Default: on.*, *Default: 32 px.*, *Default: 0.5 seconds.*, *Default: 100%.*, *Default: Thick outline.*). A row whose default is the skin's value says *Default: the skin's <font, color, texture, border>.* A color swatch whose default cannot be named in a word or two **MAY** leave the default out, because the swatch shows it and the page's **Defaults** restores it;
+  5. the fixed tails, in this order: 'Needs <exact row label>.' (§21), 'Multiplied by Master scale on <location>.' or the opacity form (§21), and 'Applies after a /reload.' (§28) last. Where more than one tail applies, each rule's "ends with" means "closes the tails in this order", and no other text follows the last tail.
+- **Units and range on a number.** The unit is in the label (§21). The slider's `min`, `max` and `step` cover every value a player could want, and never so fine that a drag cannot land on a round value. A sentinel goes in the label's parenthesis (§21).
+- **Its parent, if it depends on one.** The dependent row is grayed with `disabledIf` and carries the 'Needs ...' tail (§21), or is hidden with `shownWhen` when a selector picks another style (§22). It never sits live while its parent is off.
+- **Composed rows keep the library's words.** The rows §15, §16, §17 and §24 compose keep their composer's text (§21). A part of this definition missing from a composed row is a `LibKa0s` finding, filed there, and the host never patches it. The library's composers carry the default sentence from the `LibKa0s` release that adds it, and a host's composed rows are bound from its re-vendor of that release.
+- **Commencement.** Every row added after v2.138.0. For existing rows, per addon from its first `docs/settings-review/<YYYY-MM-DD>/` bundle with the approved fixes applied. From then, a drawn row missing any part of this definition is **anti-pattern #146**.
+
+### 33. One glossary of setting names (MUST, v2.138.0; LibKa0s#165)
+
+The same concept has the same name, and the same tooltip pattern, in every Ka0s addon. The standard owns this glossary. An addon uses it, never a synonym and never its own variant. The forms below are the ones the collection's locales and the library's composers already use most (a count over every roster addon's `locales/enUS.lua` and `LibKa0s`'s `OptionsCompose*.lua`, 2026-12-24). §21's case, units, offsets, opacity, location and act-on-an-instance rules still bind each entry. In a cell, `<object>` is the thing the row changes, named the way the page names it, and is left out where the tab or section already names it (*Width (px)* under *Size and position* on the *Icons* page).
+
+| Concept | Label | Tooltip pattern | Not |
+|---|---|---|---|
+| Show | *Show <thing>* (a checkbox stored as shown) | 'Show <the thing> <where or when>.' | *Display ...*, *Toggle ...*, *Show/hide ...*, *Visible* |
+| Hide | *Hide <condition>*, only for a condition that hides a whole display (*Hide when solo*, *Hide in combat*) | 'Hide <the display> <condition>.' | *Hide <element>* for one element (use *Show <element>*), *Don't show ...* |
+| Enable | *Enable <addon name>* (§15); *Enable this <noun>* (§21); *Enable <feature>* | 'Turn <feature> on. While it is off, <what stops>.' (the library's *Enable* row: 'Turn the addon off without unloading it.') | *Enabled*, *Activate ...*, *Use <feature>*, *Toggle ...* |
+| Lock | *Lock frame* (§15); *Lock this <noun>* (§21); *Lock the <object>* | 'Stop <the object> being dragged or resized.' | *Locked*, *Movable*, *Allow dragging*, *Unlock* as a box stored as locked |
+| Scale | *<Object> scale*; *Master scale* (§15) | 'Scales <the object>.' then the Multiplied tail (§21) | *Size* for a multiplier, *Zoom*, *Scale (%)* |
+| Opacity | *<Object> opacity*; *Master opacity* (§15), with a percent readout (`isPercent`), so the label **MAY** leave out '(%)' as *Master opacity* does | 'Opacity of <the object>.' then the Multiplied tail where it applies | *Alpha*, *Transparency*, *Visibility* for an alpha |
+| Font | *Font* (§16) | 'The face this text is drawn in.' | *Font face*, *Typeface*, *Font family* |
+| Font size | *Font size* (§16) | 'Height of the text, in points.' | *Text size*, *Size* alone, *Font size (px)* |
+| Outline | *Font flags* on a composed font block (§16); *Font outline* on the Skin tab (skinning-§3) | the library's: 'Outline and monochrome rendering.' | *Outline* alone, *Font style*, *Thick* as a checkbox |
+| Shadow | *Font shadow* (§16) | 'Draw a soft shadow behind the text, for legibility over bright art.' | *Drop shadow*, *Text shadow* |
+| Color | *<Object> color*; *Use class color* (§17); *Use the skin's color* (§16) | 'The color <the object> is drawn in.' | *Colour*, *Tint*, *<Object> RGB* |
+| Texture | *Bar texture* (§16); *<Object> texture* | 'The <object>'s fill texture.' | *Statusbar*, *Skin* for a texture, *Bar style* |
+| Border | *Show border*, *Border style*, *Border thickness (px)*, *Border color* (§16) | 'Draw a border around this element.', 'The border texture.', 'Border edge width, in pixels.' | *Border size*, *Border width*, *Edge*, *Frame* |
+| Width | *<Object> width (px)*; *Width (px)* | 'Width of <the object>, in pixels.' | *Length*, *Size* for one dimension, *Width* without '(px)' |
+| Height | *<Object> height (px)*; *Height (px)*; *Row height (px)* | 'Height of <the object>, in pixels.' | *Thickness* for a bar's height, *Size* for one dimension |
+| Size | *<Object> size (px)*, for a square (*Icon size (px)*) | 'Width and height of <the object>, in pixels.' | *Dimensions*, *Icon scale* for a pixel size |
+| Spacing | *<Object> spacing (px)*; *Spacing (px)* | 'Gap between <the objects>, in pixels.' | *Gap*, *Padding* or *Margin* for the gap between items (padding inside a window is geometry, §25) |
+| Anchor | *Anchor point*; *X offset*, *Y offset* (§21) | 'The point of <the object> pinned to <its target>.'; the offsets' 'Horizontal offset from the anchor, in pixels.' and 'Vertical offset from the anchor, in pixels.' | *Anchor* alone for the point, *Attach point*, *Nudge*, *X* or *Y* alone |
+| Position | *X position*, *Y position* (§21); *Reset position* (§15) | 'Where <the object> sits, in pixels from <the reference>.'; *Reset position*: 'Move the frame back to where it started.' | *Coordinates*, *Location* for a place on screen |
+| Growth | *Growth direction* | 'Which way new <items> are added.' | *Grow* alone, *Direction*, *Fill direction* |
+| Strata | *Frame strata*; *<Object> strata* where a page sets more than one | 'Which layer <the object> draws in. A higher layer draws over a lower one.' | *Layer*, *Z-order*, *Level* for strata |
+| Duration | *<Thing> duration (seconds)* | 'How long <the thing> lasts.' | *(s)*, *Time*, *Length*; the *Window* tab's composed fade rows keep the library's words (§24) |
+| Delay | *<Thing> delay (seconds)* | 'How long to wait before <the thing>.' | *Wait*, *Timeout* |
+| Interval | *<Thing> interval (seconds)* | 'How often <the thing> runs.' | *Frequency*, *Rate*, *Update speed*, *Throttle* |
+| Threshold | *<Measure> threshold (<unit>)* | '<What happens> when <the measure> reaches this.' | *Trigger at*, *Limit* (a limit is *Maximum ...*), *Cutoff* |
+| Maximum | *Maximum <things>*, sentinel in the parenthesis (*(0 = no limit)*) (§21) | 'The most <things> <the object> shows.' | *Max ...*, *Limit*, *Cap* |
+| Sound | *Play a sound* (a checkbox); *Sound* (a picker, §23) | 'Play a sound when <event>.'; 'The sound played when <event>.' | *Audio*, *Sound effect*, *Alert sound* alone, *SFX* |
+| Sound channel | *Sound channel* | 'The game's volume slider the sound follows.' | *Volume channel*, *Audio channel*, *Output* |
+| Channel | *Channel*; *<Thing> channel* where a page sends more than one kind of message | 'Where <the message> is sent.' The entries are the library's chat list (*Say*, *Party*, *Raid*, *Instance*, *Guild*, *Whisper*, *Self only*) | *Output*, *Send to*, *Chat target*, *Destination* |
+| Test | *Test mode* (§15); *Test <thing>* (§21) | 'Show placeholder content, so the display can be seen and placed without waiting for the real thing.'; 'Show one <thing> now, as it will look.' | *Test* alone, *Demo*, *Preview* for a non-drawn test (§21) |
+| Reset to defaults | *Reset all settings* (§12, §15); the header **Defaults** (§5); *Reset <noun>* (§21); *Reset position* | the page Defaults: 'Restore every <Page> setting on this profile to its default: <what it covers>.' | *Restore defaults*, *Factory reset*, *Reset settings*, *Defaults* on a button the library does not draw |
+
+- **A concept not in the table** takes the nearest entry's form, worded per §21. Where two addons name a new concept two ways, the review (§35) records it and the next standard release adds the row. A new row is added here, never in an addon's docs.
+- **Library rows.** Every entry marked with a part number is the library's composed text, quoted. If the library changes a composed label, this table follows in the same standard release. A host never rewrites a composed row to match the table (§21).
+- **Commencement.** Every label and tooltip written after v2.138.0. For existing rows, per addon from its first `docs/settings-review/<YYYY-MM-DD>/` bundle with the approved fixes applied. From then, a label or tooltip that uses a *Not* form, or a synonym for a concept the table names, is **anti-pattern #147**. A label change is never a migration (§21).
+
+### 34. Density limits (SHOULD, v2.138.0; LibKa0s#165, the lead's call of 2026-12-24)
+
+A page a player cannot scan is a page they do not use. Two soft ceilings:
+
+- **12 rows per section.** A row is one schema row the flow engine draws, which is one widget cell of §6's two-column grid, so 12 rows fill about six lines. Count composed rows too. Count rows hidden by `shownWhen` (§22) in the state that shows the most rows at once.
+- **6 sections per tab.** A section is one subsection heading (§7). A tab with no subsections is one section.
+- **Past a ceiling.** Move the rarely used rows to *Advanced* first (§30). Then split the tab along a player-intent line (§31). The split keeps every stored path (`/dev-copilot:wow-settings-rework`).
+- **A tab may stay over a ceiling only with a reason**, recorded in the review bundle's finding with the owner's ruling (§35). One example is a list of like rows a player scans as one block (one checkbox per spell school). Being cramped is not a reason, and neither is "everything fits on one screen".
+- **The library's tabs are measured too.** *Master controls* (§15), *Skin* (skinning-§3), *Keybindings* (§20) and *Window* (§24) are counted like any other tab, and a breach there is a `LibKa0s` finding.
+- There is no anti-pattern: a tab over a ceiling with no recorded reason is a review finding against this part.
+
+### 35. Review evidence: the settings review bundle (MUST, v2.138.0; LibKa0s#165)
+
+A panel review is done on the client, from what a player sees, not from a code read. Claude cannot drive the client, so the review is driven by the owner's captures, the same way a showcase is.
+
+- **Where it is recorded.** Each review is a frozen dated bundle, `docs/settings-review/<YYYY-MM-DD>/`, in the addon's repo (for the library's chrome, in `LibKa0s`). `/dev-copilot:wow-settings-review` writes it. As with every dated bundle, it is never edited after it is written: a later review is a new bundle.
+- **What it holds.** A `captures/` folder holds the owner's screenshots, and a `findings.md` holds the capture checklist, the findings and the fix list. The minimum captures are:
+  - every tab of every page, one screenshot each;
+  - under *Ka0s Default* and at least one other skin;
+  - on each client the addon ships for (Retail and WoW Forever, per the roster's Clients);
+  - one capture of each state that shows hidden or dependent rows (§22, §32);
+  - one capture at the panel's minimum size.
+
+  A tab with no screenshot has not been reviewed.
+- **Each finding cites a rule.** A finding names the tab, says what is wrong, cites the rule it breaks in `filename-§N` form (an options-ui part, a skinning part, an anti-pattern number), and proposes a fix. A finding that cites no rule is a taste note: it goes in a separate list and is fixed only if the owner rules it in. The owner's ruling on each finding (fix, keep with reason, file) is recorded in the bundle before any fix is made.
+- **What the review checks.** Each check cites its rule:
+  - **structure:** §31, §3, §13, §15, §20 and §24;
+  - **complete:** every feature reachable, every setting §25's coverage ruled in placed, and reset per §12;
+  - **well defined:** §32, §33, §21 and §22;
+  - **laid out:** §6, §7, §8, §10, §16, §23 and §34, with no clipped or overlapping text and no misaligned widgets at the minimum size and under every skin captured;
+  - **live and safe:** §11's in-place refresh, §2's combat lockdown, and no Lua error or taint when any row is opened or changed.
+- **Fixes.** Wording, tooltip and definition fixes are applied in the review's fix step. A move between tabs or pages goes through `/dev-copilot:wow-settings-rework`, which keeps stored paths. Each fix comes with its test, docs and a smoke row with a blank Result (§28). The owner runs the smoke rows, and the review never marks one passed.
+- **When.** After the addon's settings coverage pass (§25), so the review sees the final set of rows. Then again after any change that adds a tab or moves sections.
+- **Commencement.** The pilot (LibKa0s and Ka0s KickCD) first, then each roster addon in turn. There is no anti-pattern: a missing bundle is a review not yet done. A bundle without a screenshot per tab, or with a finding that cites no rule but is fixed without a ruling, is a finding against this part.
