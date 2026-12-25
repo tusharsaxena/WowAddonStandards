@@ -75,8 +75,12 @@ change to this standard, with its version bump.
   A check is cleared only when every one of its `Result:` lines is cleared or retired.
 - **Evaluated by.** Most checks are evaluated by the pre-release check itself (`check`). Two kinds are
   evaluated later and say so: the full four-suite battery is evaluated by `/dev-copilot:bump-version`
-  (`bump`), as it is today, and a check that reads the new version number can only pass once the bump
-  has written it (`after bump`). Before the bump, the check reports those rows as *owed*, not as passed.
+  (`bump`), as it is today, and a check that reads what the bump writes can only pass once the bump
+  has written it (`after bump`): the new version number (B12) once the bump commit exists, and the
+  CurseForge description (B14) once the bump commit is on the default branch and pushed, because the
+  description is a copy of the merged README and the bump adds its Version History row (owner ruling
+  of 2026-12-26). Before its moment, the check reports such a row as *owed*, not as passed, and an
+  `owed` row does not stop the bump.
 
 **The report.** The check is **read-only apart from its record** (owner ruling 9, amended by the
 owner's ruling of 2026-12-25): the one thing it writes into the addon's tree is its bundle under
@@ -88,7 +92,9 @@ moment), `n/a` (with the reason the check does not apply) or `not evaluated` (a 
 failed). **A blocker that is `not evaluated` blocks**, as a skipped suite does (automated-tests-§3): an
 unmeasured check is not a passed one. Each line carries its evidence: the command run and what it
 printed, or the `file:line` read. The report ends with the verdict (*ready*, or the blockers left) and
-the proposed version (releasing-§3).
+the proposed version (releasing-§3). A row `owed` before its moment is not a blocker left: before the
+bump the verdict is *ready* with the `bump` and `after bump` rows (B4's battery, B12, B14, B15) owed,
+and the bump proceeds.
 
 **The record (MUST, owner ruling of 2026-12-25).** Each run writes the report, and everything behind it,
 to a dated bundle in the addon's own repo, `docs/pre-release-checklist/<YYYY-MM-DD>/`, named for the
@@ -102,8 +108,9 @@ run's local date:
 - `02_OWED.md`: everything that stands between this tree and the release, grouped by who owes it: the
   smoke rows the owner runs or rules (each id with its `file:line` and why it counts), an in-game load
   check or capture, a re-vendor, a doc sync, a README apply (B16, each README finding with its
-  `file:line`) or a CurseForge apply with the command for each, the warnings the owner decides on, the
-  version for the owner to confirm, and the `owed` bump rows.
+  `file:line`) with the command for each, the warnings the owner decides on, the version for the
+  owner to confirm, and the `owed` rows of the `bump` and `after bump` moments, the CurseForge apply
+  (B14) among them with its command and the step of releasing-§4 that runs it.
   "Nothing owed." when nothing is.
 - `03_VERSION.md`: the version proposal (releasing-§3), each commit since `<tag>` that set a level with
   its level and reason, and any level the diff raised or lowered from the commit words.
@@ -220,7 +227,10 @@ commit of releasing-§4 step 4 carries the bundle of the run that cleared the re
   X-Curse-Project-ID: never published on CurseForge (...)`; run lead, 2026-12-25, under the owner's
   standing instruction). *Evidence:* `docs/curseforge.json` exists, and
   `/dev-copilot:wow-update-curseforge-project check` (which writes nothing to CurseForge) shows no
-  difference in the description or the settings. *Fix:* the same command's `apply`. *Evaluated by:* check.
+  difference in the description or the settings. *Fix:* the same command's `apply`, run once the bump
+  commit is on the default branch and pushed (releasing-§4 step 6). Before then the row is `owed`,
+  even when the page matches today's README: the bump's Version History row is not on it yet (owner
+  ruling of 2026-12-26). *Evaluated by:* after bump.
 - **releasing-§2.B15 — The test and sim data were re-looked at.** *Evidence:* the release run's
   `docs/automated-tests/<run>/ANALYSIS.md` records the re-look at the test-mode data and the simulator
   scenarios (versioning-git; preview-mode, *Kept current at every release*). *Evaluated by:* bump.
@@ -275,8 +285,8 @@ takes the confirmed number. Nobody picks a number to match another addon's (rele
    re-vendor bundle (audit-review-history). Smoke checks the re-vendor adds join B8.
 2. **Run `/dev-copilot:wow-pre-release-check <addon>`** and clear its blockers: the in-game smoke rows
    the owner runs or rules (B7, B8), the fixes and issues (B9), the upgrade test (B10), a capture
-   (B11), the doc sync (B13), the CurseForge apply (B14), the README apply (B16). Re-run it until the
-   only rows left are `owed`.
+   (B11), the doc sync (B13), the README apply (B16). Re-run it until the only rows left are `owed`;
+   the CurseForge apply (B14) is one of them and waits for step 6.
    Each run rewrites the day's `docs/pre-release-checklist/<YYYY-MM-DD>/` record, whose `02_OWED.md` is
    the list still to clear (releasing-§2, *The record*).
 3. **Confirm the proposed version** (releasing-§3) with the owner.
@@ -284,14 +294,21 @@ takes the confirmed number. Nobody picks a number to match another addon's (rele
    check first and refuses on any blocker, then runs the four-suite battery (B4) and the test and sim
    re-look (B15), and writes the version (B12). The release run's `docs/automated-tests/<run>/` bundle
    and its `RESULTS.md` row are committed in the same change that bumps the version and rolls the README
-   forward, with the pre-release record of the run that cleared it (automated-tests-§4, automated-tests-§6). Re-run the check: the `after bump` and `bump` rows
-   now evaluate, and every row is `pass`, `warn` or `n/a`.
-5. **Tag only on the owner's ask.** `<X.Y.Z>-release` on the bump commit, or, when the release was cut
-   on a feature branch, on the `--no-ff` merge that brings it onto the default branch (where the
-   2.1.0 tags sit), created only when the owner explicitly asks for it (versioning-git). No tool tags on
-   its own.
-6. **Push on the owner's ask.** The default branch, then the tag. CurseForge builds the file from the
-   tag.
+   forward, with the pre-release record of the run that cleared it (automated-tests-§4, automated-tests-§6).
+5. **Merge and push the bump on the owner's ask.** When the release was cut on a feature branch, its
+   `--no-ff` merge brings the bump onto the default branch; then the default branch is pushed, without
+   the tag (versioning-git).
+6. **Sync the CurseForge page.** `/dev-copilot:wow-update-curseforge-project apply` reads the default
+   branch as merged and pushed, so the description it writes is the release README, Version History
+   row included. This clears B14 (owner ruling of 2026-12-26).
+7. **Re-run the check.** The `bump` and `after bump` rows now evaluate, and every row is `pass`,
+   `warn` or `n/a`. Its record is committed on the default branch (it is the only change) and pushed
+   on the owner's ask, so the tag carries it.
+8. **Tag only on the owner's ask.** `<X.Y.Z>-release` on the default branch's head once step 7 is
+   clean: the bump commit, or the `--no-ff` merge that brought it onto the default branch (where the
+   2.1.0 tags sit), or the record commit of step 7 that follows either. It is created only when the
+   owner explicitly asks for it (versioning-git). No tool tags on its own.
+9. **Push the tag on the owner's ask.** CurseForge builds the file from the tag.
 
 ### 5. After the tag (MUST, owner ruling 11)
 
