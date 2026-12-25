@@ -210,8 +210,9 @@ commit of releasing-§4 step 4 carries the bundle of the run that cleared the re
   sync-docs spec and runs its analysis (count claims, command parity, dead exports, comment citations,
   a doc that misdescribes the code) and lists each finding with its `file:line`, editing nothing, so
   the check edits no document. A finding about the README's shape is reported under B16, not here.
-  sync-docs itself has no report-only mode; when its analysis cannot be run that way, the row is `not evaluated`, which blocks. Any finding blocks until `/dev-copilot:sync-docs`
-  is run and its changes committed. *Evaluated by:* check.
+  sync-docs itself has no report-only mode; when its analysis cannot be run that way, the row is
+  `not evaluated`, which blocks. Any finding blocks until `/dev-copilot:sync-docs` is run and its
+  changes committed. *Evaluated by:* check.
 - **releasing-§2.B14 — The CurseForge project matches the repo (ruling 8).** Applies when the addon is
   published on CurseForge, which is read from its TOC: a TOC at HEAD carries the `## X-Curse-Project-ID:`
   field (toc-file-§1: published means the project exists, and the field goes in when it is created). `n/a`
