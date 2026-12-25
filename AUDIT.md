@@ -2130,7 +2130,9 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
    - **Check the release record against the releasing section (releasing, v2.138.0).** Releases cut
      before v2.138.0 are not re-audited. For each release tag since (`git tag --list '*-release'
      --sort=-v:refname`), check what the tree can show: the tag has the `<X.Y.Z>-release` form and
-     sits on the bump commit, or on the `--no-ff` merge that brings it onto the default branch, and
+     sits on the bump commit, or on the `--no-ff` merge that brings it onto the default branch, or
+     (from v2.142.0) on the commit that records the post-bump re-run of the check (releasing-§4
+     step 7), and
      the bump commit carries the release run's `docs/automated-tests/<run>/` bundle (releasing-§4,
      automated-tests-§6) and, for a release cut from v2.140.0, the pre-release record
      `docs/pre-release-checklist/<date>/` of the run that cleared it, its `00_SUMMARY.md` reading
