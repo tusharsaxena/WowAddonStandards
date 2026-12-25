@@ -1604,6 +1604,14 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        case per titled window asserting the bare name, and `docs/smoke-tests.md` a row reading each
        title bar. A branded title, or a brand dropped from a place that keeps it, with no register row
        is #136; a missing `BRAND_SHORT` alone is a SHOULD note, not #136.
+       Then check the tab strips (v2.143.0, standalone-windows, *A window's tab strip draws no line
+       under it*), on any tag. List every tab strip in the addon's own windows, those inside a tab's
+       body included (`grep -rnE 'Skin\.Tab\(|SetTabSelection|underline' --include='*.lua' core modules`),
+       and every thin line (`grep -rnE 'Divider\(|SetHeight\(1\)' --include='*.lua' core modules`), then
+       read where each line is anchored: judge by what is drawn, not by the variable's name. A line
+       along a strip's bottom edge with no register row is #149. The selected tab's own underline, a
+       filter bar's or column header's own look, and the settings panel's hairlines (options-ui, the
+       library's) are not.
        **Then check the simulator** (`preview-mode`, *The in-game simulator*, v2.86.0), where the
        addon ships one (a `sim` slash verb, or a `Sim:New` / `NewSeam` call). Read each from code:
        built on `LibKa0s-Sim-1.0` when first shipped on `LibKa0s v1.75.0`+ (the adoption check

@@ -235,7 +235,8 @@ disagreeing with the collection's intent while looking, in review, like it had b
    grip is hidden and never inert (standalone-windows, *Locking*; v2.134.0; anti-pattern #135), title
    every window, and every library window it titles (debug console, perf panel, sim panel, copy and
    export), with the bare name from `BRAND_SHORT`, never `Ka0s <Name>` (standalone-windows, *Title
-   text*; v2.135.0; anti-pattern #136), on `LibKa0s v1.138.0`+ draw every item, spell, profession or
+   text*; v2.135.0; anti-pattern #136), draw no line under a window's tab strip, the selected tab's
+   underline being the only mark (standalone-windows; v2.143.0; anti-pattern #149), on `LibKa0s v1.138.0`+ draw every item, spell, profession or
    class icon through `lib.SetIcon` / `lib.CropIcon` (`S.IconBorder` or `S.SquareIcon{ crop = true }` for its edge, Widgets' `W.IconText` in a
    line of text) at `lib.ICON_CROP`, 0.08 a side, with any icon zoom setting defaulting to 0.08 or
    more and drawn through `lib.IconFloor`, and never a crop constant of the addon's own (skinning-§11;
