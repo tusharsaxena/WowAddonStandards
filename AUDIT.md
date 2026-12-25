@@ -2122,7 +2122,9 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      --sort=-v:refname`), check what the tree can show: the tag has the `<X.Y.Z>-release` form and
      sits on the bump commit, or on the `--no-ff` merge that brings it onto the default branch, and
      the bump commit carries the release run's `docs/automated-tests/<run>/` bundle (releasing-§4,
-     automated-tests-§6); the version moved by the level
+     automated-tests-§6) and, for a release cut from v2.140.0, the pre-release record
+     `docs/pre-release-checklist/<date>/` of the run that cleared it, its `00_SUMMARY.md` reading
+     *ready* (releasing-§2, *The record*); the version moved by the level
      releasing-§3 reads from the commits since the previous tag, and was not set to match another
      addon (releasing-§1); the vendored LibKa0s and the quirks blocks were current at the tag
      (releasing-§2.B2, B3, B6, read with `git show <tag>:CLAUDE.md` and the quirks files at the tag);
@@ -2132,7 +2134,7 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      and the version is named in the TOC, the README's Version History and every constant (B12). A
      tag that was moved or recreated, or a version number reused for a different build, is a
      releasing-§6 MUST failure (`git ls-remote --tags origin` against the local tags). Do not run
-     the pre-release check from an audit: it is a release step, read-only but network-bound, and the
+     the pre-release check from an audit: it is a release step that reads the network and writes its own record, and the
      audit reports the record, not a fresh verdict.
    - **Evidence for a shared-subsystem finding cites the descriptor, not the behavior.** The
      compliance claim for e.g. the debug console is `core/DebugLogSetup.lua:<line>` showing the

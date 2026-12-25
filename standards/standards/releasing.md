@@ -12,7 +12,9 @@ of 2026-12-24 on LibKa0s#166, eleven of them, plus the four-suite release gate t
 
 `/dev-copilot:wow-pre-release-check` **reads releasing-§2 from this file at runtime** and reports against
 it, and `/dev-copilot:bump-version` runs that check as its first gate. Neither keeps its own copy of the
-list: a check added here is a check the tool runs on its next invocation. versioning-git keeps the
+list: a check added here is a check the tool runs on its next invocation. Each run writes its record
+to the addon's own `docs/pre-release-checklist/<YYYY-MM-DD>/` bundle (releasing-§2, *The record*),
+never to GitHub issues. versioning-git keeps the
 semver rule and the git workflow, packaging keeps `.pkgmeta`; both point here for everything between a
 green default branch and a published file.
 
@@ -76,8 +78,11 @@ change to this standard, with its version bump.
   (`bump`), as it is today, and a check that reads the new version number can only pass once the bump
   has written it (`after bump`). Before the bump, the check reports those rows as *owed*, not as passed.
 
-**The report.** The check is **read-only** (owner ruling 9): it writes nothing into the addon's tree,
-changes nothing on GitHub or CurseForge, and never bumps, commits, tags or pushes. For each addon it
+**The report.** The check is **read-only apart from its record** (owner ruling 9, amended by the
+owner's ruling of 2026-12-25): the one thing it writes into the addon's tree is its bundle under
+`docs/pre-release-checklist/` (*The record*, below). It changes nothing on GitHub or CurseForge,
+**never files a GitHub issue** for a finding, an owed item or a deferral, and never bumps, tags or
+pushes, nor commits unless it is asked to. For each addon it
 reports every id with one of `pass`, `block`, `warn`, `owed` (a `bump` or `after bump` row before its
 moment), `n/a` (with the reason the check does not apply) or `not evaluated` (a tool or a network read
 failed). **A blocker that is `not evaluated` blocks**, as a skipped suite does (automated-tests-§3): an
@@ -85,11 +90,41 @@ unmeasured check is not a passed one. Each line carries its evidence: the comman
 printed, or the `file:line` read. The report ends with the verdict (*ready*, or the blockers left) and
 the proposed version (releasing-§3).
 
+**The record (MUST, owner ruling of 2026-12-25).** Each run writes the report, and everything behind it,
+to a dated bundle in the addon's own repo, `docs/pre-release-checklist/<YYYY-MM-DD>/`, named for the
+run's local date:
+
+- `00_SUMMARY.md`: the addon, the run's date, the standard version, HEAD and its branch, the last tag
+  with its date and the commits since, the verdict, the proposed version, and the next open step of
+  releasing-§4 with the command that clears it.
+- `01_CHECKLIST.md`: every id in the fetched list, in order, with its state and its evidence, and the
+  long lists (smoke ids, files, commits) under the table.
+- `02_OWED.md`: everything that stands between this tree and the release, grouped by who owes it: the
+  smoke rows the owner runs or rules (each id with its `file:line` and why it counts), an in-game load
+  check or capture, a re-vendor, a doc sync or a CurseForge apply with the command for each, the
+  warnings the owner decides on, the version for the owner to confirm, and the `owed` bump rows.
+  "Nothing owed." when nothing is.
+- `03_VERSION.md`: the version proposal (releasing-§3), each commit since `<tag>` that set a level with
+  its level and reason, and any level the diff raised or lowered from the commit words.
+- `facts.json`: the mechanical facts the check computed, verbatim.
+
+A second run on the same day rewrites that day's folder whole, committed or not: the check is re-run
+until it is clean (releasing-§4), and the record is of the tree as it stands now. A run on a later day
+writes a new folder and leaves the older ones as they are. A folder freezes when a release tag is cut on
+a commit that carries it, and is never edited afterwards (a run later that same day writes
+`<YYYY-MM-DD>-2/`). Until then it is the release attempt's working
+record, and an item owed lives in its `02_OWED.md`, **never in a GitHub issue**. (The 2026-12-24 run
+filed one "Owed before the next release" issue per addon; the owner closed all twenty-one on 2026-12-25
+and ruled that the bundle replaces them.) The bundle is dev-only (`docs/` is ignored by `.pkgmeta`,
+packaging), and documentation-§3's *Documentation map* names the store once as a directory. The bump
+commit of releasing-§4 step 4 carries the bundle of the run that cleared the release.
+
 #### Blockers
 
 - **releasing-§2.B1 — Released from a clean, current default branch.** The release is cut from the
   default branch, with nothing uncommitted and nothing on the remote the checkout lacks. *Evidence:*
-  `git branch --show-current` names the default branch; `git status --porcelain` prints nothing; after a
+  `git branch --show-current` names the default branch; `git status --porcelain -- .
+  ':!docs/pre-release-checklist/'` prints nothing (the check's own record is not dirt); after a
   `git fetch`, `git rev-list --count HEAD..@{u}` prints `0`. *Evaluated by:* check.
 - **releasing-§2.B2 — The vendored LibKa0s is the newest tag (ruling 2).** *Evidence:* the version on the
   root `CLAUDE.md` provenance line, `Bundles [LibKa0s](…) vX.Y.Z (MIT).` (documentation-§2,
@@ -172,7 +207,7 @@ the proposed version (releasing-§3).
   analysis, run over the tree **in report-only form**, finds nothing to change: the check reads the
   sync-docs spec and runs its analysis (count claims, command parity, dead exports, comment citations,
   a doc that misdescribes the code) and lists each finding with its `file:line`, editing nothing, so
-  the check stays read-only. sync-docs itself has no report-only mode; when its analysis cannot be run
+  the check edits no document. sync-docs itself has no report-only mode; when its analysis cannot be run
   that way, the row is `not evaluated`, which blocks. Any finding blocks until `/dev-copilot:sync-docs`
   is run and its changes committed. *Evaluated by:* check.
 - **releasing-§2.B14 — The CurseForge project matches the repo (ruling 8).** Applies when the addon is
@@ -230,12 +265,14 @@ takes the confirmed number. Nobody picks a number to match another addon's (rele
 2. **Run `/dev-copilot:wow-pre-release-check <addon>`** and clear its blockers: the in-game smoke rows
    the owner runs or rules (B7, B8), the fixes and issues (B9), the upgrade test (B10), a capture
    (B11), the doc sync (B13), the CurseForge apply (B14). Re-run it until the only rows left are `owed`.
+   Each run rewrites the day's `docs/pre-release-checklist/<YYYY-MM-DD>/` record, whose `02_OWED.md` is
+   the list still to clear (releasing-§2, *The record*).
 3. **Confirm the proposed version** (releasing-§3) with the owner.
 4. **Bump and record, in one commit,** with `/dev-copilot:bump-version <X.Y.Z>`. It runs the pre-release
    check first and refuses on any blocker, then runs the four-suite battery (B4) and the test and sim
    re-look (B15), and writes the version (B12). The release run's `docs/automated-tests/<run>/` bundle
    and its `RESULTS.md` row are committed in the same change that bumps the version and rolls the README
-   forward (automated-tests-§4, automated-tests-§6). Re-run the check: the `after bump` and `bump` rows
+   forward, with the pre-release record of the run that cleared it (automated-tests-§4, automated-tests-§6). Re-run the check: the `after bump` and `bump` rows
    now evaluate, and every row is `pass`, `warn` or `n/a`.
 5. **Tag only on the owner's ask.** `<X.Y.Z>-release` on the bump commit, or, when the release was cut
    on a feature branch, on the `--no-ff` merge that brings it onto the default branch (where the
