@@ -423,7 +423,7 @@ Frozen and generated material is **out of scope** and **MUST NOT** be enumerated
 `docs/pre-release-checklist/<date>/`, `docs/superpowers/` and `docs/investigations/` are named as directories, once each. A register that grows a row per audit is
 a register nobody re-reads. `docs/seed-research/<date>-<flavor>/` is the seed bundle clients-§10
 freezes, one per validation run (v2.122.0, WowAddonStandards#15): on 2026-11-28 thirteen addons and
-`LibKa0s` kept the store, and Drop Watcher's and Item Search's maps already named it frozen, so the
+`LibKa0s` kept the store, and Drop Watcher's and Item Search's (now Search Master's) maps already named it frozen, so the
 list now says what they do. A seed store a repo keeps under another name (an aura addon's
 `docs/spell-research/`) stays a repo-own frozen store (§6). `docs/test-sim/<date>/` is the bundle
 `/dev-copilot:wow-test-sim-mode-data` writes per run (its inventory, coverage matrix, fix list and

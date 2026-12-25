@@ -415,7 +415,7 @@ the fact, or not at all.
 ### 13. Frame budgets and window open time (MUST from the re-vendor, v2.136.0)
 
 **The source.** LibKa0s#149 and the owner's rulings of 2026-12-19 (Ka0sAddonsCommonTasks
-`docs/2026-12-19-PERF_LOADS_WINDOWS/00_OVERVIEW.md`). Ka0s Item Search's NPC Search froze the client
+`docs/2026-12-19-PERF_LOADS_WINDOWS/00_OVERVIEW.md`). Ka0s Item Search's (now Search Master's) NPC Search froze the client
 for 5 to 7 s on its first open (2026-12-18): a 0.9 s index build in one frame, stacked on a
 ForeverDB_Full load. Nothing in the standard said how long a frame may take, so nothing caught it. The
 harness (performance-§1 to §8) measures cost over a fight; it does not see a single long frame on a
@@ -475,7 +475,7 @@ hover, a key, an event, a timer, an `OnUpdate`), keeps within:
   `skinPickerWarm = "idle"` for the skin picker's faces (*The techniques*). Measured cases: Ka0s Quick
   Comms' first surfaces built at login (31 to 38 ms), Ka0s Skin Tester's showroom in `OnEnable`, Ka0s
   Multi Meters' window builds, Ka0s Aura Master's font-primer apply-all after every loading screen,
-  and Ka0s TradeCraft's and Ka0s Item Search's loads in the regen frame (01_AUDIT.md §6, S-2;
+  and Ka0s TradeCraft's and Ka0s Search Master's loads in the regen frame (01_AUDIT.md §6, S-2;
   performance-§14).
 - **The figures are the library's.** `LibKa0s-DebugLog-1.0` publishes them as `FRAME_BUDGETS`
   (`{ FRAME = 16, OPEN = 50, TRANSITION = 16, STEP = 5 }`) and the kit as `PB.BUDGETS`, and
@@ -614,7 +614,7 @@ addon that draws a window has not measured this section, and its `ANALYSIS.md` s
 **The source.** LibKa0s#150 and the owner's rulings of 2026-12-19 (Ka0sAddonsCommonTasks
 `docs/2026-12-19-PERF_LOADS_WINDOWS/00_OVERVIEW.md`). Measured offline over the real data on
 2026-12-18, ForeverDB's base addon costs about 0.5 s and 128 MB in one frame, and ForeverDB_Full about
-0.85 s and 210 MB. Ka0s Item Search loaded the base in the frame after the first item hover and Full
+0.85 s and 210 MB. Ka0s Item Search (now Search Master) loaded the base in the frame after the first item hover and Full
 on its window's first open, so each showed as a hitch the player felt.
 
 **What is large.** A **large dependency** is a LoadOnDemand data addon (ForeverDB, ForeverDB_Full,
@@ -644,7 +644,7 @@ indexes, whose load or build measures past the 5 ms step budget (performance-§1
   runs in the frame of `PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD` or `PLAYER_REGEN_ENABLED` (performance-§13,
   *Never stacked on the login, world-entry or regen frame*). The scheduler's idle moment and its
   post-combat load already keep out of them. A load of the addon's own that was deferred out of combat
-  starts at least a frame after the regen event. Ka0s TradeCraft's and Ka0s Item Search's loads in the
+  starts at least a frame after the regen event. Ka0s TradeCraft's and Ka0s Search Master's loads in the
   regen frame are the measured cases (01_AUDIT.md §6, S-2).
 - **Never by the addon's own `LoadAddOn`.** An addon **MUST NOT** call `LoadAddOn`,
   `C_AddOns.LoadAddOn` or any alias of them on a ForeverDB part (clients-§11). For any **other** large
@@ -700,7 +700,7 @@ frame. The rule reaches every call that loads, and so does the check:
   (each loads when its part is not loaded) and a lookup that loads (`ItemSources` and its kin while
   `IsLoaded()` is false);
 - a host wrapper of any of those. Ka0s TradeCraft's `Classify:LoadSources` and `NS.ForeverDB.LoadFull`
-  are the measured cases; only they and Ka0s Item Search load today (01_AUDIT.md §6, S-6).
+  are the measured cases; only they and Ka0s Search Master load today (01_AUDIT.md §6, S-6).
 
 Called from a hover, a key, a tooltip, a window's open, a login path or the regen frame, each is the
 same finding as a bare `LoadAddOn`. `ScheduleLoad` and `RequestLoad` are the sanctioned calls, and so

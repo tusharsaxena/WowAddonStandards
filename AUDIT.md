@@ -306,7 +306,7 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      shipped one and prose alone had already failed to stop it.
 
      (a)'s two unconditional doc lines (v2.127.0) fire, at that version, in the three addons
-     scaffolded from the template before it named them — Ka0s Item Search, Ka0s Character Ledger
+     scaffolded from the template before it named them — Ka0s Search Master, Ka0s Character Ledger
      and Ka0s TradeCraft; grade a miss by step 5's table (a player-facing download carrying an
      agent brief and a toolchain contract) inside the same single finding.
 
@@ -1461,7 +1461,7 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        compliant; a tone or size table of the addon's own (a `TONES` or `SIZES` map, `gtip.*` tokens
        picked per line at the call site) or one-pixel dividers hung by hand beside the block's rules
        is a **SHOULD** finding. A meaning color on a line (an item quality, a gain or loss) is not.
-       Character Ledger, Item Search, Loot History and TradeCraft owe it from their re-vendor of the
+       Character Ledger, Search Master, Loot History and TradeCraft owe it from their re-vendor of the
        tag (ruling R16); any other addon at its adoption.
        **Then check the v2.113.0 adoption rules, each only where the addon has adopted its
        feature** (library-stack-§7, *What a re-vendor owes and what adoption owes*). Read adoption
@@ -2057,7 +2057,7 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      `ignore` is a blanket whatever codes it names** (v2.127.0), `212/self` and `212/event`
      included, because it reaches every file: any top-level `ignore` table is the finding, and the
      fix is a per-file stanza for each forced receiver. At v2.127.0 it fires in the three addons
-     scaffolded from the old template — Ka0s Item Search, Ka0s Character Ledger, Ka0s TradeCraft.
+     scaffolded from the old template — Ka0s Search Master, Ka0s Character Ledger, Ka0s TradeCraft.
    - **The complexity gate is sighted, and the kit that sights it is revision 35 or later
      (automated-tests-§3, *The complexity gate is sighted*; v2.74.0).** Read `Kit.VERSION` at the top
      of `tests/_kit/framework.lua`: below **35** the repo's complexity record is **unsighted** —

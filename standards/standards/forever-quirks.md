@@ -270,7 +270,7 @@ Each needs an in-game probe, recorded with the build, or a second repo, before i
     2026-11-24). *Source:* LootHistory and BankLedger, which count as **one** witness: they share one
     port research and one set of rulings, so neither is the other's second repo.
   - Whether Forever's `TooltipDataProcessor` exists and takes `AddTooltipPostCall` for the Item and
-    Currency data types. *Measured:* not measured. *Source:* LootHistory, TradeCraft and ItemSearch, each
+    Currency data types. *Measured:* not measured. *Source:* LootHistory, TradeCraft and SearchMaster, each
     unmeasured, so no witness yet.
   - Which event a talent point fires (`CHARACTER_POINTS_CHANGED`, `PLAYER_TALENT_UPDATE`,
     `TRAIT_CONFIG_UPDATED`): DropWatcher names two, RangeMaster calls it unknown. *Measured:* not
