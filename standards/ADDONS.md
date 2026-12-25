@@ -22,7 +22,6 @@ Each addon lives in its own repository, as a **sibling folder** next to this rep
 | Ka0s Combat Trail | `../../CombatTrail/` | https://github.com/tusharsaxena/CombatTrail | Retail · Forever | Enabled · Locked · Test mode · Sim mode · Show window (the DPS HUD) | test | next to Test mode |
 | Ka0s Consumable Master | `../../ConsumableMaster/` | https://github.com/tusharsaxena/ConsumableMaster | Retail · Forever | Enabled · Locked (the macro bar) | unlock | none |
 | Ka0s Drop Watcher | `../../DropWatcher/` | https://github.com/tusharsaxena/DropWatcher | Retail · Forever | Enabled · Locked · Test mode · Sim mode · Show window (the drop feed) | test | next to Test mode |
-| Ka0s Item Search | `../../ItemSearch/` | https://github.com/tusharsaxena/ItemSearch | Forever | Enabled · Locked · Test mode · Show window (the Item Search window) | test | none |
 | Ka0s KickCD | `../../KickCD/` | https://github.com/tusharsaxena/KickCD | Retail · Forever | Enabled · Locked · Sim mode | unlock | next to Lock frame |
 | Ka0s Skin Tester | `../../LibKa0sSkinTester/` | https://github.com/tusharsaxena/LibKa0sSkinTester | Retail · Forever | Enabled · Show window (the skin showroom) | window (the skin showroom) | none |
 | Ka0s Loot History | `../../LootHistory/` | https://github.com/tusharsaxena/LootHistory | Retail · Forever | Enabled · Locked · Test mode · Sim mode · Show window (the History browser) · Farm session | test | next to Test mode |
@@ -34,6 +33,7 @@ Each addon lives in its own repository, as a **sibling folder** next to this rep
 | Ka0s Pretty Chat | `../../PrettyChat/` | https://github.com/tusharsaxena/PrettyChat | Retail · Forever | Enabled | console (the debug console, filled with `/pc test` sample lines) | none |
 | Ka0s Quick Comms | `../../QuickComms/` | https://github.com/tusharsaxena/QuickComms | Retail · Forever | Enabled · Locked · Test mode · Show window (its Comms Pads) | test | none |
 | Ka0s Range Master | `../../RangeMaster/` | https://github.com/tusharsaxena/RangeMaster | Retail · Forever | Enabled · Locked · Test mode · Sim mode | test | next to Test mode |
+| Ka0s Search Master | `../../SearchMaster/` | https://github.com/tusharsaxena/SearchMaster | Forever | Enabled · Locked · Test mode · Show window (the Search Master window) | test | none |
 | Ka0s Character Ledger | `../../CharacterLedger/` | https://github.com/tusharsaxena/CharacterLedger | Forever | Enabled · Locked · Test mode · Sim mode · Show window (the Professions window) · Journal | test | next to Test mode |
 | Ka0s TradeCraft | `../../TradeCraft/` | https://github.com/tusharsaxena/TradeCraft | Forever | Enabled · Locked (the mats bar) · Test mode · Show window (the Mats tree) · Mats bar | test | none |
 | Ka0s WhatGroup | `../../WhatGroup/` | https://github.com/tusharsaxena/WhatGroup | Retail | Enabled · Locked · Test mode · Show window (the group popup) | test | none |
