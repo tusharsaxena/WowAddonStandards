@@ -420,7 +420,7 @@ Frozen and generated material is **out of scope** and **MUST NOT** be enumerated
 `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
 `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/test-sim/<date>/`,
 `docs/settings-rework/<date>/`, `docs/settings-coverage/<date>/`, `docs/settings-review/<date>/`,
-`docs/superpowers/` and `docs/investigations/` are named as directories, once each. A register that grows a row per audit is
+`docs/pre-release-checklist/<date>/`, `docs/superpowers/` and `docs/investigations/` are named as directories, once each. A register that grows a row per audit is
 a register nobody re-reads. `docs/seed-research/<date>-<flavor>/` is the seed bundle clients-§10
 freezes, one per validation run (v2.122.0, WowAddonStandards#15): on 2026-11-28 thirteen addons and
 `LibKa0s` kept the store, and Drop Watcher's and Item Search's maps already named it frozen, so the
@@ -432,6 +432,10 @@ plan), and `docs/settings-rework/<date>/` is the bundle `/dev-copilot:wow-settin
 `/dev-copilot:wow-settings-coverage` writes (its inventory, coverage matrix, gap list and
 fixed-by-design draft, options-ui-§25) and `docs/settings-review/<date>/` the one
 `/dev-copilot:wow-settings-review` writes (`findings.md` alone, read from code, never screenshots, options-ui-§35, v2.139.0).
+From v2.140.0, `docs/pre-release-checklist/<date>/` is the record `/dev-copilot:wow-pre-release-check`
+writes per run (its summary, checklist, owed list, version proposal and facts, releasing-§2 *The
+record*); a same-day re-run rewrites that day's folder, and it freezes when a release tag is cut on a
+commit that carries it.
 The plan's ledger moves while its run is in progress (for a settings review, `findings.md` and its fix
 ledger, open until its fix step closes and it reads `Status: fixed`; for a coverage bundle, `06_PLAN.md`'s ledger); each bundle is
 frozen once its last step closes and is never edited after the fact, a later pass being a new bundle
@@ -756,6 +760,7 @@ git ls-files -z -- '*.md' \
   ':!:docs/perf-analysis/*/**' ':!:docs/revendor/*/**' ':!:docs/seed-research/*/**' \
   ':!:docs/test-sim/*/**' ':!:docs/settings-rework/*/**' \
   ':!:docs/settings-coverage/*/**' ':!:docs/settings-review/*/**' \
+  ':!:docs/pre-release-checklist/*/**' \
   ':!:docs/superpowers/**' ':!:docs/investigations/**' ':!:libs/**' ':!:tests/_kit/**' \
   ':!:harvests/**' ':!:standards/_raw/**' \
   | xargs -0 grep -nE '§[0-9]+\.[0-9]'
