@@ -111,10 +111,14 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      adopted skins is a **MUST** failure); the README's `## Usage` is in **`###` feature
      sub-sections within its word budgets** (documentation-§1 item 5, v2.141.0): count the whole
      section with `sed -n '/^## Usage/,/^## /p' README.md | grep -v '^#' | wc -w` and each
-     sub-section's body the same way, headings excluded; a whole section over 1500 words or a
-     sub-section over 300, a Usage over about 300 words with no `###` heading, or a catch-all,
-     numbered or emoji heading is a **MUST** finding (anti-pattern #148), fixed by the addon's next
-     `/dev-copilot:sync-docs`; and
+     sub-section's body the same way, headings excluded (the closing configuration line counts
+     toward the whole section only); then walk the shape against anti-pattern #148 and item 5,
+     which are the full list. Each of these is a **MUST** finding: a whole section over 1500 words
+     or a sub-section over 300; a Usage over about 300 words with no `###` heading; text between
+     `## Usage` and the first `###`; a first sub-section that is not the first-run path; a
+     catch-all, numbered, emoji or task-phrase heading; a table of contents; a table; and a missing
+     closing configuration line. The fix is the plugin's README skill, `/dev-copilot:wow-readme`
+     (`/dev-copilot:sync-docs` runs it); and
      the **LibKa0s provenance line is in root `CLAUDE.md`**, not `README.md` (documentation-§2 item 6,
      anti-pattern #59 — see the step-6 `diff -r` evidence).
    - **Look in the right place for the shared subsystems.** The debug console, the options toolkit,
