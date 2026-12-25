@@ -150,16 +150,20 @@ the proposed version (releasing-§3).
   schema version and shaped like `<tag>`'s defaults (read with `git show <tag>:<defaults file>`), runs
   the migration runner and asserts the player's stored values arrive at their new paths, and it passes
   in B4. A schema change with no such test blocks. *Evaluated by:* check.
-- **releasing-§2.B11 — Changed hot paths have a fresh in-game capture (ruling 7).** Applies when the
-  diff from `<tag>`, or from the newest capture where that is later, to HEAD changes **hot-path code**:
-  an `OnUpdate` handler, a combat event handler (the combat log, `UNIT_SPELLCAST_*`, `UNIT_AURA` and their
-  kind) or a tooltip fill. The newest capture is the newest `docs/perf-analysis/<YYYYMMDD-HHMMSS>/`
-  bundle (performance-§8), dated by its commit (`git log -1 --format=%H -- docs/perf-analysis/<stamp>`).
-  The check lists the changed files and the hot-path handlers they touch; whether a change touches a hot
-  path is judged from the diff. *Evidence:* a perf analysis bundle committed after the last such change
-  (captured by the protocol of performance-§7, recorded by `/dev-copilot:wow-perf-analysis`). `n/a` when
-  no hot path changed (the offline suite in B4 is then enough) and for an addon holding the
-  performance-§12 exemption. *Evaluated by:* check.
+- **releasing-§2.B11 — Changed hot paths have a fresh in-game capture (ruling 7).** Applies when the diff
+  from `<tag>`, or from the newest capture where that is later, to HEAD changes **hot-path code**: an
+  `OnUpdate` handler, a combat event handler (the combat log, `UNIT_SPELLCAST_*`, `UNIT_AURA` and their
+  kind) or a tooltip fill. A handler that runs only while a debug or diagnostic mode is on (a debug log's
+  long-frame watch, a probe, a perf run's panel) is **not** hot-path code, in the addon's own files or in
+  a vendored library alike: no player runs it in normal play (run lead, 2026-12-25, under the owner's
+  ruling 7). The newest capture is the newest `docs/perf-analysis/<YYYYMMDD-HHMMSS>/` bundle
+  (performance-§8), dated by its commit (`git log -1 --format=%H -- docs/perf-analysis/<stamp>`). The
+  check lists the changed files and the hot-path handlers they touch; whether a change touches a hot path
+  is judged from the diff; a change to a debug-only handler is judged `n/a` by naming its gate (the
+  handler set only while the mode is on and cleared when it goes off). *Evidence:* a perf analysis bundle
+  committed after the last such change (captured by the protocol of performance-§7, recorded by
+  `/dev-copilot:wow-perf-analysis`). `n/a` when no hot path changed (the offline suite in B4 is then
+  enough) and for an addon holding the performance-§12 exemption. *Evaluated by:* check.
 - **releasing-§2.B12 — The version is named everywhere (ruling 8).** *Evidence:* the TOC `## Version:`,
   the top row of the README's `## Version History` (with its date) and any code constant or README badge
   carrying the version (versioning-git) all name the new version; a Ka0s-owned library also names it
@@ -171,10 +175,14 @@ the proposed version (releasing-§3).
   the check stays read-only. sync-docs itself has no report-only mode; when its analysis cannot be run
   that way, the row is `not evaluated`, which blocks. Any finding blocks until `/dev-copilot:sync-docs`
   is run and its changes committed. *Evaluated by:* check.
-- **releasing-§2.B14 — The CurseForge project matches the repo (ruling 8).** *Evidence:*
-  `docs/curseforge.json` exists, and `/dev-copilot:wow-update-curseforge-project check` (which writes
-  nothing to CurseForge) shows no difference in the description or the settings. *Fix:* the same
-  command's `apply`. *Evaluated by:* check.
+- **releasing-§2.B14 — The CurseForge project matches the repo (ruling 8).** Applies when the addon is
+  published on CurseForge, which is read from its TOC: a TOC at HEAD carries the `## X-Curse-Project-ID:`
+  field (toc-file-§1: published means the project exists, and the field goes in when it is created). `n/a`
+  when no TOC carries it, citing the comment that stands where the field would go (Ka0s Skin Tester's `#
+  X-Curse-Project-ID: never published on CurseForge (...)`; run lead, 2026-12-25, under the owner's
+  standing instruction). *Evidence:* `docs/curseforge.json` exists, and
+  `/dev-copilot:wow-update-curseforge-project check` (which writes nothing to CurseForge) shows no
+  difference in the description or the settings. *Fix:* the same command's `apply`. *Evaluated by:* check.
 - **releasing-§2.B15 — The test and sim data were re-looked at.** *Evidence:* the release run's
   `docs/automated-tests/<run>/ANALYSIS.md` records the re-look at the test-mode data and the simulator
   scenarios (versioning-git; preview-mode, *Kept current at every release*). *Evaluated by:* bump.

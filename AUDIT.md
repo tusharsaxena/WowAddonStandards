@@ -1878,17 +1878,17 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        the newest review bundle, `ls -d docs/settings-review/*/`. With none, the review is not yet
        done: list the tabs and rows that would draw a finding as **review items**, never as #145,
        #146 or #147 findings, except for a tab, section, row or label added after v2.138.0, which
-       binds from the start. With one, confirm its shape (§35): a `captures/` folder with a
-       screenshot of every tab of every page, under *Ka0s Default* and one other skin, on each client
-       the roster's Clients value names, and `findings.md` with each finding citing a rule in
-       `filename-§N` form and carrying the owner's ruling; a fix made with no ruling, or a tab with no
-       screenshot, is a §35 finding. Then confirm each finding ruled *fix* landed. Read the schema
-       for what binds today: a `group` or subsection named for a module, file, key or path, or one of
-       *Misc*, *Other*, *Miscellaneous*, *Extra*, *More*, *Settings*, *Options* (#145); a row with no
-       tooltip, a tooltip with no 'Default: <value>.' where §32 asks for it, tails out of §32's order,
-       a number with no unit in its label, or a dependent row with no `disabledIf`/`shownWhen` and no
-       'Needs ...' tail (#146); a label or tooltip in a form the glossary's *Not* column lists
-       (#147):
+       binds from the start. With one, confirm its shape (§35, read from code since v2.139.0): a
+       single `findings.md` with its `Status:` line, each finding citing a rule in `filename-§N` form
+       and carrying the owner's ruling; a fix made with no ruling is a §35 finding. A bundle never
+       needs screenshots, so a missing `captures/` folder or capture checklist is not a finding, and
+       one left from v2.138.0 is history, not an open step. Then confirm each finding ruled *fix*
+       landed. Read the schema for what binds today: a `group` or subsection named for a module,
+       file, key or path, or one of *Misc*, *Other*, *Miscellaneous*, *Extra*, *More*, *Settings*,
+       *Options* (#145); a row with no tooltip, a tooltip with no 'Default: <value>.' where §32 asks
+       for it, tails out of §32's order, a number with no unit in its label, or a dependent row with
+       no `disabledIf`/`shownWhen` and no 'Needs ...' tail (#146); a label or tooltip in a form the
+       glossary's *Not* column lists (#147):
 
        ```bash
        grep -rnE '"[^"]*\b(Alpha|Transparency|Max [A-Za-z]|Frequency|Toggle |Enabled|Border size|Gap)\b' --include='*.lua' settings locales
@@ -1897,6 +1897,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        Classify every hit before filing: a composed row's library text is never the host's finding
        (§32, §33), and a gap in it is filed on `LibKa0s`. A section over 12 rows or a tab over 6
        sections with no reason recorded in a review bundle is a §34 SHOULD finding (no anti-pattern).
+       A row label over §35's 40-character budget, counted on the resolved enUS string with its
+       parenthesis, is a SHOULD finding against §6 (§35's one layout proxy, no anti-pattern).
      - **Not a deviation:** an addon on a LibKa0s tag that predates the composers, the reorder
        widget or the mandatory strip has nothing to adopt yet. Say which tag it carries (root
        `CLAUDE.md`'s provenance line) and file the adoption as a re-vendor item rather than as a
