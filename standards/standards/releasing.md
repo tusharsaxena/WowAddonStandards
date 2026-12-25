@@ -111,7 +111,8 @@ run's local date:
 A second run on the same day rewrites that day's folder whole, committed or not: the check is re-run
 until it is clean (releasing-§4), and the record is of the tree as it stands now. A run on a later day
 writes a new folder and leaves the older ones as they are. A folder freezes when a release tag is cut on
-a commit that carries it, and is never edited afterwards. Until then it is the release attempt's working
+a commit that carries it, and is never edited afterwards (a run later that same day writes
+`<YYYY-MM-DD>-2/`). Until then it is the release attempt's working
 record, and an item owed lives in its `02_OWED.md`, **never in a GitHub issue**. (The 2026-12-24 run
 filed one "Owed before the next release" issue per addon; the owner closed all twenty-one on 2026-12-25
 and ruled that the bundle replaces them.) The bundle is dev-only (`docs/` is ignored by `.pkgmeta`,
