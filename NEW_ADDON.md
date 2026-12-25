@@ -385,7 +385,7 @@ disagreeing with the collection's intent while looking, in review, like it had b
 6. **Write the README to the canonical structure.** It is a **player-facing**, plain-language document
    (no contributor material — that lives under `docs/`). Root `README.md` follows documentation-§1 (title, `# <Name> (<Clients>)` with no `Ka0s `, e.g. `# Combat Trail (Retail and Forever)` → badges in two lines, one `[wow]` badge per client and a `<br>` line after the version badge,
    incl. the standard badge, which is **not** a link and MUST NOT be wrapped in one → description, closing on the supported-clients sentence as a paragraph of its own →
-   Screenshots → Usage (prose, no tables, naming `/<slash> skin` and what it does) → How it works → FAQ →
+   Screenshots → Usage (`###` feature sub-sections with word budgets, prose, no tables, naming `/<slash> skin` and what it does) → How it works → FAQ →
    Troubleshooting → Reporting a bug → Issues and feature requests → Version History → optional `## Credits`, last — there is
    **no** `## Testing` section; verify-how-to lives in `docs/`, and the README keeps only the `[tests]` badge).
    `## Reporting a bug` is **MUST**, and its three bullets and closing line are documentation-§1 item 9's
