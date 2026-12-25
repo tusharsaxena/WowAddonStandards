@@ -101,8 +101,9 @@ run's local date:
   long lists (smoke ids, files, commits) under the table.
 - `02_OWED.md`: everything that stands between this tree and the release, grouped by who owes it: the
   smoke rows the owner runs or rules (each id with its `file:line` and why it counts), an in-game load
-  check or capture, a re-vendor, a doc sync or a CurseForge apply with the command for each, the
-  warnings the owner decides on, the version for the owner to confirm, and the `owed` bump rows.
+  check or capture, a re-vendor, a doc sync, a README apply (B16, each README finding with its
+  `file:line`) or a CurseForge apply with the command for each, the warnings the owner decides on, the
+  version for the owner to confirm, and the `owed` bump rows.
   "Nothing owed." when nothing is.
 - `03_VERSION.md`: the version proposal (releasing-§3), each commit since `<tag>` that set a level with
   its level and reason, and any level the diff raised or lowered from the commit words.
@@ -203,11 +204,12 @@ commit of releasing-§4 step 4 carries the bundle of the run that cleared the re
   the top row of the README's `## Version History` (with its date) and any code constant or README badge
   carrying the version (versioning-git) all name the new version; a Ka0s-owned library also names it
   in its root `CHANGELOG.md` heading (library-stack-§7). *Evaluated by:* after bump.
-- **releasing-§2.B13 — The docs have not drifted (ruling 8).** *Evidence:* `/dev-copilot:sync-docs`'s
+- **releasing-§2.B13 — The docs have not drifted (ruling 8).** Covers every document but the README's
+  shape, which is B16. *Evidence:* `/dev-copilot:sync-docs`'s
   analysis, run over the tree **in report-only form**, finds nothing to change: the check reads the
   sync-docs spec and runs its analysis (count claims, command parity, dead exports, comment citations,
   a doc that misdescribes the code) and lists each finding with its `file:line`, editing nothing, so
-  the check edits no document. sync-docs itself has no report-only mode; when its analysis cannot be run
+  the check edits no document. A finding about the README's shape is reported under B16, not here. sync-docs itself has no report-only mode; when its analysis cannot be run
   that way, the row is `not evaluated`, which blocks. Any finding blocks until `/dev-copilot:sync-docs`
   is run and its changes committed. *Evaluated by:* check.
 - **releasing-§2.B14 — The CurseForge project matches the repo (ruling 8).** Applies when the addon is
@@ -221,6 +223,14 @@ commit of releasing-§4 step 4 carries the bundle of the run that cleared the re
 - **releasing-§2.B15 — The test and sim data were re-looked at.** *Evidence:* the release run's
   `docs/automated-tests/<run>/ANALYSIS.md` records the re-look at the test-mode data and the simulator
   scenarios (versioning-git; preview-mode, *Kept current at every release*). *Evaluated by:* bump.
+- **releasing-§2.B16 — The README passes the README skill's check (owner ruling of 2026-12-25).**
+  *Evidence:* `/dev-copilot:wow-readme check`, run over the addon read-only (it edits nothing), reports
+  no finding against the README's shape (documentation-§1: the H1 and badges, the section order, the
+  `## Usage` sub-sections and word budgets of item 5 and anti-pattern #148, no numbered list, no
+  bundled-library inventory, the credits); the check lists each finding with its `file:line` and
+  carries it in its record's `02_OWED.md`. When the skill cannot be run, the row is `not evaluated`,
+  which blocks. *Fix:* `/dev-copilot:wow-readme apply`, its changes committed, then re-run the check.
+  *Evaluated by:* check.
 
 #### Warnings
 
@@ -264,7 +274,8 @@ takes the confirmed number. Nobody picks a number to match another addon's (rele
    re-vendor bundle (audit-review-history). Smoke checks the re-vendor adds join B8.
 2. **Run `/dev-copilot:wow-pre-release-check <addon>`** and clear its blockers: the in-game smoke rows
    the owner runs or rules (B7, B8), the fixes and issues (B9), the upgrade test (B10), a capture
-   (B11), the doc sync (B13), the CurseForge apply (B14). Re-run it until the only rows left are `owed`.
+   (B11), the doc sync (B13), the CurseForge apply (B14), the README apply (B16). Re-run it until the
+   only rows left are `owed`.
    Each run rewrites the day's `docs/pre-release-checklist/<YYYY-MM-DD>/` record, whose `02_OWED.md` is
    the list still to clear (releasing-§2, *The record*).
 3. **Confirm the proposed version** (releasing-§3) with the owner.
