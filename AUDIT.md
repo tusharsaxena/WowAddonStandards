@@ -1168,9 +1168,9 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      (frame-layering-§7).
    - **Check skinning (`skinning`, v2.89.0).** Code only, `libs/` and `tests/_kit/` excluded. First
      decide adoption: `grep -rn 'RegisterOwner(' --include='*.lua' core modules settings`. **No hit:
-     not adopted, not a finding.** File nothing under (b) to (k) or anti-pattern #107, #110 or #111; grade the
-     addon's look against the Ka0s Default values the rescoped rules state (skinning-§7), and run (a)
-     and (l) only. With a hit, run all of them:
+     not adopted, not a finding.** File nothing under (b) to (k), (m) or
+     anti-pattern #107, #110, #111 or #150; grade the addon's look against the Ka0s Default values
+     the rescoped rules state (skinning-§7), and run (a) and (l) only. With a hit, run all of them:
      (a) From the addon's first re-vendor of `LibKa0s v1.78.0`, adopted or not, the Options
      degradation stub answers `AppearanceTab` and `AppearanceRows` and the surface-parity case
      covers them (skinning-§3, options-ui-§1); a stub missing them is the addon's finding, a vendor
@@ -1279,7 +1279,7 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      value color, is #127. A client menu (`MenuUtil`) and AceGUI's settings-page pullout are not
      graded. How it reads in each skin is the owner's in-client smoke.
      (l) Game icon art is cropped 0.08 through the library (skinning-§11, v2.137.0). Unlike (b) to
-     (k), this binds **adopted or not**, from the addon's re-vendor of `LibKa0s v1.138.0`; below that
+     (k) and (m), this binds **adopted or not**, from the addon's re-vendor of `LibKa0s v1.138.0`; below that
      tag a 0.07 crop is a re-vendor item, not a finding. Run
      `grep -rnE 'SetTexCoord\(|:64:64:|ICON_ZOOM|ICON_CROP|iconZoom|[Zz]oom' --include='*.lua' core modules settings`
      and read each hit with what it draws. An item, spell, profession or class icon (a numeric file
@@ -1295,6 +1295,17 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      world marker, a coin, a ready-check mark, a sprite or ink-box piece, a nine-slice or seam
      piece, a `WHITE8X8` swatch, the player's own artwork, a mirrored GlobalString, the logo) is
      drawn whole; a crop on it is #140, an `S.IconBorder` edge on it without `zoom = false` included. How the crop looks is the owner's in-client smoke.
+     (m) Figure boxes have one look (skinning-§12, v2.144.0). List every small box that shows one
+     figure and its label: `grep -rnE 'Card\(|:card\(|setCard\(|[Kk]pi' --include='*.lua' core modules`,
+     then follow each local wrapper to its callers, and check the HUD and the summary windows for a box
+     no hit names. Each is `S.Card` with no `opts.tokens` and no figure in `opts.title`; its label
+     comes first in `text.muted`, its figure under it in `text.highlight`, a last line in `text.muted`
+     or, for money per time, `sem.gold`; a one-line chip has the muted label, then the value in
+     `text.body`. A miss is #150, and an audit is the moment a box shipped before v2.144.0 is owed.
+     Not findings: a meaning color on the figure (read what the color says), a player's color setting
+     whose companion defaults to the skin, any size, and what skinning-§12 says is not a figure box
+     (list panels, whole panes, callouts, badges, buttons, item cards, text cards). A stat card
+     `LibKa0s-Charts-1.0` draws the old way is a re-vendor item. List each box judged and why.
      How each skin looks, the live switch and the EllesmereUI provider are confirmed only by the
      owner's in-client smoke, never by this read (skinning-§8).
    - **Check display characters (`localization-§7`, v2.93.0).** Code only, `libs/` and `tests/_kit/`

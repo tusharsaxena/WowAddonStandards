@@ -240,7 +240,9 @@ disagreeing with the collection's intent while looking, in review, like it had b
    class icon through `lib.SetIcon` / `lib.CropIcon` (`S.IconBorder` or `S.SquareIcon{ crop = true }` for its edge, Widgets' `W.IconText` in a
    line of text) at `lib.ICON_CROP`, 0.08 a side, with any icon zoom setting defaulting to 0.08 or
    more and drawn through `lib.IconFloor`, and never a crop constant of the addon's own (skinning-§11;
-   v2.137.0; anti-pattern #140), cover every player-visible element and behavior knob with a skin
+   v2.137.0; anti-pattern #140), once skins are adopted draw every figure box (a KPI card, a stat box,
+   a chip) as `S.Card` with no `opts.tokens`, the label first in `text.muted` and the figure under it in
+   `text.highlight` (skinning-§12; v2.144.0; anti-pattern #150), cover every player-visible element and behavior knob with a skin
    token (look), a row (size, position, what shows) or a setting (thresholds, timings, filters,
    sounds, outputs), each one complete, defaulting to what the code drew, cached on any hot path and
    stored in the profile, with what stays fixed listed under `## Fixed by design` at the end of
