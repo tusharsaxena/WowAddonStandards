@@ -239,7 +239,9 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      that check is a diff, not a reading — and it is a diff over the **body**, because since v2.39.0
      a repo vendoring a binary no extension rule can reach **MAY** carry a `line-endings-§5 appendix`
      below it. Run the three lines §5 specifies: `diff` the first *n* lines against the canonical
-     file (84 client-bound, 85 non-client), then read what is left. Nothing, or a block whose first
+     file (85 client-bound, 86 non-client), then read what is left. A repo whose vendored kit does not
+     hold `*.webp binary` yet owes the body without it (84 and 85 lines), and that absence files
+     nothing (`line-endings-§5`, *When a line joins the body*). Nothing, or a block whose first
      non-blank line is exactly `# --- line-endings-§5 appendix ---`, is **compliant** and files
      nothing — neither a §5 finding nor a register row, and a row written for one before the rule
      existed is retired by bringing the block into that shape. Anything else in the tail, or an entry

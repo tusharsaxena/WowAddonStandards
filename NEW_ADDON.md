@@ -20,7 +20,8 @@ The repo's **first** commit carries a root `.gitattributes` holding the **client
 from `line-endings-§5` — the `* text=auto eol=crlf` pin, both of `line-endings-§3`'s shebang
 carve-outs (`*.sh text eol=lf`, `*.py text eol=lf`), and the `binary` markings. The text to copy is the context pack's `### .gitattributes` starter snippet; copy
 it rather than composing one, since eight hand-written 22-to-68-line variants of this policy exist
-today precisely because there was never one canonical text. **It goes first because it is the one file
+today precisely because there was never one canonical text. The one permitted difference is a line the
+vendored test kit does not hold yet (`line-endings-§5`, *When a line joins the body*). **It goes first because it is the one file
 whose cost grows with everything already committed**: retrofitted later it needs
 `git add --renormalize .` plus a whole-tree re-checkout, producing a diff that touches every line of
 every straggler — which against a young repo is not reviewed, it is approved. Written first, it costs
