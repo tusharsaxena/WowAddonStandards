@@ -1484,6 +1484,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        compliant; a tone or size table of the addon's own (a `TONES` or `SIZES` map, `gtip.*` tokens
        picked per line at the call site) or one-pixel dividers hung by hand beside the block's rules
        is a **SHOULD** finding. A meaning color on a line (an item quality, a gain or loss) is not.
+       From `LibKa0s v1.146.0`, a block that opens with a title and divider of its own instead of
+       `block:Header` is a **SHOULD** finding too (library-stack-§7, *The shared header*; v2.146.0).
        Character Ledger, Search Master, Loot History and TradeCraft owe it from their re-vendor of the
        tag (ruling R16); any other addon at its adoption.
        **Then check the v2.113.0 adoption rules, each only where the addon has adopted its
