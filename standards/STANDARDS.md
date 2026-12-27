@@ -1,4 +1,4 @@
-# Ka0s WoW Addon Standard (v2.148.0, 2026-12-28)
+# Ka0s WoW Addon Standard (v2.149.0, 2026-12-28)
 
 **Status:** Source of truth. All audit deviation reports and `NEW_ADDON_CONTEXT.md` template content derive from this standard. When the standard changes, bump the date and version at the top of this file.
 
@@ -104,4 +104,4 @@ Discovered by following the links here — not part of the normative standard, b
 
 ## Changelog
 
-- **v2.148.0 (2026-12-28):** **A first release may start at the collection's current number.** Bump: minor (a changed MUST NOT and a new MAY in releasing-§1). **The ruling.** The owner, 2026-12-28, choosing between an exception for Ka0s Better Who, this change and another number: change the standard "so a new addon may start at the collection's current number". Better Who's first release is to be 2.2.0, the number every other roster addon is at, and releasing-§1 forbade picking a number for that reason. **What changed.** releasing-§1 lets an addon with no release tag start at the highest version any roster addon has released; it is an option, not a default, and from the second release on the number moves on its own as before. releasing-§3, versioning-git, `AUDIT.md`'s release check and the scaffold pack say the same. **No addon owes anything.** v2.147.0 is held by a change on a branch not yet merged, so this release skips that number.
+- **v2.149.0 (2026-12-28):** **A Ka0s block in a tooltip has a small gap under its header and over its key hint.** Bump: minor (a new SHOULD in library-stack-§7). **The ruling.** The owner, 2026-12-27, on the blocks Loot History and Search Master draw: a small gap below the main header, the same as the one below a section heading, and a small gap above the key line, both "standards upstream for all addons that modify the tooltip like this". **What changed.** library-stack-§7 gains *The small gaps*: `block:Header` writes the first and `block:Hint` the second (`LibKa0s v1.147.0`), and a gap an addon places itself is `block:Gap` or a line at the major's `GAP`. `AUDIT.md`'s line-role check and the context pack's checklist name it. **Owed.** At adoption. Ka0s Loot History, Search Master and Better Who take it with their re-vendor; Trade Craft's lines have no header and no key hint, and Character Ledger's and Drop Watcher's tooltips are their own.
