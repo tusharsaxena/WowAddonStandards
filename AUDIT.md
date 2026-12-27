@@ -2161,7 +2161,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      `docs/pre-release-checklist/<date>/` of the run that cleared it, its `00_SUMMARY.md` reading
      *ready* (releasing-§2, *The record*); the version moved by the level
      releasing-§3 reads from the commits since the previous tag, and was not set to match another
-     addon (releasing-§1); the vendored LibKa0s and the quirks blocks were current at the tag
+     addon, a first release excepted, which MAY start at the collection's current number
+     (releasing-§1, v2.148.0); the vendored LibKa0s and the quirks blocks were current at the tag
      (releasing-§2.B2, B3, B6, read with `git show <tag>:CLAUDE.md` and the quirks files at the tag);
      every smoke check new between the two tags was cleared at the tag, by releasing-§2's *A `Result:`
      line's state* (B8, `git show <tag>:docs/smoke-tests.md`); a schema change between the two tags

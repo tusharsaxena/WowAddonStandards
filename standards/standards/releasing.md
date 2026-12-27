@@ -26,7 +26,12 @@ green default branch and a published file.
 - **Versions move independently from 2.1.0.** Ka0s 2.0.0 (2026-12-13) and 2.1.0 (2026-12-17) shipped
   every roster addon on the same day at the same number. Those were the **last joint releases**. From
   2.1.0 each addon's number moves on its own (releasing-§3), and an addon **MUST NOT** take a number to
-  match another addon's or a collection-wide number.
+  match another addon's or a collection-wide number, its first release excepted (next item).
+- **A first release MAY start at the collection's current number** (owner ruling of 2026-12-28). An addon
+  with no `<X.Y.Z>-release` tag has no released number to move from, so the owner names its first one
+  (releasing-§2), and that number **MAY** be the highest version any roster addon has released (in
+  December 2026, 2.2.0). It is an option, not a default: `0.1.0`, `1.0.0` or another number stays as
+  good. From its second release on, the addon's number moves on its own like every other.
 - **The tag** is `<X.Y.Z>-release` on the addon's default branch (the form every addon's 2.0.0 and 2.1.0
   tags used), pushed only on the owner's ask (releasing-§4).
 - **Shared upstreams still release first.** A LibKa0s tag or a standard version does not release any
@@ -264,7 +269,8 @@ commit of releasing-§4 step 4 carries the bundle of the run that cleared the re
 ### 3. The version proposal (MUST, owner ruling 10)
 
 The pre-release check **proposes** the next version; the owner confirms it, and `/dev-copilot:bump-version`
-takes the confirmed number. Nobody picks a number to match another addon's (releasing-§1).
+takes the confirmed number. Nobody picks a number to match another addon's, except that a first release MAY
+start at the collection's current number (releasing-§1).
 
 - **Read from the changes since `<tag>`.** The check reads `git log --no-merges <tag>..HEAD` and the diffs
   behind it, starting from `<tag>`'s version (the TOC `## Version:` at `<tag>`).
