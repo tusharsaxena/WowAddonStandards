@@ -1,4 +1,4 @@
-# New Ka0s Addon — Context Pack (v2.144.1, 2026-12-27)
+# New Ka0s Addon — Context Pack (v2.145.0, 2026-12-27)
 
 
 > ## ⚠ CRITICAL — FETCH THIS, NEVER STORE IT
@@ -1378,6 +1378,10 @@ whole-tree re-checkout, and that diff touches every line of every straggler — 
 gets approved rather than reviewed. Do **not** ship a `.gitattributes` holding only the `*.sh` line:
 the carve-out without the pin above it is explicitly **not** compliance (`line-endings-§1`).
 
+One line waits for the kit: leave `*.webp binary` out while the vendored `tests/_kit/test_eol.lua` does
+not hold it (every kit through `LibKa0s v1.143.0`), because the gate compares line by line
+(`line-endings-§5`, *When a line joins the body*).
+
 ```gitattributes
 # =============================================================================
 # Ka0s WoW Addon Standard — line-ending policy (line-endings-§2)
@@ -1428,6 +1432,7 @@ the carve-out without the pin above it is explicitly **not** compliance (`line-e
 *.jpg binary
 *.jpeg binary
 *.gif binary
+*.webp binary
 *.bmp binary
 *.ico binary
 *.tga binary

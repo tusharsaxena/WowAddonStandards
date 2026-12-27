@@ -135,7 +135,7 @@ which trains its readers to ignore the one gate that exists to catch a real drif
   ASCII, so a CRLF pin would rewrite a model definition that sits beside its own weights. Marking is
   cheap; the class of bug it removes is not.
 - The canonical list in §5 is the **union** of every binary type present anywhere in the collection
-  (`.tga` — 109 files, the largest binary population — `.png`, `.ttf`, `.jpg`, `.jpeg`, `.gif`,
+  (`.tga` — 109 files, the largest binary population — `.png`, `.ttf`, `.jpg`, `.jpeg`, `.gif`, `.webp`,
   `.bin`, `.param`) plus the WoW media types an addon may acquire at any time (`.blp`, `.ogg`,
   `.mp3`, `.wav`, `.otf`) and the archive types (`.zip`, `.tar`, `.gz`, `.7z`, `.pdf`). A stale entry
   costs nothing; a missing one costs a corrupted asset, so the list is deliberately ahead of the
@@ -210,6 +210,7 @@ sync.
 *.jpg binary
 *.jpeg binary
 *.gif binary
+*.webp binary
 *.bmp binary
 *.ico binary
 *.tga binary
@@ -301,6 +302,7 @@ sync.
 *.jpg binary
 *.jpeg binary
 *.gif binary
+*.webp binary
 *.bmp binary
 *.ico binary
 *.tga binary
@@ -336,6 +338,17 @@ sync.
 # Not `file <path>`: it reports nothing about line terminators for JSON or
 # for any binary, so it passes files it never examined (line-endings-§7).
 ```
+
+**When a line joins the body.** The kit's gate (§7) holds a copy of both bodies and compares line by
+line, so a repo that runs a suite cannot take a new line before its kit does, nor its kit before the
+line. Such a repo **MUST** carry the body its vendored `tests/_kit/test_eol.lua` holds, and takes a new
+line in the same commit as the re-vendor that brings the kit holding it. Until then the older body is
+**compliant** and an audit files nothing for it. A repo that runs no suite takes the line at its next
+standards sweep.
+
+- **`*.webp binary`** (v2.145.0) is the one line in that state. No kit through `LibKa0s v1.143.0` holds
+  it, and without it the bodies are 84 lines client-bound and 85 non-client. It is owed from the first
+  LibKa0s release whose kit does.
 
 **The appendix: binaries no extension rule can reach.** The canonical list in §4 is keyed by
 **extension**, and §4 MUSTs that every binary be marked. A repo that vendors a binary with **no
@@ -379,7 +392,7 @@ that a file may legitimately be longer than the body:
 
 ```sh
 # is the body intact, and is anything extra a conforming appendix?
-n=$(wc -l < <canonical>)                                  # 84 client-bound, 85 non-client
+n=$(wc -l < <canonical>)                                  # 85 client-bound, 86 non-client
 diff <(head -n "$n" .gitattributes) <canonical>           # MUST be empty
 tail -n +"$((n + 1))" .gitattributes | tr -d '\r' | grep -m1 .   # nothing, or the delimiter
 ```

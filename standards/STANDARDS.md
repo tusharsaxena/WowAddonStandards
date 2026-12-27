@@ -1,4 +1,4 @@
-# Ka0s WoW Addon Standard (v2.144.1, 2026-12-27)
+# Ka0s WoW Addon Standard (v2.145.0, 2026-12-27)
 
 **Status:** Source of truth. All audit deviation reports and `NEW_ADDON_CONTEXT.md` template content derive from this standard. When the standard changes, bump the date and version at the top of this file.
 
@@ -104,4 +104,4 @@ Discovered by following the links here — not part of the normative standard, b
 
 ## Changelog
 
-- **v2.144.1 (2026-12-27):** **Ka0s Better Who joins the roster.** Bump: patch (a roster row; no rule changes). **The source.** BetterWho's audit and review of 2026-12-27 (BW-012, F-011): the addon was built to the standard and cited a roster entry that did not exist, so every check that takes its list from the roster skipped it. The owner confirmed both clients the same day. Its row: Clients `Retail · Forever`; launcher entries Enabled · Locked · Test mode · Sim mode · Show window (the Better Who window); skin picker preview `test`; the Sim mode checkbox next to Test mode.
+- **v2.145.0 (2026-12-27):** **The canonical `.gitattributes` marks WebP files as binary.** Bump: minor (line-endings-§5's two fixed bodies gain a line). **The source.** WowAddonStandards#32: since LibKa0s#145 every published addon commits animated WebP files under `media/screenshots/showcase/`, and line-endings-§4's list, meant to cover every binary type in the collection, did not name them. Nothing was broken: every WebP file tracked in the collection on 2026-12-27 is already stored as binary, through git's own detection. **The change.** `*.webp binary` follows `*.gif binary` in both bodies, in the context pack's snippet and in this repo's own file; the bodies are now 85 lines client-bound and 86 non-client. **When it binds.** The kit's gate compares a repo's file with its own copy of the body, so an addon takes the line with the re-vendor that brings a kit holding it and is compliant without it until then (line-endings-§5, *When a line joins the body*); no kit through `LibKa0s v1.143.0` holds it. **Owed.** The same line in LibKa0s's `testkit/test_eol.lua` and `.gitattributes`, then each repo with its next re-vendor or standards sweep. No pass of its own.
