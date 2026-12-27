@@ -1,4 +1,4 @@
-# Ka0s WoW Addon Standard (v2.149.0, 2026-12-28)
+# Ka0s WoW Addon Standard (v2.150.0, 2026-12-28)
 
 **Status:** Source of truth. All audit deviation reports and `NEW_ADDON_CONTEXT.md` template content derive from this standard. When the standard changes, bump the date and version at the top of this file.
 
@@ -104,4 +104,4 @@ Discovered by following the links here — not part of the normative standard, b
 
 ## Changelog
 
-- **v2.149.0 (2026-12-28):** **A Ka0s block in a tooltip has a small gap under its header and over its key hint.** Bump: minor (a new SHOULD in library-stack-§7). **The ruling.** The owner, 2026-12-27, on the blocks Loot History and Search Master draw: a small gap below the main header, the same as the one below a section heading, and a small gap above the key line, both "standards upstream for all addons that modify the tooltip like this". **What changed.** library-stack-§7 gains *The small gaps*: `block:Header` writes the first and `block:Hint` the second (`LibKa0s v1.147.0`), and a gap an addon places itself is `block:Gap` or a line at the major's `GAP`. `AUDIT.md`'s line-role check and the context pack's checklist name it. **Owed.** At adoption. Ka0s Loot History, Search Master and Better Who take it with their re-vendor; Trade Craft's lines have no header and no key hint, and Character Ledger's and Drop Watcher's tooltips are their own.
+- **v2.150.0 (2026-12-28):** **The release re-looks at the test and sim data without asking.** Bump: minor (preview-mode, *Kept current at every release*: who does the re-look changes; what it covers and its four answers do not). **The ruling.** The owner, 2026-12-28, on being asked at the first Better Who bump whether the data was current: this step should run the test and sim mode refresh automatically instead of asking. **What changed.** `/dev-copilot:bump-version` runs `/dev-copilot:wow-test-sim-mode-data release` before its gate (Dev Copilot 2.39.0), and a release recorded by hand runs the same command first. `AUTOMATED_TESTS.md` words the `## Preview and simulation data` section to match. No addon owes anything for it but the new version in its quirks stamp.

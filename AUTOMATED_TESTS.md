@@ -152,8 +152,8 @@ today's two render uniformly. "None." rather than dropping a heading.>
 
 ## Preview and simulation data
 
-<Release runs only; omit this section on a non-release run. Written from the answer the bump command
-asked for (preview-mode, *Kept current at every release*):
+<Release runs only; omit this section on a non-release run. Written from the re-look the bump command
+ran (preview-mode, *Kept current at every release*):
 - **Answer:** Current | Refreshed | Deferred | Not applicable
 - **Asked:** <date>, by `/dev-copilot:bump-version` | by hand
 - **Files reviewed:** <test-mode data; simulator scenarios; their suites>
