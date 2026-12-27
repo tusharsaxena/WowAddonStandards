@@ -1486,6 +1486,9 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        is a **SHOULD** finding. A meaning color on a line (an item quality, a gain or loss) is not.
        From `LibKa0s v1.146.0`, a block that opens with a title and divider of its own instead of
        `block:Header` is a **SHOULD** finding too (library-stack-§7, *The shared header*; v2.146.0).
+       From `LibKa0s v1.147.0`, so is a header or a closing key hint without the library's small gap
+       (`block:Header`, `block:Hint`), or with a blank line of the addon's own there
+       (library-stack-§7, *The small gaps*; v2.149.0).
        Character Ledger, Search Master, Loot History and TradeCraft owe it from their re-vendor of the
        tag (ruling R16); any other addon at its adoption.
        **Then check the v2.113.0 adoption rules, each only where the addon has adopted its
