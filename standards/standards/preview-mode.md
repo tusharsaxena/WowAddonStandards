@@ -120,7 +120,7 @@ The addon **MUST** record the outcome in that release run's `ANALYSIS.md`, under
 
 An addon whose display is entirely player-authored (the opening of this section) is not frameless and never answers *Not applicable*. Its re-look applies **Coverage** and **Fidelity** to the edit chrome and the empty-state line the preview draws. **Currency** is satisfied, not skipped, when that preview names no game content. When nothing needed changing it answers **Current**, and it lists the files reviewed like any other addon (v2.129.0).
 
-The section also lists the files reviewed. `/dev-copilot:bump-version` asks the question before its release gate and writes the section; a release recorded by hand asks the owner the same question.
+The section also lists the files reviewed. `/dev-copilot:bump-version` runs the re-look itself before its release gate, through `/dev-copilot:wow-test-sim-mode-data release`, without asking the owner whether the data is current, and writes the section. A release recorded by hand runs the same command first (owner ruling of 2026-12-28, v2.150.0).
 
 Why at release: data naming game content ages with every patch, and nothing else revisits it. The measured shape: the test-mode strip and the simulator arrived in v2.86.0, and their data and scenarios have no other checkpoint.
 
