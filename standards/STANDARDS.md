@@ -1,4 +1,4 @@
-# Ka0s WoW Addon Standard (v2.146.0, 2026-12-27)
+# Ka0s WoW Addon Standard (v2.146.1, 2026-12-27)
 
 **Status:** Source of truth. All audit deviation reports and `NEW_ADDON_CONTEXT.md` template content derive from this standard. When the standard changes, bump the date and version at the top of this file.
 
@@ -104,4 +104,4 @@ Discovered by following the links here — not part of the normative standard, b
 
 ## Changelog
 
-- **v2.146.0 (2026-12-27):** **A Ka0s block in a tooltip opens with the shared header.** Bump: minor (a new SHOULD in library-stack-§7). **The ruling.** The owner, 2026-12-27, on the header Ka0s Loot History draws: make it a standard, reusable thing in LibKa0s; and, the same day, yes to writing it here. **What changed.** library-stack-§7 gains *The shared header*: a block added through `LibKa0s-TooltipBlock-1.0` opens with `block:Header` (`LibKa0s v1.146.0`), not with a title and divider of its own. `AUDIT.md`'s line-role check and the context pack's checklist name it. **Owed.** At adoption. Ka0s Loot History, Search Master and Better Who already use it.
+- **v2.146.1 (2026-12-27):** **Ka0s Better Who is WoW Forever only for now.** Bump: patch (a roster row; no rule changes). **The ruling.** The owner, 2026-12-27: "For now, make this addon forever only", with an issue to port it to Retail later (BetterWho#11). **What changed.** Its roster row's Clients goes from `Retail · Forever` to `Forever`, which decides its TOC shape and what an audit flags (clients-§2, clients-§9). Its core does exist on Retail, and its Retail code stays in the repo as marked dead code until the port, both by the owner's decision and both in the addon's deviation register (`docs/ARCHITECTURE.md`), so neither is a finding. The port flips the row back.
