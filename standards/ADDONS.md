@@ -19,6 +19,7 @@ Each addon lives in its own repository, as a **sibling folder** next to this rep
 | Ka0s Absorb Tracker | `../../AbsorbTracker/` | https://github.com/tusharsaxena/AbsorbTracker | Retail · Forever | Enabled · Locked · Sim mode | unlock | next to Lock frame |
 | Ka0s Aura Master | `../../AuraMaster/` | https://github.com/tusharsaxena/AuraMaster | Retail · Forever | Enabled · Locked · Test mode | test | none |
 | Ka0s Bank Ledger | `../../BankLedger/` | https://github.com/tusharsaxena/BankLedger | Retail · Forever | Enabled · Locked · Test mode · Sim mode · Show window (the ledger browser) | test | next to Test mode |
+| Ka0s Better Who | `../../BetterWho/` | https://github.com/tusharsaxena/BetterWho | Retail · Forever | Enabled · Locked · Test mode · Sim mode · Show window (the Better Who window) | test | next to Test mode |
 | Ka0s Combat Trail | `../../CombatTrail/` | https://github.com/tusharsaxena/CombatTrail | Retail · Forever | Enabled · Locked · Test mode · Sim mode · Show window (the DPS HUD) | test | next to Test mode |
 | Ka0s Consumable Master | `../../ConsumableMaster/` | https://github.com/tusharsaxena/ConsumableMaster | Retail · Forever | Enabled · Locked (the macro bar) | unlock | none |
 | Ka0s Drop Watcher | `../../DropWatcher/` | https://github.com/tusharsaxena/DropWatcher | Retail · Forever | Enabled · Locked · Test mode · Sim mode · Show window (the drop feed) | test | next to Test mode |
