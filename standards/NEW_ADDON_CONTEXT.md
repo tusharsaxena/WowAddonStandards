@@ -2046,6 +2046,7 @@ The single-task skills:
 
 - `dev-copilot:wow-scaffold` — create the addon's files (Ace3 stack, AceDB, modular folder layout, MIT license, slash command).
 - `dev-copilot:wow-settings` — find what a player cannot change yet, arrange the settings and word them (options-ui-§35).
+- `dev-copilot:wow-debug-coverage` — check that the debug trace and the diagnostics report can explain a bug, trim the noise, and count both (debug-logging-§8, releasing-§2.B18).
 - `dev-copilot:wow-release-checklist` — evaluate releasing-§2 and record the answer.
 - `dev-copilot:wow-apply-fixes` — make the code changes the owner ruled in from an audit, a review or a pre-release.
 - `dev-copilot:wow-standards-audit` — audit the current addon against the standard. Produces the `docs/audits/<DATE>/` deviation + remediation bundle (audit-review-history).

@@ -128,6 +128,7 @@ CurseForge, file a pre-release finding as a GitHub issue, or write a smoke check
 | the re-vendors of LibKa0s and the standard | which new library features to adopt |
 | an Interface number it is sure of | an Interface number it is not sure of |
 | seeds a stored ruling already decides (clients-§10) | seeds nobody has ruled on |
+| | debug lines and diagnostics sections to add, merge or remove (B18, W7) |
 | the test and sim data (preview-mode) | a sim gap that would change drawing, storage or a setting |
 | docs and README drift with one right answer | a claim it cannot confirm, a comment citation, a missing section |
 | | every code change: from the audit, a failing suite, a function above CCN 15, a missing upgrade test (B10) |
@@ -336,6 +337,18 @@ is met or it blocks.
   (*Waivers*, above) closes it too. Otherwise it is **open**, and blocks. No audit bundle is `not
   evaluated`. Fixing a row does not call for a new audit. *Fix:* the owner accepts the row in pre-release's
   one list, and `/dev-copilot:wow-apply-fixes` makes the change. *Evaluated by:* check.
+- **releasing-§2.B18 — The log can explain a bug, and no debug line is unsafe (v2.151.0, LibKa0s#173).**
+  Every main functional flow of debug-logging-§8 leaves a trace, including why it ended in nothing. No line
+  is **unsafe**: none formats, joins or compares a value that may be secret outside the library's safe path
+  (debug-logging-§4), none builds or prints anything while logging is off, and none writes personal data no
+  bug report needs, such as a BattleTag or the text of a private message (debug-logging-§14's *Nothing is
+  redacted* stands for what a maintainer needs, character and realm names included). *Evidence:* the newest
+  `docs/debug-coverage/<date>/` bundle of `/dev-copilot:wow-debug-coverage` has no open row of either kind.
+  A row is closed by the change, read at HEAD in the lines it cites, or, for a missing trace, by the owner's
+  ruling recorded in `docs/debug.md` (debug-logging-§8, *Not traced on purpose*). The bundle counts while no
+  Lua the check reads has changed since, sample data and the version number aside, and debug-logging reads
+  as it did for that bundle; otherwise, and with no bundle, the row is `not evaluated`. *Fix:* the owner
+  approves the row in pre-release's one list, and the same command builds it. *Evaluated by:* check.
 
 #### Warnings
 
@@ -361,6 +374,11 @@ is met or it blocks.
 - **releasing-§2.W6 — Open MUST deviations graded Low (v2.151.0).** The rows of the newest audit that B17
   would block on were they graded Medium: a MUST row graded Low or Info that is open by B17's test.
   *Evidence:* the ids and their count.
+- **releasing-§2.W7 — Noise in the debug output, and small gaps (v2.151.0).** The open rows of B18's bundle
+  that do not block: a line per item, frame or event where one summary per pass would do
+  (debug-logging-§9), a line the library already writes (debug-logging-§4), a diagnostics section nobody
+  would read, and a missing trace or report field outside a main flow. *Evidence:* the rows with their
+  `file:line`, and the bundle's line counts. *Fix:* `/dev-copilot:wow-debug-coverage fix`.
 
 ### 3. The version proposal (MUST, owner ruling 10)
 
@@ -388,8 +406,8 @@ start at the collection's current number (releasing-§1).
    after it is measured on the updated tree: LibKa0s through `/dev-copilot:wow-revendor-libka0s`, then the
    standard through `/dev-copilot:wow-revendor-standards`, each its own commit (versioning-git) with its
    re-vendor bundle (audit-review-history), then the Interface numbers. Smoke checks a re-vendor adds join
-   B8. Then the audit, the accepted fixes, the seeds, the test and sim re-look (B15), the docs (B13), the
-   README (B16), the four-suite battery for the proposed version (B4) and the checklist, whose record it
+   B8. Then the audit, the accepted fixes, the seeds, the debug check (B18), the test and sim re-look (B15), the
+   docs (B13), the README (B16), the four-suite battery for the proposed version (B4) and the checklist, whose record it
    commits (releasing-§2, *What pre-release fixes and what it asks*).
 2. **The owner clears their list:** the in-game smoke rows they run or rule (B7, B8), a capture (B11), the
    open bugs (B9), the questions left open. Then pre-release runs again; steps whose result still holds are

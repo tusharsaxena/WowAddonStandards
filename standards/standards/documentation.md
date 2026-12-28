@@ -426,7 +426,7 @@ required doc and an orphaned undocumented one are both findings, where previousl
 Frozen and generated material is **out of scope** and **MUST NOT** be enumerated row by row:
 `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
 `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/test-sim/<date>/`,
-`docs/settings/<date>/`, the three older settings stores `docs/settings-rework/<date>/`,
+`docs/debug-coverage/<date>/`, `docs/settings/<date>/`, the three older settings stores `docs/settings-rework/<date>/`,
 `docs/settings-coverage/<date>/` and `docs/settings-review/<date>/`,
 `docs/pre-release-checklist/`, `docs/superpowers/` and `docs/investigations/` are named as directories, once each. A register that grows a row per audit is
 a register nobody re-reads. `docs/seed-research/<date>-<flavor>/` is the seed bundle clients-§10
@@ -435,9 +435,10 @@ freezes, one per validation run (v2.122.0, WowAddonStandards#15): on 2026-11-28 
 list now says what they do. A seed store a repo keeps under another name (an aura addon's
 `docs/spell-research/`) stays a repo-own frozen store (§6). `docs/test-sim/<date>/` is the bundle
 `/dev-copilot:wow-test-sim-mode-data` writes per run (its inventory, coverage matrix, fix list and
-plan). From v2.151.0, `docs/settings/<date>/` is the bundle `/dev-copilot:wow-settings` writes
+plan). From v2.151.0, `docs/debug-coverage/<date>/` is the bundle `/dev-copilot:wow-debug-coverage`
+writes, in the same four files (debug-logging-§8), and `docs/settings/<date>/` is the bundle `/dev-copilot:wow-settings` writes
 (`01_INVENTORY.md`, `02_FINDINGS.md`, `03_PROPOSAL.md` and `04_PLAN.md`, read from code, never
-screenshots, options-ui-§35). It replaces three stores, which keep their old bundles as history and get
+screenshots, options-ui-§35). The settings store replaces three, which keep their old bundles as history and get
 no new ones: `docs/settings-rework/<date>/` (an inventory, a proposal and a plan),
 `docs/settings-coverage/<date>/` (v2.138.0) and `docs/settings-review/<date>/` (v2.139.0). A repo names
 only the stores it has.
@@ -768,7 +769,7 @@ the **command that produces the current count**, e.g.
 git ls-files -z -- '*.md' \
   ':!:docs/audits/**' ':!:docs/reviews/**' ':!:docs/automated-tests/*/**' \
   ':!:docs/perf-analysis/*/**' ':!:docs/revendor/*/**' ':!:docs/seed-research/*/**' \
-  ':!:docs/test-sim/*/**' ':!:docs/settings/*/**' ':!:docs/settings-rework/*/**' \
+  ':!:docs/test-sim/*/**' ':!:docs/debug-coverage/*/**' ':!:docs/settings/*/**' ':!:docs/settings-rework/*/**' \
   ':!:docs/settings-coverage/*/**' ':!:docs/settings-review/*/**' \
   ':!:docs/pre-release-checklist/*/**' \
   ':!:docs/superpowers/**' ':!:docs/investigations/**' ':!:libs/**' ':!:tests/_kit/**' \

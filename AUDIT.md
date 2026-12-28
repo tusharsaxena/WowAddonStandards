@@ -1082,6 +1082,10 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
         `DebugForget` and `DebugAtEnable` or names them in its `ignore` list; the degradation-stub
         check below covers every member the addon calls.
 
+     A flow with no trace that `docs/debug.md` lists under `## Not traced on purpose`, dated and with a
+     reason, is the owner's ruling and not a finding (debug-logging-§8, v2.151.0). Where the addon has a
+     `docs/debug-coverage/` bundle, read its open rows first; it walks every flow.
+
      **Grading.** Items 1 and 3 are debug-logging-§4 **MUST** failures; items 2, 4 and 5 are its
      **SHOULD**s and the §8 / §9 SHOULDs, filed as such. Step 5's impact table sets the grade: a
      missing library line is a diagnosis gap in a support read, not a player-facing defect.
