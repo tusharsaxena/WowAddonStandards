@@ -152,14 +152,15 @@ addon left it blind in eight files to the others. The blind spots, each measured
 | bare `it` | its Lua reader inherits a **Ruby-like** reader, and `it` enters that reader's RSpec state wherever it stands, field and method names included | `for _, it in ipairs(t) do`, `x.it`, `x:it()` |
 | bare `class`, `module`, `begin` | open a Ruby block that wants an `end`, bare or after `:`, never after `.` | `{ class = "?" }`, `local module = m`, `x:begin()` |
 | `unless` | opens a Ruby block wherever it stands, field names included | `{ unless = 1 }`, `u.unless` |
+| a `while` or `for` header that **spans lines** before its `do` | opens one block for the line break and another for the `do`, so the function never closes | `while a` ⏎ `or b do` |
 | a function literal in a `for`/`while` header's table, on one line or positional | is not listed. Inside a function its body folds into the enclosing function's CCN, so it is counted, but not as a function, and parity flags the file | `for _, p in ipairs({ function() end }) do` |
 | a **keyed** function literal (`K = function … end`) in a `for`/`while` header's table constructor that **spans lines** | **raises** (`TypeError`) and aborts the run. Nothing after it is measured, at file scope or inside a function (a **crashed** run, below) | `for name, fn in pairs({` ⏎ `  A = function() f() end,` ⏎ `}) do g(name, fn) end` |
 
-The second row is not a blind spot. The kit's sanitizer does not rewrite it, because renaming the
+The last row is not a blind spot. The kit's sanitizer does not rewrite it, because renaming the
 header keyword would drop the loop's own decision point and under-count the enclosing function, which
-is the unsafe direction for a ceiling. The remedy for both rows is in the source: hoist the table to a
+is the unsafe direction for a ceiling. The remedy for the last two rows is in the source: hoist the table to a
 named local. Ka0s Premade Groups Filter Extension's `RegionTags.lua` was the measured instance,
-hoisted in `10350bc`. What decides between the two rows is the **shape of the line**, not its scope.
+hoisted in `10350bc`. What decides between those two rows is the **shape of the line**, not its scope.
 
 None of these is a defect in the addon: `#t` and `{ class = ... }` are ordinary Lua, and rewriting
 some 2,800 hazard lines across the collection to suit one tool's reader would be churn that the next
@@ -170,7 +171,9 @@ revision 35, LibKa0s v1.66.0**):
   `lizard` over the tree directly. The runner copies every file the fixed invocation would read
   (performance-§10) through the kit's `lizard_sighted.lua` into a temporary directory — `#` becomes
   a space, the Ruby-reader words are renamed (`it_`, `class_`, …), `function a:b(x)` becomes
-  `function a.b(self, x)` so a method is listed under its own name, and strings, comments and every
+  `function a.b(self, x)` so a method is listed under its own name, and, from kit revision 83
+  (`LibKa0s v1.148.0`), puts `_ ` before a `while` or `for` header that spans lines, which keeps its
+  line numbers and its decision points, and strings, comments and every
   line break are copied byte for byte — and runs the same command there, so `complexity.txt`'s paths
   and line numbers are the real files'. The command a reader would run by hand,
   **`bash tests/_kit/run-automated-tests.sh --suite complexity`**, is the one every gate line, every

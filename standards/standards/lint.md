@@ -23,6 +23,7 @@ read_globals = {
 globals = {
   "<Addon>DB",        -- per-repo SavedVariables write target
   "<Addon>PerfDB",    -- the diagnostics capture ring (savedvariables-§4, performance-§5); omit under the performance-§12 exemption, which declares no ring
+  -- "<Addon>IndexDB",  -- the saved index table (savedvariables-§4); only with an index store
 }
 -- The test tree is linted. The harness publishes its shared table under a per-repo global,
 -- written by `tests/run.lua` and read by every suite file (testing-§2). It is declared HERE and
