@@ -80,8 +80,9 @@ hand-runnable — no CI is required or expected**.
   reads the way the run reads.
 - **MUST** surface a **test-pass badge** in the README badge row (documentation-§1) showing
   **X/Y passing** (passed / total) as a **static** shields.io badge — the canonical template
-  (documentation-§1 #5) is `![Tests](https://img.shields.io/badge/Tests-<X>%2F<Y>_passing-green)`
-  (label `Tests`, color `green`, `%2F`-encoded slash). **MUST NOT** require CI, a
+  (documentation-§1 #2, the table's row 5) is
+  `[![Tests](https://img.shields.io/badge/Tests-<X>%2F<Y>_passing-green)](docs/automated-tests/RESULTS.md)`
+  (label `Tests`, color `green`, `%2F`-encoded slash, linked to the automated-test history from v2.151.0). **MUST NOT** require CI, a
   dynamic/endpoint badge, or a GitHub Action to produce it.
 - **MUST** keep both in lockstep with the suite: whenever a case is added, removed, or renamed, or
   the pass count moves — i.e. **whenever a failing test is resolved** — regenerate `docs/test-cases.md`

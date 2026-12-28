@@ -169,7 +169,7 @@ Read order for a newcomer: `README.md` → `standards/STANDARDS.md` → the play
   evidence quoting external addons — leave its wording alone.
 - **Never state a doc-set count without naming its members.** A bare count ("root ships three docs")
   is the shape that goes stale silently and gets mis-propagated. Always write the count *and* the
-  list. As of v2.150.0 the sets are: **repo root** — exactly three docs plus `LICENSE`: a full
+  list. As of v2.151.0 the sets are: **repo root** — exactly three docs plus `LICENSE`: a full
   `README.md`, a stub `CLAUDE.md`, and `DEPENDENCIES.md` (documentation-§1/§2/§7), and **never a
   `CHANGELOG.md`**, which is forbidden at an addon root and required at a Ka0s-owned **library**
   root (documentation-§1/§3, library-stack-§7); the **`docs/` canonical trio** — `ARCHITECTURE.md`,
@@ -204,8 +204,10 @@ Read order for a newcomer: `README.md` → `standards/STANDARDS.md` → the play
   around with `--no-verify`, after which it protects nothing. The **tag** is gated on all four
   suites plus `suites.complexity.warnings == 0`, i.e. zero functions above CCN 15
   (automated-tests-§3, *The release gate*). The runner's exit code is unchanged, because the same
-  vendored script is the commit gate; the release gate is evaluated by `/dev-copilot:bump-version`
-  from the run's `manifest.json`, and a `skip` blocks as NOT EVALUATED rather than reading as a
+  vendored script is the commit gate; the release gate is evaluated
+  from the run's `manifest.json`, for an addon by the pre-release run
+  (`/dev-copilot:wow-automated-tests release=X.Y.Z`, then releasing-§2.B4, with `/dev-copilot:bump-version`
+  refusing without that ready result, since v2.151.0) and for a library by `/dev-copilot:bump-version`, and a `skip` blocks as NOT EVALUATED rather than reading as a
   pass. Don't restate this as "perf and complexity never gate" without saying which checkpoint.
 - Don't invent compliance claims. Findings are evidence-backed (`file:line` citations); keep new
   claims sourced the same way.

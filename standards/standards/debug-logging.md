@@ -174,6 +174,13 @@ event**, tagged (§3), with its string-building behind the gate (§4).
 Each flow event is **one gated line**, tagged (§3). Coverage is judged by *"could I reconstruct
 what happened from the log?"*, not by line count — which §9 then bounds from the other side.
 
+**Not traced on purpose (v2.151.0).** Which functional flows are worth a line is the addon's own call
+(*Adoption strength*, above). A flow the owner rules out **MUST** be listed in `docs/debug.md` under
+`## Not traced on purpose`, with the reason and the date of the ruling; a flow listed there is not a
+finding. The list covers flows only: it excuses no item of the diagnosis checklist the addon has, and no
+other rule of this section. `/dev-copilot:wow-debug-coverage` checks an addon against §4, §8 to §10 and
+§14, in a dated `docs/debug-coverage/<date>/` bundle, and each release reads it (releasing-§2.B18, W7).
+
 ### 9. Coalescing — one summary line per pass, never per item (MUST NOT)
 
 A debug sink on a **repeating path** (a bag scan, a loot window's slots, a table re-render on every

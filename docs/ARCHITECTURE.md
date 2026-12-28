@@ -40,13 +40,13 @@ what this section carries is which paths exist, what reads each one, and which a
 |---|---|---|
 | `AUDIT.md` | Playbook: per-addon self-audit | `/dev-copilot:wow-standards-audit` |
 | `AUTOMATED_TESTS.md` | Playbook: per-addon test record | `/dev-copilot:wow-automated-tests` |
-| `NEW_ADDON.md` | Playbook: scaffold a born-compliant addon | `/dev-copilot:wow-new-addon` |
+| `NEW_ADDON.md` | Playbook: scaffold a born-compliant addon | `/dev-copilot:wow-scaffold`, the first step of `/dev-copilot:wow-new-addon` |
 | `PERF_ANALYSIS.md` | Playbook: per-addon in-game capture bundle | `/dev-copilot:wow-perf-analysis` |
 | `standards/STANDARDS.md` | **The index.** Its Sections list is what a consumer follows to find every section file. Its `## Changelog` holds only the current entry. | every standards-reading command |
 | `standards/CHANGELOG.md` | Every earlier changelog entry, newest first; listed under the index's Related documents, not its Sections, because history is not normative | `/dev-copilot:wow-harvest-standards`, and any run that needs history |
-| `standards/standards/*.md` | The 33 canonical section files (counted with `ls standards/standards/*.md`, 2026-12-24) — the substance of the standard | followed from the index |
-| `standards/ADDONS.md` | The roster: which repos the standard covers | the standards-refresh process; `/dev-copilot:wow-harvest-standards` (the collection list); `/dev-copilot:wow-standards-audit` (repo kind and launcher entries, via `AUDIT.md`); `/dev-copilot:wow-new-addon` (adds the new addon's row); `/dev-copilot:wow-revendor-libka0s`, the `issue-*` commands' and the `wow-curseforge-*` commands' `all` scope, and the WoW collection review (the roster tables) |
-| `standards/NEW_ADDON_CONTEXT.md` | The context pack read at scaffold time, never written into the new addon | `/dev-copilot:wow-new-addon` |
+| `standards/standards/*.md` | The 33 canonical section files (counted with `ls standards/standards/*.md`, 2026-12-24) — the substance of the standard | followed from the index; `/dev-copilot:wow-release-checklist` reads `releasing.md`'s checklist this way at runtime |
+| `standards/ADDONS.md` | The roster: which repos the standard covers | the standards-refresh process; `/dev-copilot:wow-harvest-standards` (the collection list); `/dev-copilot:wow-standards-audit` (repo kind and launcher entries, via `AUDIT.md`); `/dev-copilot:wow-scaffold` (adds the new addon's row, as the last step of `/dev-copilot:wow-new-addon`); `/dev-copilot:wow-revendor-libka0s`, the WoW orchestrators' `all` scope (`wow-update`, `wow-pre-release`, `wow-release`, `wow-health`), the `issue-*` commands' and the `wow-curseforge-*` commands' `all` scope, and the WoW collection review (the roster tables) |
+| `standards/NEW_ADDON_CONTEXT.md` | The context pack read at scaffold time, never written into the new addon | `/dev-copilot:wow-scaffold` |
 | `standards/EXECUTIVE_SUMMARY.md`, `standards/INDUSTRY_RESEARCH.md`, `standards/_raw/` | Background and the research the standard was drawn from | humans |
 | `harvests/<date>/` | Frozen bundles from `/dev-copilot:wow-harvest-standards` — what was proposed, what was accepted | humans |
 | `media/logos/` | Collection logo art | humans |
