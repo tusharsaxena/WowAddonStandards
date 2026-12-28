@@ -20,7 +20,8 @@
 #   version-stamps  the STANDARDS.md title version (and date) is restated in
 #                   README.md Status, EXECUTIVE_SUMMARY.md, NEW_ADDON_CONTEXT.md
 #                   line 1 and CLAUDE.md's "As of" line
-#   links           every relative .md link in a live doc resolves
+#   links           every relative .md link in a live doc resolves (a link written
+#                   inside a code span or a code block is an example, not a link)
 #   libka0s-counts  the LibKa0s major and file counts stated in library-stack,
 #                   the index blurb and EXECUTIVE_SUMMARY.md equal the library's
 #                   own manifest (tests/majors.lua, LibKa0s.xml plus
@@ -234,6 +235,8 @@ check_links() {
       /^[ \t]*```/ { fence = !fence; next }
       fence { next }
       { s = $0
+        # A whole link shown as code, such as a README badge template, is not a link here.
+        gsub(/`\[[^`]*\)`/, "", s)
         while (match(s, /\]\([^) \t]+\)/)) {
           t = substr(s, RSTART + 2, RLENGTH - 3); s = substr(s, RSTART + RLENGTH)
           if (t ~ /^[a-z]+:/ || t ~ /^#/ || t ~ /^</) continue

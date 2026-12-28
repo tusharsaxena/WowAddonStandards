@@ -88,8 +88,10 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
    — `README.md`, the `CLAUDE.md` stub and `DEPENDENCIES.md` (documentation-§1/§2/§7) — and `docs/`)
    and record what it does now, citing files.
    - **The cheap README/`CLAUDE.md` checks belong in this walk**, because each is a one-line grep
-     and each is invisible to every suite: the standard badge is the **bare** `![Standard](…)` and
-     not wrapped in a link (documentation-§1 #2); the badge row is two lines split by a `<br>` line after
+     and each is invisible to every suite: the license, standard and tests badges are **links**, to the
+     repo's `LICENSE`, the standards repo and `docs/automated-tests/RESULTS.md`, and the other badges are
+     not (documentation-§1 #2; v2.151.0; a bare one is a Low deviation, and a link to a file the repo does
+     not have is one too); the badge row is two lines split by a `<br>` line after
      the published-version badge, with one `![Interface](…)` badge per client (documentation-§1 #2); the README shows **no logo image** under its title or
      badge row — no `![…](media/logos/…)` line and no `<img>` (documentation-§1, anti-pattern #79); the
      README carries **no bundled-library inventory**
