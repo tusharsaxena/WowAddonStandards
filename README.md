@@ -102,15 +102,16 @@ and [`AUDIT.md`](AUDIT.md) has the full, authoritative steps. Roughly:
    `01_CURRENT_STATE`, `02_DEVIATIONS` (with stable deviation IDs), `03_EVIDENCE`,
    `04_TECHNICAL_DESIGN` and `05_EXECUTION_PLAN`.
 3. The audit is read-only. It produces a remediation plan, and carrying that plan out is a separate
-   engagement.
+   step: `/dev-copilot:wow-pre-release` runs an audit and has the fixes you accept made, and
+   `/dev-copilot:wow-apply-fixes` does the same by hand.
 
 ## C. Start a new addon
 
 Use this to scaffold a new Ka0s addon that is compliant from day one. The full walkthrough is
-[`NEW_ADDON.md`](NEW_ADDON.md). In short, you run `/dev-copilot:wow-new-addon` to scaffold the Ace3
-skeleton, then build against the standard, working from the
+[`NEW_ADDON.md`](NEW_ADDON.md). In short, you run `/dev-copilot:wow-new-addon`, which scaffolds the Ace3
+skeleton, checks its README, records its first tests and audits it. Then you build against the standard, working from the
 [`standards/NEW_ADDON_CONTEXT.md`](standards/NEW_ADDON_CONTEXT.md) pack. That pack is fetched to a
-temp directory and **never** written into the addon (documentation-§3). You also add the addon's row
+temp directory and **never** written into the addon (documentation-§3). The command's last step adds the addon's row
 to [`standards/ADDONS.md`](standards/ADDONS.md).
 
 A born-compliant addon ships three root docs plus `LICENSE`: a full `README.md`, a stub `CLAUDE.md`
@@ -170,7 +171,7 @@ repo's own audits and reviews, frozen once written (documentation-§8).
 
 ## Status
 
-The standard is at **v2.150.0** and is a living document. Addon compliance auditing has moved out of
+The standard is at **v2.151.0** and is a living document. Addon compliance auditing has moved out of
 this repo and into each addon's own repository. The `AUDIT.md`, `AUTOMATED_TESTS.md`, `NEW_ADDON.md`
 and `PERF_ANALYSIS.md` playbooks drive it, and the `dev-copilot` plugin is what consumes them.
 

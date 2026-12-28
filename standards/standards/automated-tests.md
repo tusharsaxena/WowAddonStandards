@@ -279,7 +279,11 @@ with a different failure mode, and there all four suites gate.
   implement it. `performance-§9`/`§10` and automated-tests-§3's `never gating` are retained **verbatim
   and deliberately**, and the runner stays exactly as specified — the same script is the commit gate
   (testing-§4), so a threshold added inside it would land on every commit. The release gate is
-  evaluated by the **release command**, reading the manifest the run already writes.
+  evaluated by the **release command**, reading the manifest the run already writes. For an addon that is
+  the pre-release run (v2.151.0): `/dev-copilot:wow-automated-tests release=X.Y.Z` judges the manifest,
+  `/dev-copilot:wow-release-checklist` answers releasing-§2.B4 from it, and `/dev-copilot:bump-version`
+  refuses without that ready result. For a Ka0s-owned library it stays `/dev-copilot:bump-version` itself
+  (releasing-§7).
 
 **Why this is consistent with the rule it appears to reverse.** The argument against thresholding perf
 and complexity is an argument about **commit** gates specifically: a gate on every commit is routed
@@ -476,9 +480,19 @@ and what it costs is the trend line the whole section exists to keep.
 
 ### 6. The checkpoint: release, plus whenever it helps
 
-- **MUST** produce a full four-suite bundle as part of **every release**, in the same change that
-  bumps the version and rolls the README forward (versioning-git, documentation-§1), **before** the
-  tag. The manifest records the version, so a release bundle identifies itself.
+- **MUST** produce a full four-suite bundle as part of **every release**, for the version about to be
+  released, on the commit the release is cut from and **before** the bump (releasing-§4). The manifest
+  records the version, so a release bundle identifies itself. The bundle is a commit of its own, ahead
+  of the pre-release record and the bump, because the runner refuses `--release` on a dirty tree. (Through
+  v2.150.0 it rode in the bump commit. A Ka0s-owned library keeps its own order, releasing-§7.)
+- **MUST** hold until the tag. After the bundle's commit only documents may change (`docs/`, `README.md`,
+  `CLAUDE.md`, `DEPENDENCIES.md`), and the bump **MAY** replace the old version number with the new one in
+  other files and change nothing else in them. Any other change means a new battery (releasing-§2.B4).
+  Suites read documents too, so the commit gate, lint and the harness, runs again at HEAD each time the
+  checklist does, the last time after the bump.
+- A battery that refused the release is committed as well, because a refusal is a record. One version can
+  therefore have more than one release bundle: the last one before the bump commit is the release's, and
+  together they are **one** release run for the shelf life of a watch-list disposition (performance-§10).
 - **MUST NOT** gate commits on the full bundle. The green gate stays what testing-§4 defines — lint and
   the harness — and the fast path for that is `--suite lint --suite tests --no-bundle`, which writes
   nothing.

@@ -426,25 +426,28 @@ required doc and an orphaned undocumented one are both findings, where previousl
 Frozen and generated material is **out of scope** and **MUST NOT** be enumerated row by row:
 `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
 `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/test-sim/<date>/`,
-`docs/settings-rework/<date>/`, `docs/settings-coverage/<date>/`, `docs/settings-review/<date>/`,
-`docs/pre-release-checklist/<date>/`, `docs/superpowers/` and `docs/investigations/` are named as directories, once each. A register that grows a row per audit is
+`docs/settings/<date>/`, the three older settings stores `docs/settings-rework/<date>/`,
+`docs/settings-coverage/<date>/` and `docs/settings-review/<date>/`,
+`docs/pre-release-checklist/`, `docs/superpowers/` and `docs/investigations/` are named as directories, once each. A register that grows a row per audit is
 a register nobody re-reads. `docs/seed-research/<date>-<flavor>/` is the seed bundle clients-§10
 freezes, one per validation run (v2.122.0, WowAddonStandards#15): on 2026-11-28 thirteen addons and
 `LibKa0s` kept the store, and Drop Watcher's and Item Search's (now Search Master's) maps already named it frozen, so the
 list now says what they do. A seed store a repo keeps under another name (an aura addon's
 `docs/spell-research/`) stays a repo-own frozen store (§6). `docs/test-sim/<date>/` is the bundle
 `/dev-copilot:wow-test-sim-mode-data` writes per run (its inventory, coverage matrix, fix list and
-plan), and `docs/settings-rework/<date>/` is the bundle `/dev-copilot:wow-settings-rework` writes
-(its inventory, proposal and plan). From v2.138.0, `docs/settings-coverage/<date>/` is the bundle
-`/dev-copilot:wow-settings-coverage` writes (its inventory, coverage matrix, gap list and
-fixed-by-design draft, options-ui-§25) and `docs/settings-review/<date>/` the one
-`/dev-copilot:wow-settings-review` writes (`findings.md` alone, read from code, never screenshots, options-ui-§35, v2.139.0).
-From v2.140.0, `docs/pre-release-checklist/<date>/` is the record `/dev-copilot:wow-pre-release-check`
-writes per run (its summary, checklist, owed list, version proposal and facts, releasing-§2 *The
-record*); a same-day re-run rewrites that day's folder, and it freezes when a release tag is cut on a
-commit that carries it.
-The plan's ledger moves while its run is in progress (for a settings review, `findings.md` and its fix
-ledger, open until its fix step closes and it reads `Status: fixed`; for a coverage bundle, `06_PLAN.md`'s ledger); each bundle is
+plan). From v2.151.0, `docs/settings/<date>/` is the bundle `/dev-copilot:wow-settings` writes
+(`01_INVENTORY.md`, `02_FINDINGS.md`, `03_PROPOSAL.md` and `04_PLAN.md`, read from code, never
+screenshots, options-ui-§35). It replaces three stores, which keep their old bundles as history and get
+no new ones: `docs/settings-rework/<date>/` (an inventory, a proposal and a plan),
+`docs/settings-coverage/<date>/` (v2.138.0) and `docs/settings-review/<date>/` (v2.139.0). A repo names
+only the stores it has.
+`docs/pre-release-checklist/<date>/` (v2.140.0) is the record `/dev-copilot:wow-release-checklist`
+writes per run (its summary, checklist, owed list, version proposal, facts and, from v2.151.0, its
+result, releasing-§2 *The record*); a same-day re-run rewrites that day's folder, and it freezes when a
+release tag is cut on a commit that carries it. The `attempt.json` beside the dated folders is a living
+file, covered by the directory's one entry.
+The plan's ledger moves while its run is in progress (for a settings bundle, `04_PLAN.md`, open until it
+reads `Status: closed`, the other three files frozen from the owner's rulings on); each bundle is
 frozen once its last step closes and is never edited after the fact, a later pass being a new bundle
 (v2.129.0, v2.138.0). On 2026-12-09 twenty
 addons kept the stores and each registered them in its own words, which is the drift this list exists
@@ -765,7 +768,7 @@ the **command that produces the current count**, e.g.
 git ls-files -z -- '*.md' \
   ':!:docs/audits/**' ':!:docs/reviews/**' ':!:docs/automated-tests/*/**' \
   ':!:docs/perf-analysis/*/**' ':!:docs/revendor/*/**' ':!:docs/seed-research/*/**' \
-  ':!:docs/test-sim/*/**' ':!:docs/settings-rework/*/**' \
+  ':!:docs/test-sim/*/**' ':!:docs/settings/*/**' ':!:docs/settings-rework/*/**' \
   ':!:docs/settings-coverage/*/**' ':!:docs/settings-review/*/**' \
   ':!:docs/pre-release-checklist/*/**' \
   ':!:docs/superpowers/**' ':!:docs/investigations/**' ':!:libs/**' ':!:tests/_kit/**' \

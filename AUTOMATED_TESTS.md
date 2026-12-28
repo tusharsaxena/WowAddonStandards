@@ -19,7 +19,7 @@ From the addon repo root:
 
 ```sh
 tests/_kit/run-automated-tests.sh                              # all four suites, writes a bundle
-tests/_kit/run-automated-tests.sh --release X.Y.Z              # a release run (see Step 5)
+tests/_kit/run-automated-tests.sh --release X.Y.Z              # a release run, on a clean, committed tree (see Step 5)
 tests/_kit/run-automated-tests.sh --suite complexity           # a subset
 tests/_kit/run-automated-tests.sh --suite lint --suite tests --no-bundle   # the green gate, writes nothing
 ```
@@ -152,13 +152,13 @@ today's two render uniformly. "None." rather than dropping a heading.>
 
 ## Preview and simulation data
 
-<Release runs only; omit this section on a non-release run. Written from the re-look the bump command
-ran (preview-mode, *Kept current at every release*):
+<Release runs only; omit this section on a non-release run. Written from the re-look the pre-release
+ran, read from its newest `docs/test-sim/<date>/` bundle (preview-mode, *Kept current at every release*):
 - **Answer:** Current | Refreshed | Deferred | Not applicable
-- **Asked:** <date>, by `/dev-copilot:bump-version` | by hand
+- **Asked:** <date>, by `/dev-copilot:wow-pre-release` | by hand
 - **Files reviewed:** <test-mode data; simulator scenarios; their suites>
 - **Commits since the previous release touching them:** <count>
-- **Note:** <the commits for Refreshed; the reason and issue for Deferred; why, for Not applicable>>
+- **Note:** <the commits for Refreshed; the reason and issue for Deferred; why, for Not applicable; any P1 row left open, which blocks the release (releasing-§2.B15)>>
 
 ## Actions
 
@@ -298,13 +298,29 @@ are written, and `tests/_kit/` is vendored — see the hard rules below.
 
 ## Step 5 — Release runs
 
-A release run is `--release X.Y.Z`, which stamps the manifest. It is produced as part of the version
-bump, **before** the tag (`automated-tests-§6`), and:
+A release run is `--release X.Y.Z`, which stamps the manifest with the version about to be released. For
+an addon it is made in the pre-release run, **before** the version is bumped, and committed on its own
+ahead of the pre-release record (`automated-tests-§6`, `releasing-§4`). In that run,
+`/dev-copilot:wow-automated-tests release=X.Y.Z`:
+
+1. **Tries first.** All four suites run without a bundle, so a red suite is found before anything is
+   recorded. Every failure is reported, not the first: each failing case, function above CCN 15, blind
+   file and crashed file is a question for the owner, and no bundle is written for them.
+2. **Waits while the tree is about to change.** With an open question that would change files, or with no
+   version, it stops after the trial.
+3. **Records once.** With everything else committed, because the runner refuses `--release` on a dirty
+   tree, it runs `--release X.Y.Z`, judges the release gate from the manifest (`automated-tests-§3`),
+   writes `ANALYSIS.md` and the watch list, and commits the bundle, a refusing one included. A dual-client
+   addon's Forever pass follows, as in Step 1.
+
+The release run holds while only documents, or the version number itself, change after it
+(`automated-tests-§6`). A Ka0s-owned library's is made by `/dev-copilot:bump-version` in its own order
+(`releasing-§7`). Either way it:
 
 - **MUST** carry an `ANALYSIS.md` (`automated-tests-§5`).
 - **MUST** carry the `## Preview and simulation data` section in that `ANALYSIS.md` (preview-mode,
   *Kept current at every release*).
-- **MUST** have its verdict reported to the user while they are deciding whether to tag — a `red` or
+- **MUST** have its verdict reported to the user before they say yes to the release — a `red` or
   `amber` release run is a decision point, not a footnote.
 
 ## Step 6 — Report
@@ -314,7 +330,7 @@ Print, in chat:
 - One line per suite: name — status — headline figure — **and the checkpoint, not the verdict alone**
   (automated-tests-§4). `lint` and `tests` gate **the run and the commit**; `perf` and `complexity`
   gate **neither**; the **tag** is gated on all four at pass plus zero functions above CCN 15,
-  evaluated by `/dev-copilot:bump-version` from this run's `manifest.json`, where a `skip` is **NOT
+  evaluated by the release command (automated-tests-§3) from this run's `manifest.json`, where a `skip` is **NOT
   EVALUATED** rather than a pass. A bare `(recorded, non-gating)` is the half-truth this replaces —
   it is true of the commit and false of the tag, and it is what teaches a reader that a complexity
   number never matters.
@@ -334,7 +350,7 @@ Print, in chat:
 - **Never make this run itself gate on perf or complexity**, and never report a run as failed because
   of them. They are measured and recorded (`automated-tests-§3`); a complexity warning count does not
   fail a run and must not be presented as one. The **release** is gated on all four plus zero CCN > 15,
-  but that gate belongs to `/dev-copilot:bump-version`, which reads this run's `manifest.json` — never to
+  but that gate is judged from this run's `manifest.json` by the release command (automated-tests-§3) — never by
   the runner, whose exit code stays unchanged because the same script is the commit gate.
 - **Never commit a bundle artifact on the wrong line terminator.** `ANALYSIS.md` and the
   `RESULTS.md` rows you author are written after the runner's own normalization pass and are not

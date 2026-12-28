@@ -1,7 +1,7 @@
 # New Addon — Playbook
 
-**Invoked by `/dev-copilot:wow-new-addon`.** This is the step-by-step spec for scaffolding a new Ka0s WoW
-addon that is **born compliant** with the Ka0s WoW Addon Standard. It runs **in the new addon's own
+**Invoked by `/dev-copilot:wow-scaffold`, the first step of `/dev-copilot:wow-new-addon`.** This is the
+step-by-step spec for scaffolding a new Ka0s WoW addon that is **born compliant** with the Ka0s WoW Addon Standard. It runs **in the new addon's own
 repository**.
 
 This playbook is the entry point; the substance lives in `standards/`:
@@ -12,6 +12,21 @@ This playbook is the entry point; the substance lives in `standards/`:
   `Settings`, debug console, the diagnostics sections, tests, message bus, `.luacheckrc`, `.pkgmeta`),
   hard-rules cheat sheet,
   and the Definition-of-Done checklist. **It is scaffolding you read, never a file you ship** (see step 2).
+
+## Which skill does which step
+
+`/dev-copilot:wow-new-addon` runs these skills in order. The steps below are one process, and each belongs
+to one of them:
+
+| Skill | Steps here |
+|---|---|
+| `wow-scaffold` | 0 to 7, and the walk of step 9 |
+| `wow-readme` | the check of step 6's README against documentation-§1, with its de-AI pass |
+| `wow-automated-tests` | 8 |
+| `wow-standards-audit` | the first audit, whose findings are reported and not fixed |
+| `wow-scaffold`, as `roster <Name>` | 10, last, because it edits this repo and not the addon's |
+
+Someone working by hand walks 0 to 10 in order.
 
 ## Steps
 
@@ -459,12 +474,13 @@ disagreeing with the collection's intent while looking, in review, like it had b
    per large data dependency (performance-§14): a new addon that reads ForeverDB names it there with its
    size, its load moment through the library's scheduler and its combat rule.
 8. **Produce the first automated-test bundle.** Run the **vendored** runner from the repo root —
-   `tests/_kit/run-automated-tests.sh --release 0.1.0` — which writes a frozen
+   `tests/_kit/run-automated-tests.sh` — which writes a frozen
    `docs/automated-tests/<YYYYMMDD-HHMMSS>/` bundle across all four out-of-game suites (lint, tests,
    perf, complexity) and rolls the run into `docs/automated-tests/RESULTS.md`. Then write the bundle's
    `ANALYSIS.md` and the `RESULTS.md` standing sections by hand — the runner does not
-   (`../AUTOMATED_TESTS.md`, Steps 2–3). Do this **before** tagging `v0.1.0`: the record's value is the
-   diff between releases, so the first release is what gives every later one something to diff against.
+   (`../AUTOMATED_TESTS.md`, Steps 2–3). It is not a release run: that one, with `--release`, is made for
+   the first version by `/dev-copilot:wow-pre-release` (automated-tests-§6). Do this one now all the same:
+   the record's value is the diff between runs, and this is what the first release is diffed against.
    **`docs/complexity.md` is retired** (automated-tests-§7) — do not create one; the `lizard` output,
    measured over the kit's sighted shadow, is the bundle's `complexity.txt` and the trend line is
    `RESULTS.md`. Before the run, `tests/perf.lua` carries a frame-budget scenario for each window's
@@ -485,7 +501,7 @@ disagreeing with the collection's intent while looking, in review, like it had b
    `/dev-copilot:wow-perf-analysis`. An addon holding the performance-§12 no-combat-path exemption ships
    **no** store at all — not an empty directory.
 9. **Check the Definition of Done.** Walk the DoD checklist at the bottom of the context pack before
-   tagging `v0.1.0`. Its perf row expects `docs/performance.md` and `docs/perf-analysis/README.md`
+   the first release (`releasing`). Its perf row expects `docs/performance.md` and `docs/perf-analysis/README.md`
    with an empty, honestly-labeled capture index — not a bundle.
 10. **Register in the roster.** Add the addon's row to
     [`standards/ADDONS.md`](standards/ADDONS.md) in the `WowAddonStandards` repo, with **Clients** `Retail · Forever` unless the owner decided otherwise (clients-§2). This is the one edit
@@ -505,6 +521,6 @@ disagreeing with the collection's intent while looking, in review, like it had b
   scaffold loosely and clean up later.
 - **The context pack is the source of detail.** Don't restate its snippets here — read them from
   `standards/NEW_ADDON_CONTEXT.md`. When the two disagree, the standard/context-pack wins.
-- **Keep it maintainable afterward** with the `dev-copilot:` skills (`review`, `sync-docs`,
-  `bump-version`, `wow-bump-interface`, `wow-standards-audit`, `wow-automated-tests`, `run-tests`,
-  `wow-perf-analysis`).
+- **Keep it maintainable afterward** with the `dev-copilot:` skills: `wow-update` when the library, the
+  standard or the game moves, `wow-health` to see what is wrong, `wow-settings` for its panel,
+  `wow-pre-release` and `wow-release` to ship it, and the single-task skills they run.

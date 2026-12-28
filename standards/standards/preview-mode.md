@@ -105,7 +105,7 @@ An addon **MUST** follow rules 1 to 5 for every sample identity it ships (placeh
 
 This applies to every addon that ships a test mode, a preview drawn by unlocking, or a simulator. A frameless addon, with no positionable display and no simulator, owes only the *Not applicable* answer below.
 
-At every version bump (versioning-git) the addon **MUST** re-look at its placeholder data, its simulator scenarios and the suites that cover them, on three counts:
+Before every version bump (versioning-git) the addon **MUST** re-look at its placeholder data, its simulator scenarios and the suites that cover them, on three counts:
 
 - **Coverage.** Every display element and feature the release adds or changes that the preview draws appears in the placeholder data. Every event-driven feature added since the previous release that a scenario could exercise is in a scenario step, or the scenario list says why it is not. A configurable look for a display state (a color, texture or icon for a channel, an uninterruptible or interrupted cast, a reaction) that neither the placeholder nor any scenario draws counts as uncovered. Either draw it (in a host whose unlocked view is the test mode, by one of the two means the test-mode bullet's *Exception* allows) or record why not under `## Preview and simulation data`. Where only a scenario draws it, the setting's row or section note **SHOULD** name that scenario (`/<slash> sim start <scenario>`) (v2.129.0).
 - **Currency.** Data naming game content (item, spell, encounter, instance, currency and affix ids or names, the season's dungeon list, level and item-level ranges) matches the season and patch the release targets, which the TOC `## Interface:` names (toc-file-§3).
@@ -120,7 +120,7 @@ The addon **MUST** record the outcome in that release run's `ANALYSIS.md`, under
 
 An addon whose display is entirely player-authored (the opening of this section) is not frameless and never answers *Not applicable*. Its re-look applies **Coverage** and **Fidelity** to the edit chrome and the empty-state line the preview draws. **Currency** is satisfied, not skipped, when that preview names no game content. When nothing needed changing it answers **Current**, and it lists the files reviewed like any other addon (v2.129.0).
 
-The section also lists the files reviewed. `/dev-copilot:bump-version` runs the re-look itself before its release gate, through `/dev-copilot:wow-test-sim-mode-data release`, without asking the owner whether the data is current, and writes the section. A release recorded by hand runs the same command first (owner ruling of 2026-12-28, v2.150.0).
+The section also lists the files reviewed. `/dev-copilot:wow-pre-release` runs the re-look itself before the release battery, through `/dev-copilot:wow-test-sim-mode-data release`, without asking the owner whether the data is current, and `/dev-copilot:wow-automated-tests` writes the section from the re-look's newest `docs/test-sim/<date>/` bundle. A release recorded by hand runs the same command first (owner ruling of 2026-12-28, v2.150.0; the bump did this until v2.151.0). A gap whose fix would change drawing, storage or a setting is the owner's to rule, in pre-release's one list, and a P1 row left open blocks the release (releasing-§2.B15).
 
 Why at release: data naming game content ages with every patch, and nothing else revisits it. The measured shape: the test-mode strip and the simulator arrived in v2.86.0, and their data and scenarios have no other checkpoint.
 

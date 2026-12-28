@@ -8,13 +8,24 @@ warnings that must be read before any version moves (releasing-§2), how the new
 proposed (releasing-§3), the order of the steps (releasing-§4), what happens after the tag
 (releasing-§5) and what to do when a release turns out broken (releasing-§6). It is the owner's rulings
 of 2026-12-24 on LibKa0s#166, eleven of them, plus the four-suite release gate that already stood
-(automated-tests-§3, *The release gate*).
+(automated-tests-§3, *The release gate*), as the owner's rulings of 2026-12-28 changed them: one run
+that fixes as well as checks, and one yes that names every step from the bump to the tag (v2.151.0).
 
-`/dev-copilot:wow-pre-release-check` **reads releasing-§2 from this file at runtime** and reports against
-it, and `/dev-copilot:bump-version` runs that check as its first gate. Neither keeps its own copy of the
-list: a check added here is a check the tool runs on its next invocation. Each run writes its record
-to the addon's own `docs/pre-release-checklist/<YYYY-MM-DD>/` bundle (releasing-§2, *The record*),
-never to GitHub issues. versioning-git keeps the
+Four commands carry it, and none keeps its own copy of the list, so a check added here is a check they
+run on their next invocation:
+
+- **`/dev-copilot:wow-release-checklist`** reads releasing-§2 **from this file at runtime**, evaluates
+  every check and records the answer. It changes nothing but its record and the attempt file
+  (releasing-§2, *The record*).
+- **`/dev-copilot:wow-pre-release`** fixes what is routine, puts everything else in one list for the
+  owner, and runs the checklist last (releasing-§2, *What pre-release fixes and what it asks*).
+- **`/dev-copilot:wow-release`** asks once, then goes from the bump to the tag, running the checklist
+  again before it tags (releasing-§4).
+- **`/dev-copilot:bump-version`**, for an addon, only bumps, and refuses without a ready result
+  (releasing-§4, *Ready*).
+
+Each run of the checklist writes its record to the addon's own
+`docs/pre-release-checklist/<YYYY-MM-DD>/` bundle, never to GitHub issues. versioning-git keeps the
 semver rule and the git workflow, packaging keeps `.pkgmeta`; both point here for everything between a
 green default branch and a published file.
 
@@ -53,7 +64,7 @@ change to this standard, with its version bump.
 - **`<tag>`**: the addon's last release tag, `git tag --list '*-release' --sort=-v:refname | head -1`
   in the addon's repo. An addon with no release tag yet has no `<tag>`: every smoke row counts as new
   (B8), the schema check (B10) and the version proposal (releasing-§3) do not apply, and the first
-  version is the owner's.
+  version is the owner's, asked in pre-release's one list and kept in the attempt file.
 - **The newest LibKa0s tag**: `git ls-remote --tags --refs https://github.com/tusharsaxena/LibKa0s 'v*'`,
   highest by version order. It reads the remote and changes nothing locally.
 - **The current standard version**: the version in the title line of `standards/STANDARDS.md` on the
@@ -78,99 +89,161 @@ change to this standard, with its version bump.
     B8 nor W1.
   - **blank**: anything else, an empty line, `owed`, `pending`, `not run` or any other text included.
   A check is cleared only when every one of its `Result:` lines is cleared or retired.
-- **Evaluated by.** Most checks are evaluated by the pre-release check itself (`check`). Two kinds are
-  evaluated later and say so: the full four-suite battery is evaluated by `/dev-copilot:bump-version`
-  (`bump`), as it is today, and a check that reads what the bump writes can only pass once the bump
-  has written it (`after bump`): the new version number (B12) once the bump commit exists, and the
-  CurseForge description (B14) once the bump commit is on the default branch and pushed, because the
-  description is a copy of the merged README and the bump adds its Version History row (owner ruling
-  of 2026-12-26). Before its moment, the check reports such a row as *owed*, not as passed, and an
-  `owed` row does not stop the bump.
+- **Evaluated by.** There are two moments. **`check`** is before the bump, and most checks are settled
+  there, the four-suite battery (B4) and the test and sim re-look (B15) included. **`after bump`** is
+  once the bump commit is on the default branch and pushed. A check that reads what the bump writes can
+  only pass then: the new version number (B12), and the CurseForge page (B14), because its description
+  is a copy of the merged README and the bump adds the Version History row (owner ruling of
+  2026-12-26). Before its moment such a row is reported *owed*, not passed, and it does not stop the
+  bump. **B12 and B14 are the only rows that may be `owed`, and only before the bump. After the bump no
+  blocker may be `owed`**: one that is blocks the tag. The run is told which moment it is; it never
+  infers it from the TOC, because an addon can be bumped and never tagged. (Through v2.150.0 there was
+  a third moment, `bump`, for B4's battery and B15.)
 
-**The report.** The check is **read-only apart from its record** (owner ruling 9, amended by the
-owner's ruling of 2026-12-25): the one thing it writes into the addon's tree is its bundle under
-`docs/pre-release-checklist/` (*The record*, below). It changes nothing on GitHub or CurseForge,
-**never files a GitHub issue** for a finding, an owed item or a deferral, and never bumps, tags or
-pushes, nor commits unless it is asked to. For each addon it
-reports every id with one of `pass`, `block`, `warn`, `owed` (a `bump` or `after bump` row before its
-moment), `n/a` (with the reason the check does not apply) or `not evaluated` (a tool or a network read
-failed). **A blocker that is `not evaluated` blocks**, as a skipped suite does (automated-tests-§3): an
-unmeasured check is not a passed one. Each line carries its evidence: the command run and what it
-printed, or the `file:line` read. The report ends with the verdict (*ready*, or the blockers left) and
-the proposed version (releasing-§3). A row `owed` before its moment is not a blocker left: before the
-bump the verdict is *ready* with the `bump` and `after bump` rows (B4's battery, B12, B14, B15) owed,
-and the bump proceeds.
+**The report.** The checklist is **read-only apart from its record and the attempt file** (owner ruling 9
+of 2026-12-24, amended 2026-12-25 and 2026-12-28; the rule binds the checklist, not the pre-release run
+around it). It changes nothing on GitHub or CurseForge, **never files a GitHub issue** for a finding,
+an owed item or a deferral, and never bumps, tags or pushes, nor commits unless it is asked to. For
+each addon it reports every id with one of `pass`, `block`, `warn`, `owed` (B12 or B14 before the
+bump), `n/a` (with the reason the check does not apply) or `not evaluated` (a tool or a network read
+failed). A blocker the owner waived (*Waivers*, below) keeps its state, `block`, with the waiver beside
+it, and does not stop the release. **A blocker that is `not evaluated` blocks**, as a skipped suite does
+(automated-tests-§3): an unmeasured check is not a passed one. Each line carries its evidence: the
+command run and what it printed, or the `file:line` read. The report ends with the proposed version
+(releasing-§3) and the verdict, *ready* or *blocked* with the blockers left:
 
-**The record (MUST, owner ruling of 2026-12-25).** Each run writes the report, and everything behind it,
-to a dated bundle in the addon's own repo, `docs/pre-release-checklist/<YYYY-MM-DD>/`, named for the
-run's local date:
+- *ready* before the bump means every blocker is `pass`, `n/a` or waived, B12 and B14 excepted, which
+  may be `owed`; after the bump it means every blocker is `pass`, `n/a` or waived, with no exception.
+- **The verdict is *blocked* while a question that changes files or blocks the release is open** (*The
+  record*, below), whatever the rows say.
 
-- `00_SUMMARY.md`: the addon, the run's date, the standard version, HEAD and its branch, the last tag
-  with its date and the commits since, the verdict, the proposed version, and the next open step of
-  releasing-§4 with the command that clears it.
+**What pre-release fixes and what it asks (owner rulings of 2026-12-28).** `/dev-copilot:wow-pre-release`
+brings the addon up to date, audits it, repairs it, records the battery and runs the checklist last. It
+commits locally, on the changeset's branch, each step its own green commit; the owner's running it is
+the ask for those commits and for nothing more. It **MUST NOT** push, merge, bump, tag, write to
+CurseForge, file a pre-release finding as a GitHub issue, or write a smoke check's result.
+
+| Fixed without asking | Put in the one list |
+|---|---|
+| the re-vendors of LibKa0s and the standard | which new library features to adopt |
+| an Interface number it is sure of | an Interface number it is not sure of |
+| seeds a stored ruling already decides (clients-§10) | seeds nobody has ruled on |
+| the test and sim data (preview-mode) | a sim gap that would change drawing, storage or a setting |
+| docs and README drift with one right answer | a claim it cannot confirm, a comment citation, a missing section |
+| | every code change: from the audit, a failing suite, a function above CCN 15, a missing upgrade test (B10) |
+| | the first version, when the addon has no `<tag>` |
+
+- **One stop at most.** The whole chain runs, then the owner sees one list, each item with its evidence
+  and a recommendation, and beside it what only they can do in game. Their answers are applied in a
+  second pass. A question the second pass raises is saved and reported at the end, never a second stop.
+- **Silence is never a yes.** An item left unanswered stays open or is recorded as *leave*, which means
+  "not in this release" and nothing more. *Leave* does not close an item that blocks the release.
+- **It ends** ready, with what only the owner can clear, or stopped at a named step. The same command
+  run again goes on from there.
+
+**The record (MUST, owner ruling of 2026-12-25).** Each run of the checklist writes the report, and
+everything behind it, to a dated bundle in the addon's own repo,
+`docs/pre-release-checklist/<YYYY-MM-DD>/`, named for the run's local date:
+
+- `00_SUMMARY.md`: the addon, the run's date and moment, the standard version, HEAD and its branch, the
+  last tag with its date and the commits since, the verdict, the proposed version, and the next open
+  step of releasing-§4 with the command that clears it.
 - `01_CHECKLIST.md`: every id in the fetched list, in order, with its state and its evidence, and the
   long lists (smoke ids, files, commits) under the table.
 - `02_OWED.md`: everything that stands between this tree and the release, grouped by who owes it: the
   smoke rows the owner runs or rules (each id with its `file:line` and why it counts), an in-game load
-  check or capture, a re-vendor, a doc sync, a README apply (B16, each README finding with its
-  `file:line`) with the command for each, the warnings the owner decides on, the version for the
-  owner to confirm, and the `owed` rows of the `bump` and `after bump` moments, the CurseForge apply
-  (B14) among them with its command and the step of releasing-§4 that runs it.
+  check or capture, each open question of the attempt file, a fix still to make (each doc or README
+  finding of B13 and B16 with its `file:line`) with the command for it, the warnings the owner decides
+  on, the version for the owner to confirm, and the rows `owed` until after the bump, the CurseForge
+  apply (B14) among them with its command and the step of releasing-§4 that runs it.
   "Nothing owed." when nothing is.
 - `03_VERSION.md`: the version proposal (releasing-§3), each commit since `<tag>` that set a level with
   its level and reason, and any level the diff raised or lowered from the commit words.
 - `facts.json`: the mechanical facts the check computed, verbatim.
+- `result.json` (v2.151.0): the same answer for a tool to read, and what *Ready* (releasing-§4) is judged
+  from: the moment, the verdict, the commit evaluated, the standard and LibKa0s versions, the state of
+  every id, the version with its release notes, the battery it relied on, the audit rows it found closed
+  (B17), and copies of the waivers and questions the verdict rested on.
 
-A second run on the same day rewrites that day's folder whole, committed or not: the check is re-run
-until it is clean (releasing-§4), and the record is of the tree as it stands now. A run on a later day
-writes a new folder and leaves the older ones as they are. A folder freezes when a release tag is cut on
-a commit that carries it, and is never edited afterwards (a run later that same day writes
-`<YYYY-MM-DD>-2/`). Until then it is the release attempt's working
-record, and an item owed lives in its `02_OWED.md`, **never in a GitHub issue**. (The 2026-12-24 run
-filed one "Owed before the next release" issue per addon; the owner closed all twenty-one on 2026-12-25
-and ruled that the bundle replaces them.) The bundle is dev-only (`docs/` is ignored by `.pkgmeta`,
-packaging), and documentation-§3's *Documentation map* names the store once as a directory. The bump
-commit of releasing-§4 step 4 carries the bundle of the run that cleared the release.
+**The attempt file (v2.151.0).** One living file sits beside the dated folders,
+`docs/pre-release-checklist/attempt.json`. It holds what has to outlast a run until the release tag: the
+questions put to the owner and their answers, the version or release notes the owner chose, the waivers,
+and the Interface numbers confirmed. It is committed with the work that raised it, so a run cut off
+before the owner answers loses nothing. `/dev-copilot:wow-update` keeps its questions there too. A
+question is open until it is answered **and** any work the answer asks for is done; one that blocks the
+release closes only when the work is done or, where *Waivers* allows, when the owner waives it. The file
+ends with the release: once a release tag contains it, the next attempt starts a new one. Only the
+owner's word goes in as an answer, a chosen version or a waiver.
+
+**When a record is committed, and when it freezes.** The battery's bundle is committed first and the
+record after it, because the runner refuses a release run on a dirty tree (automated-tests-§6); the bump
+is a third commit (releasing-§4). A second run on the same day rewrites that day's folder whole,
+committed or not: the check is re-run until it is clean (releasing-§4), and the record is of the tree as
+it stands now. The record a bump rested on stays readable in git, in the bump commit's own tree. A run on
+a later day writes a new folder and leaves the older ones as they are. A folder freezes when a release
+tag is cut on a commit that carries it, and is never edited afterwards (a run later that same day writes
+`<YYYY-MM-DD>-2/`). Until then it is the release attempt's working record, and an item owed lives in its
+`02_OWED.md`, **never in a GitHub issue**. (The 2026-12-24 run filed one "Owed before the next release"
+issue per addon; the owner closed all twenty-one on 2026-12-25 and ruled that the bundle replaces them.)
+The bundle is dev-only (`docs/` is ignored by `.pkgmeta`, packaging), and documentation-§3's
+*Documentation map* names the store once as a directory.
+
+**Waivers (v2.151.0).** The owner **MAY** waive two blockers and no other: **B11** (the in-game capture)
+and **B17** (one open audit deviation, named by its id). A waiver is the owner's own word, recorded in the
+attempt file with its **date and its reason**, and it ends with the release tag: the next release asks
+again. Smoke rows (B7, B8) are never waived, only run in game or ruled by the owner. Every other blocker
+is met or it blocks.
 
 #### Blockers
 
 - **releasing-§2.B1 — Released from a clean, current default branch.** The release is cut from the
-  default branch, with nothing uncommitted and nothing on the remote the checkout lacks. *Evidence:*
-  `git branch --show-current` names the default branch; `git status --porcelain -- .
-  ':!docs/pre-release-checklist/'` prints nothing (the check's own record is not dirt); after a
-  `git fetch`, `git rev-list --count HEAD..@{u}` prints `0`. *Evaluated by:* check.
+  default branch, with nothing uncommitted and nothing on the remote the checkout lacks. It is read in
+  two halves. *Evidence, check:* `git status --porcelain -- . ':!docs/pre-release-checklist/'` prints
+  nothing (the check's own record is not dirt), and, after a `git fetch`, the branch, which **MAY** be
+  the changeset's feature branch, holds everything on the remote's default branch:
+  `git rev-list --count HEAD..origin/<default>` prints `0`. That half alone makes the row `pass` before
+  the bump. *Evidence, after bump:* the same, and `git branch --show-current` names the default branch
+  with nothing unpushed (`git rev-list --count origin/<default>..HEAD` prints `0`). *Evaluated by:*
+  check, and again after bump.
 - **releasing-§2.B2 — The vendored LibKa0s is the newest tag (ruling 2).** *Evidence:* the version on the
   root `CLAUDE.md` provenance line, `Bundles [LibKa0s](…) vX.Y.Z (MIT).` (documentation-§2,
   library-stack-§7), equals the newest LibKa0s tag; the payload byte-identity test (testing-§11) passes
-  in the commit gate (B4), which proves the payload is that tag's. *Fix:* `/dev-copilot:wow-revendor-libka0s`,
-  then re-run the check. *Evaluated by:* check.
+  in the commit gate (B4), which proves the payload is that tag's. *Fix:* `/dev-copilot:wow-update` (its
+  `wow-revendor-libka0s` step), which pre-release runs first. *Evaluated by:* check.
 - **releasing-§2.B3 — The standard reference is current (ruling 2).** *Evidence:* all three places of
   documentation-§6 are present (the TOC `## X-Standard:` line, the README standard badge and `CLAUDE.md`'s
   `## Standards compliance (read first)`; their absence is anti-pattern #34), and every vendored
   quirks block's opening comment, `<!-- BEGIN VENDORED: quirks catalog vX.Y.Z …` in
   `docs/midnight-quirks.md` and `<!-- BEGIN VENDORED: forever quirks catalog vX.Y.Z …` in
   `docs/forever-quirks.md`, names the current standard version. *Fix:*
-  `/dev-copilot:wow-revendor-standards`, then re-run the check. *Evaluated by:* check.
-- **releasing-§2.B4 — The four-suite battery passes.** Two gates, at two moments. *Evidence, check:* the
-  commit gate exactly as the addon's `CLAUDE.md` writes it (typically `lua tests/run.lua`, the same under
+  `/dev-copilot:wow-update` (its `wow-revendor-standards` step). *Evaluated by:* check.
+- **releasing-§2.B4 — The four-suite battery passes.** Two gates, both before the bump. *Evidence, the
+  commit gate:* exactly as the addon's `CLAUDE.md` writes it (typically `lua tests/run.lua`, the same under
   `KA0S_KIT_CLIENT=forever` for a dual-client addon, and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .`
-  at 0 warnings and 0 errors) passes at HEAD; these write no file. *Evidence, bump:* the release run's
-  `docs/automated-tests/<run>/manifest.json` shows all four suites at `pass` and
+  at 0 warnings and 0 errors), run again at HEAD by every checklist run, and it passes; it writes no
+  file. *Evidence, the battery:* the newest release run for the proposed version,
+  `docs/automated-tests/<run>/manifest.json`, shows all four suites at `pass` (a `perf` skip only for one
+  of the two reasons automated-tests-§3 sanctions, said in the release notes) and
   `suites.complexity.warnings` at `0` (no function above CCN 15), with `blindFiles` at `0`
-  (automated-tests-§3, *The release gate*). *Evaluated by:* check (the commit gate), bump (the battery).
+  (automated-tests-§3, *The release gate*). **The battery counts only while it still covers the tree**:
+  every file changed between its commit and HEAD is under `docs/`, or is `README.md`, `CLAUDE.md` or
+  `DEPENDENCIES.md`. After the bump other files **MAY** differ too, when replacing the old version number
+  with the new one in the battery's copy gives exactly the file at HEAD. Any other difference (`libs/`,
+  `tests/` and the TOC included) means the battery is run again. *Evaluated by:* check, and again after
+  bump.
 - **releasing-§2.B5 — Each Interface number is current (ruling 5).** *Evidence:* the TOC's
   `## Interface:` line has the shape the roster's Clients value asks for (toc-file-§3); its Retail number
   is the current Live Retail interface, the number `/dev-copilot:wow-bump-interface` determines (when
   the check cannot determine it, the row is `not evaluated`, which blocks, and names the number to
-  confirm; the owner's confirmed number, passed to the check as an argument, is then the evidence); its
-  Forever number is the one in clients-§1's table; and the README's Interface badges show the same numbers (documentation-§1). *Fix:*
-  `/dev-copilot:wow-bump-interface`. *Evaluated by:* check.
+  confirm; the owner's confirmed number, passed to the check as an argument or read from the attempt
+  file, is then the evidence); its Forever number is the one in clients-§1's table; and the README's Interface badges show the same numbers (documentation-§1). *Fix:*
+  `/dev-copilot:wow-update` (its `wow-bump-interface` step). *Evaluated by:* check.
 - **releasing-§2.B6 — Each client's quirks catalog is current (ruling 5).** *Evidence:* every quirks file
   the roster's Clients value requires exists, `docs/midnight-quirks.md` when Clients includes Retail
   (client-quirks-§1) and `docs/forever-quirks.md` when it includes Forever (forever-quirks-§1), and its
   vendored block carries the current standard version (the same stamp B3 reads). A file for a client
   the addon does not ship is a retired name and is reported here too. *Fix:*
-  `/dev-copilot:wow-revendor-standards`. *Evaluated by:* check.
+  `/dev-copilot:wow-update` (its `wow-revendor-standards` step). *Evaluated by:* check.
 - **releasing-§2.B7 — A dual-client addon loads cleanly on each client (ruling 5).** Applies when the
   roster's Clients value is `Retail · Forever`; `n/a` otherwise. *Evidence:* `docs/smoke-tests.md` has a
   check that the addon loads with no Lua error at login and after `/reload` (naming its clients, as
@@ -224,29 +297,45 @@ commit of releasing-§4 step 4 carries the bundle of the run that cleared the re
   the check edits no document. A finding about the README's shape is reported under B16, not here.
   sync-docs itself has no report-only mode; when its analysis cannot be run that way, the row is
   `not evaluated`, which blocks. Any finding blocks until `/dev-copilot:sync-docs` is run and its
-  changes committed. *Evaluated by:* check.
+  changes committed, which pre-release does. After the bump the check reads only the files changed since
+  the last clean read. *Evaluated by:* check, and again after bump.
 - **releasing-§2.B14 — The CurseForge project matches the repo (ruling 8).** Applies when the addon is
   published on CurseForge, which is read from its TOC: a TOC at HEAD carries the `## X-Curse-Project-ID:`
   field (toc-file-§1: published means the project exists, and the field goes in when it is created). `n/a`
   when no TOC carries it, citing the comment that stands where the field would go (Ka0s Skin Tester's `#
   X-Curse-Project-ID: never published on CurseForge (...)`; run lead, 2026-12-25, under the owner's
-  standing instruction). *Evidence:* `docs/curseforge.json` exists, and
+  standing instruction). *Evidence, check:* `docs/curseforge.json` exists; without it the row is `block`. With it the row
+  is `owed` until after the bump, even when the page matches today's README: the bump's Version History
+  row is not on it yet (owner ruling of 2026-12-26). *Evidence, after bump:*
   `/dev-copilot:wow-update-curseforge-project check` (which writes nothing to CurseForge) shows no
-  difference in the description or the settings. *Fix:* the same command's `apply`, run once the bump
-  commit is on the default branch and pushed (releasing-§4 step 6). Before then the row is `owed`,
-  even when the page matches today's README: the bump's Version History row is not on it yet (owner
-  ruling of 2026-12-26). *Evaluated by:* after bump.
+  difference in the description or the settings, read after the last save and with nothing unpushed. When
+  the page was not read, the row is `not evaluated`, which blocks the tag. *Fix:* the same command's
+  `apply`, run once the bump commit is on the default branch and pushed (releasing-§4 step 6).
+  *Evaluated by:* check (the file), after bump (the page).
 - **releasing-§2.B15 — The test and sim data were re-looked at.** *Evidence:* the release run's
   `docs/automated-tests/<run>/ANALYSIS.md` records the re-look at the test-mode data and the simulator
-  scenarios (versioning-git; preview-mode, *Kept current at every release*). *Evaluated by:* bump.
+  scenarios (versioning-git; preview-mode, *Kept current at every release*). Pre-release runs the
+  re-look before the battery. **A P1 row the re-look left open blocks**, whatever the answer in the
+  section says: wrong or unsafe sample data does not ship. *Evaluated by:* check.
 - **releasing-§2.B16 — The README passes the README skill's check (owner ruling of 2026-12-25).**
   *Evidence:* `/dev-copilot:wow-readme check`, run over the addon read-only (it edits nothing), reports
   no finding against the README's shape (documentation-§1: the H1 and badges, the section order, the
   `## Usage` sub-sections and word budgets of item 5 and anti-pattern #148, no numbered list, no
   bundled-library inventory, the credits); the check lists each finding with its `file:line` and
   carries it in its record's `02_OWED.md`. When the skill cannot be run, the row is `not evaluated`,
-  which blocks. *Fix:* `/dev-copilot:wow-readme apply`, its changes committed, then re-run the check.
+  which blocks. *Fix:* `/dev-copilot:wow-readme apply`, its changes committed, which pre-release does.
   *Evaluated by:* check.
+- **releasing-§2.B17 — No open MUST deviation of Medium grade or above in the newest audit (v2.151.0).**
+  *Evidence:* the newest `docs/audits/` bundle (the last in `ls -v` order), named with the standard
+  version it audited against, and each of its MUST rows graded Medium or higher with its state. The grade
+  is read from each row, because audits lay it out differently; Low and Info rows are W6. Audit bundles
+  are frozen, so a row's state is read from the tree, not the bundle. A row is **closed** when a commit
+  after the audit has a subject that starts with the row's id **and** the check reads the lines the row
+  cites at HEAD and finds the rule met; the commit is the evidence. A commit that names the id and leaves
+  the rule broken closes nothing. A row of `## Documented deviations` (documentation-§3) or a waiver
+  (*Waivers*, above) closes it too. Otherwise it is **open**, and blocks. No audit bundle is `not
+  evaluated`. Fixing a row does not call for a new audit. *Fix:* the owner accepts the row in pre-release's
+  one list, and `/dev-copilot:wow-apply-fixes` makes the change. *Evaluated by:* check.
 
 #### Warnings
 
@@ -265,11 +354,20 @@ commit of releasing-§4 step 4 carries the bundle of the run that cleared the re
 - **releasing-§2.W4 — Nothing for players changed.** Every commit since `<tag>` touches only paths
   `.pkgmeta` ignores (packaging), so the release would ship the same package under a new number.
   *Evidence:* `git diff --name-only <tag>..HEAD` against `.pkgmeta`'s `ignore:` list.
+- **releasing-§2.W5 — Seed lists checked against an older game build (v2.151.0).** A flavor in the addon's
+  `docs/validate-seeds.md` contract was last validated against a build older than its client's newest live
+  one (clients-§10). `n/a` for an addon with no contract. *Evidence:* the contract's own status per
+  flavor, with both builds. *Fix:* `/dev-copilot:wow-validate-seeds`.
+- **releasing-§2.W6 — Open MUST deviations graded Low (v2.151.0).** The rows of the newest audit that B17
+  would block on were they graded Medium: a MUST row graded Low or Info that is open by B17's test.
+  *Evidence:* the ids and their count.
 
 ### 3. The version proposal (MUST, owner ruling 10)
 
-The pre-release check **proposes** the next version; the owner confirms it, and `/dev-copilot:bump-version`
-takes the confirmed number. Nobody picks a number to match another addon's, except that a first release MAY
+The checklist **proposes** the next version. The owner confirms it in `/dev-copilot:wow-release`'s one
+question (releasing-§4 step 3), and `/dev-copilot:bump-version` takes the confirmed number. A number the
+owner names instead is kept in the attempt file and stands over the proposal until the tag; the battery
+(B4) and the record then have to name it. Nobody picks a number to match another addon's, except that a first release MAY
 start at the collection's current number (releasing-§1).
 
 - **Read from the changes since `<tag>`.** The check reads `git log --no-merges <tag>..HEAD` and the diffs
@@ -286,39 +384,62 @@ start at the collection's current number (releasing-§1).
 
 ### 4. The order of operations (MUST)
 
-1. **Re-vendor first, when B2 or B3 fails.** LibKa0s through `/dev-copilot:wow-revendor-libka0s`, then the
+1. **Run `/dev-copilot:wow-pre-release <addon>`.** It starts with the update, first because everything
+   after it is measured on the updated tree: LibKa0s through `/dev-copilot:wow-revendor-libka0s`, then the
    standard through `/dev-copilot:wow-revendor-standards`, each its own commit (versioning-git) with its
-   re-vendor bundle (audit-review-history). Smoke checks the re-vendor adds join B8.
-2. **Run `/dev-copilot:wow-pre-release-check <addon>`** and clear its blockers: the in-game smoke rows
-   the owner runs or rules (B7, B8), the fixes and issues (B9), the upgrade test (B10), a capture
-   (B11), the doc sync (B13), the README apply (B16). Re-run it until the only rows left are `owed`;
-   the CurseForge apply (B14) is one of them and waits for step 6.
-   Each run rewrites the day's `docs/pre-release-checklist/<YYYY-MM-DD>/` record, whose `02_OWED.md` is
-   the list still to clear (releasing-§2, *The record*).
-3. **Confirm the proposed version** (releasing-§3) with the owner.
-4. **Bump and record, in one commit,** with `/dev-copilot:bump-version <X.Y.Z>`. It runs the pre-release
-   check first and refuses on any blocker, then runs the four-suite battery (B4) and the test and sim
-   re-look (B15), and writes the version (B12). The release run's `docs/automated-tests/<run>/` bundle
-   and its `RESULTS.md` row are committed in the same change that bumps the version and rolls the README
-   forward, with the pre-release record of the run that cleared it (automated-tests-§4, automated-tests-§6).
-5. **Merge and push the bump on the owner's ask.** When the release was cut on a feature branch, its
-   `--no-ff` merge brings the bump onto the default branch; then the default branch is pushed, without
-   the tag (versioning-git).
+   re-vendor bundle (audit-review-history), then the Interface numbers. Smoke checks a re-vendor adds join
+   B8. Then the audit, the accepted fixes, the seeds, the test and sim re-look (B15), the docs (B13), the
+   README (B16), the four-suite battery for the proposed version (B4) and the checklist, whose record it
+   commits (releasing-§2, *What pre-release fixes and what it asks*).
+2. **The owner clears their list:** the in-game smoke rows they run or rule (B7, B8), a capture (B11), the
+   open bugs (B9), the questions left open. Then pre-release runs again; steps whose result still holds are
+   skipped. Each run rewrites the day's record, whose `02_OWED.md` is the list still to clear.
+3. **One yes, in `/dev-copilot:wow-release <addon>`** (owner ruling of 2026-12-28). It asks once, showing
+   the version and why that number, the release notes as the Version History row will read, the warnings,
+   the CurseForge rows that will change, and steps 4 to 9 by name, the merge, the pushes, the tag and the
+   tag push among them. **A yes that names those steps is the owner's ask for exactly those steps**, and
+   for nothing else (versioning-git). The owner **MAY** say yes and keep the tag push back. It covers one
+   run: a stop ends it, and going on is a new question that lists the steps left.
+4. **Bump, in one commit of its own,** `Release X.Y.Z`, with `/dev-copilot:bump-version X.Y.Z`. It refuses
+   unless the addon is ready (*Ready*, below), then writes the version (B12) and rolls the README's
+   Version History forward, and changes nothing else. A version that was bumped and never tagged is not a
+   second row: the next bump retitles that row.
+5. **Merge and push the bump.** When the release was cut on a feature branch, its `--no-ff` merge brings
+   the bump onto the default branch; then the default branch is pushed, without the tag (versioning-git).
 6. **Sync the CurseForge page.** `/dev-copilot:wow-update-curseforge-project apply` reads the default
    branch as merged and pushed, so the description it writes is the release README, Version History
-   row included. This clears B14 (owner ruling of 2026-12-26).
-7. **Re-run the check.** The `bump` and `after bump` rows now evaluate, and every row is `pass`,
-   `warn` or `n/a`. Its record is committed on the default branch (it is the only change) and pushed
-   on the owner's ask, so the tag carries it.
-8. **Tag only on the owner's ask.** `<X.Y.Z>-release` on the default branch's head once step 7 is
-   clean: the bump commit, or the `--no-ff` merge that brought it onto the default branch (where the
-   2.1.0 tags sit), or the record commit of step 7 that follows either. It is created only when the
-   owner explicitly asks for it (versioning-git). No tool tags on its own.
-9. **Push the tag on the owner's ask.** CurseForge builds the file from the tag.
+   row included (owner ruling of 2026-12-26). It changes only what the yes showed; a new difference is
+   left alone and stops the tag at step 7. When a logo upload writes its hash into
+   `docs/curseforge.json`, that commit is pushed before step 7. This clears B14.
+7. **Re-check, and push its record.** The checklist runs again as `after bump`, and every row is `pass`,
+   `warn` or `n/a`, or a blocker the owner waived; none is `owed`. Its record is committed on the default
+   branch (it is the only change) and pushed, so the tag carries it.
+8. **Tag.** `/dev-copilot:wow-tag-release` creates `<X.Y.Z>-release` on the default branch's head once step
+   7 is clean and pushed: the record commit of step 7, which follows the bump commit or the `--no-ff` merge
+   that brought it onto the default branch (where the 2.1.0 tags sit).
+9. **Push the tag,** by its name. CurseForge builds the file from it.
+
+**Ready (MUST).** Steps 4 and 8 go ahead only on a ready result, judged by one tested helper from the
+committed `result.json` and the tree, never from what a chat said. **Before the bump** all of these hold:
+the newest record is committed, is of the `check` moment and reads *ready*; the tree is clean; nothing but
+`docs/pre-release-checklist/` changed since the commit it evaluated; the newest LibKa0s tag, the standard's
+version and the open critical and high bugs, read again now, still give the same answer; the battery names
+this version and still covers the tree (B4); and the attempt file has no open question that changes files
+or blocks the release. **After the bump** the record is of the `after bump` moment with no blocker `owed`,
+the tree, battery and question conditions hold again, and HEAD is the default branch as pushed. Anything
+else refuses, naming every reason.
+
+**Only on the owner's ask.** No merge, push or tag happens that no yes named. Two commands create or push a
+release tag, `/dev-copilot:wow-tag-release` run by hand, which asks first, and `/dev-copilot:wow-release`
+through it, on the yes of step 3. No other tool tags. A release done step by step by hand asks at each of
+steps 5, 7, 8 and 9 instead.
 
 ### 5. After the tag (MUST, owner ruling 11)
 
-- **Confirm the build.** Run `/dev-copilot:wow-curseforge-releases <addon>`. Its journal run (in
+`/dev-copilot:wow-release` prints these two as its next steps; it does neither.
+
+- **Confirm the build.** Run `/dev-copilot:wow-curseforge-journal <addon>`, whose first step is
+  `/dev-copilot:wow-curseforge-releases`. Its journal run (in
   `Ka0sAddonsCommonTasks/journal/curseforge/`, never in the addon) records the new file and confirms
   CurseForge built it: the file is there under the tag, with its release type and the game versions of
   every client the roster's Clients value names. A file that is missing, or tagged for the wrong game
@@ -344,6 +465,8 @@ start at the collection's current number (releasing-§1).
 - **LibKa0s** releases by its own `docs/releasing.md`: per-file LibStub minors, the bump commit, the
   record commit, then the `vX.Y.Z` tag on the owner's ask (library-stack-§7). releasing-§2's checks
   apply to it where it has what they read (B1, B4, B8, B9, B12, B13); B2 and B3 do not, because it is
-  the upstream they measure against.
+  the upstream they measure against. It has no pre-release run and no record of this section's kind, so
+  `/dev-copilot:bump-version` still runs the whole four-suite gate itself there, before it edits anything,
+  and nothing it does waits for a ready result.
 - **WowAddonStandards and dev-copilot** release as their own `CLAUDE.md` says; this section does not bind
   them (documentation-§8).

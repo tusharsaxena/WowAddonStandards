@@ -15,7 +15,9 @@ list). This playbook says *how to run the audit and where to put the results*; t
 A **read-only** compliance measurement: it snapshots the addon, measures it against the then-current
 standard, catalogs every deviation with evidence, and produces a remediation **plan**. An audit
 **never modifies addon code** — remediation is a separate, follow-up engagement that executes the
-plan this audit writes.
+plan this audit writes: the owner accepts rows, by hand or in `/dev-copilot:wow-pre-release`'s one list,
+and `/dev-copilot:wow-apply-fixes` makes them, one commit per row with the row's id opening the subject.
+Each row therefore carries its rule's strength and its impact grade, which releasing-§2.B17 and W6 read.
 
 Each run is a **frozen, point-in-time snapshot**. A new audit never edits an old one — it drops a new
 dated folder beside it.
@@ -1665,7 +1667,8 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        unmarked session is #97 as well. Behavior is the owner's in-client smoke.
        **Then check the release re-look** (`preview-mode`, *Kept current at every release*,
        v2.87.0). Find the newest release bundle: the newest `docs/automated-tests/*/manifest.json`
-       whose `release` is not null. If that release is the addon's first after v2.87.0 or a later
+       whose `release` is not null (from v2.151.0 it is made before the bump, so it MAY name a version not
+       yet tagged). If that release is the addon's first after v2.87.0 or a later
        one, its `ANALYSIS.md` **MUST** carry `## Preview and simulation data` with one of the four
        answers and a list of the files reviewed. A missing section, a missing answer, or *Not
        applicable* in an addon that has a test mode or a simulator is a **MUST** finding against
@@ -1881,9 +1884,16 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        before *Skin* and *Keybindings*) is a SHOULD. On an older vendor all of this is a re-vendor
        item, not a finding.
      - **(o) Settings coverage and the register (options-ui-§25 to §30, anti-patterns #141 to #144,
-       v2.138.0).** Find the addon's newest coverage bundle, `ls -d docs/settings-coverage/*/`. With
-       none, coverage has not run: an uncovered element is a **coverage item**, listed in the report
-       for the next `/dev-copilot:wow-settings-coverage` run, never a #141 finding (§25,
+       v2.138.0).** Find the addon's newest coverage bundle: the newest `docs/settings/*/` whose
+       `04_PLAN.md` has a `Lenses:` line naming `coverage`, or, with none, the newest older
+       `docs/settings-coverage/*/`:
+
+       ```bash
+       grep -lE '^\**Lenses:.*coverage' docs/settings/*/04_PLAN.md; ls -d docs/settings-coverage/*/
+       ```
+
+       With none, coverage has not run: an uncovered element is a **coverage item**, listed in the report
+       for the next `/dev-copilot:wow-settings` run, never a #141 finding (§25,
        *Commencement*). With one, read its gap list and the owner's rulings and confirm each ruled gap
        landed: a gap ruled *setting* is a row at the path the ruling names, and a gap ruled *fixed* is
        a row in the register. Then read the register itself: `docs/settings-panel.md` ends in a section
@@ -1911,12 +1921,15 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        own schema-drawn tabs (on the General page: after *Master controls* and the other tabs, and
        directly before *Window*, *Skin* and *Keybindings*, §24) is a §30 SHOULD finding.
      - **(p) The panel review (options-ui-§31 to §35, anti-patterns #145 to #147, v2.138.0).** Find
-       the newest review bundle, `ls -d docs/settings-review/*/`. With none, the review is not yet
+       the newest `docs/settings/*/` bundle whose `Lenses:` line names `words`, or, with none, the newest older
+       `docs/settings-review/*/` one. With neither, the review is not yet
        done: list the tabs and rows that would draw a finding as **review items**, never as #145,
        #146 or #147 findings, except for a tab, section, row or label added after v2.138.0, which
-       binds from the start. With one, confirm its shape (§35, read from code since v2.139.0): a
-       single `findings.md` with its `Status:` line, each finding citing a rule in `filename-§N` form
-       and carrying the owner's ruling; a fix made with no ruling is a §35 finding. A bundle never
+       binds from the start. With one, confirm its shape (§35, v2.151.0): `01_INVENTORY.md`,
+       `02_FINDINGS.md`, `03_PROPOSAL.md` and `04_PLAN.md`, the last with its `Status:` and `Lenses:`
+       lines, each finding citing a rule in `filename-§N` form and ending in one of the owner's rulings in
+       `04_PLAN.md`; a fix made with no ruling is a §35 finding. An older `docs/settings-review/` bundle
+       is a single `findings.md` with its `Status:` line, compliant as it stands. A bundle never
        needs screenshots, so a missing `captures/` folder or capture checklist is not a finding, and
        one left from v2.138.0 is history, not an open step. Then confirm each finding ruled *fix*
        landed. Read the schema for what binds today: a `group` or subsection named for a module,
@@ -1932,7 +1945,7 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
 
        Classify every hit before filing: a composed row's library text is never the host's finding
        (§32, §33), and a gap in it is filed on `LibKa0s`. A section over 12 rows or a tab over 6
-       sections with no reason recorded in a review bundle is a §34 SHOULD finding (no anti-pattern).
+       sections with no reason recorded in a settings bundle is a §34 SHOULD finding (no anti-pattern).
        A row label over §35's 40-character budget, counted on the resolved enUS string with its
        parenthesis, is a SHOULD finding against §6 (§35's one layout proxy, no anti-pattern).
      - **Not a deviation:** an addon on a LibKa0s tag that predates the composers, the reorder
@@ -2159,10 +2172,12 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      sits on the bump commit, or on the `--no-ff` merge that brings it onto the default branch, or
      (from v2.142.0) on the commit that records the post-bump re-run of the check (releasing-§4
      step 7), and
-     the bump commit carries the release run's `docs/automated-tests/<run>/` bundle (releasing-§4,
-     automated-tests-§6) and, for a release cut from v2.140.0, the pre-release record
-     `docs/pre-release-checklist/<date>/` of the run that cleared it, its `00_SUMMARY.md` reading
-     *ready* (releasing-§2, *The record*); the version moved by the level
+     the tree of the bump commit holds the release run's `docs/automated-tests/<run>/` bundle, its
+     manifest naming that version (releasing-§4, automated-tests-§6), and, for a release cut from v2.140.0,
+     the pre-release record `docs/pre-release-checklist/<date>/` of the run that cleared it, its
+     `00_SUMMARY.md` reading *ready* (releasing-§2, *The record*). Up to v2.150.0 all three are one commit;
+     from v2.151.0 they are three, battery, record, bump, and the tag's own tree holds an after-bump
+     record with no blocker `owed` and any waiver dated, with a reason, on B11 or B17 only; the version moved by the level
      releasing-§3 reads from the commits since the previous tag, and was not set to match another
      addon, a first release excepted, which MAY start at the collection's current number
      (releasing-§1, v2.148.0); the vendored LibKa0s and the quirks blocks were current at the tag
@@ -2173,8 +2188,9 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      and the version is named in the TOC, the README's Version History and every constant (B12). A
      tag that was moved or recreated, or a version number reused for a different build, is a
      releasing-§6 MUST failure (`git ls-remote --tags origin` against the local tags). Do not run
-     the pre-release check from an audit: it is a release step that reads the network and writes its own record, and the
-     audit reports the record, not a fresh verdict.
+     `/dev-copilot:wow-pre-release` or `/dev-copilot:wow-release-checklist` from an audit: pre-release runs
+     this audit as one of its own steps, so it would loop, the checklist is a release step that reads the
+     network and writes its own record, and the audit reports the record, not a fresh verdict.
    - **Evidence for a shared-subsystem finding cites the descriptor, not the behavior.** The
      compliance claim for e.g. the debug console is `core/DebugLogSetup.lua:<line>` showing the
      `LibStub("LibKa0s-DebugLog-1.0")` lookup, the descriptor fields, and the stub branch — plus the
