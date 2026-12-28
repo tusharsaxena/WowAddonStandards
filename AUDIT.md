@@ -2183,20 +2183,20 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      the pre-release record `docs/pre-release-checklist/<date>/` of the run that cleared it, its
      `00_SUMMARY.md` reading *ready* (releasing-§2, *The record*). Up to v2.150.0 all three are one commit;
      from v2.151.0 they are three, battery, record, bump, and the tag's own tree holds an after-bump
-     record with no blocker `owed` and any waiver dated, with a reason, on B11 or B17 only; the version moved by the level
-     releasing-§3 reads from the commits since the previous tag, and was not set to match another
-     addon, a first release excepted, which MAY start at the collection's current number
-     (releasing-§1, v2.148.0); the vendored LibKa0s and the quirks blocks were current at the tag
-     (releasing-§2.B2, B3, B6, read with `git show <tag>:CLAUDE.md` and the quirks files at the tag);
-     every smoke check new between the two tags was cleared at the tag, by releasing-§2's *A `Result:`
-     line's state* (B8, `git show <tag>:docs/smoke-tests.md`); a schema change between the two tags
-     has its upgrade test (B10);
-     and the version is named in the TOC, the README's Version History and every constant (B12). A
-     tag that was moved or recreated, or a version number reused for a different build, is a
-     releasing-§6 MUST failure (`git ls-remote --tags origin` against the local tags). Do not run
-     `/dev-copilot:wow-pre-release` or `/dev-copilot:wow-release-checklist` from an audit: pre-release runs
-     this audit as one of its own steps, so it would loop, the checklist is a release step that reads the
-     network and writes its own record, and the audit reports the record, not a fresh verdict.
+     record with no blocker `owed` and any waiver dated, with a reason, on B11 or one named audit
+     deviation (B17) only; the version moved by the level releasing-§3 reads from the commits since the
+     previous tag, and was not set to match another addon, a first release excepted, which MAY start at
+     the collection's current number (releasing-§1, v2.148.0); the vendored LibKa0s and the quirks blocks
+     were current at the tag (releasing-§2.B2, B3, B6, read with `git show <tag>:CLAUDE.md` and the quirks
+     files at the tag); every smoke check new between the two tags was cleared at the tag, by
+     releasing-§2's *A `Result:` line's state* (B8, `git show <tag>:docs/smoke-tests.md`); a schema change
+     between the two tags has its upgrade test (B10); and the version is named in the TOC, the README's
+     Version History and every constant (B12). A tag that was moved or recreated, or a version number
+     reused for a different build, is a releasing-§6 MUST failure (`git ls-remote --tags origin` against
+     the local tags). Do not run `/dev-copilot:wow-pre-release` or `/dev-copilot:wow-release-checklist`
+     from an audit: pre-release runs this audit as one of its own steps, so it would loop, the checklist
+     is a release step that reads the network and writes its own record, and the audit reports the record,
+     not a fresh verdict.
    - **Evidence for a shared-subsystem finding cites the descriptor, not the behavior.** The
      compliance claim for e.g. the debug console is `core/DebugLogSetup.lua:<line>` showing the
      `LibStub("LibKa0s-DebugLog-1.0")` lookup, the descriptor fields, and the stub branch — plus the

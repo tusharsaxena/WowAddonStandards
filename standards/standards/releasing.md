@@ -95,10 +95,13 @@ change to this standard, with its version bump.
   only pass then: the new version number (B12), and the CurseForge page (B14), because its description
   is a copy of the merged README and the bump adds the Version History row (owner ruling of
   2026-12-26). Before its moment such a row is reported *owed*, not passed, and it does not stop the
-  bump. **B12 and B14 are the only rows that may be `owed`, and only before the bump. After the bump no
-  blocker may be `owed`**: one that is blocks the tag. The run is told which moment it is; it never
-  infers it from the TOC, because an addon can be bumped and never tagged. (Through v2.150.0 there was
-  a third moment, `bump`, for B4's battery and B15.)
+  bump. A check evaluated only at `check` is not read again after the bump: the re-check carries its state
+  over from the ready record the bump rested on, because nothing it reads in the tree may have changed
+  since, and a LibKa0s tag or a standard version that lands in between waits for the next release. **B12
+  and B14 are the only rows that may be `owed`, and only before the bump. After the bump no blocker may be
+  `owed`**: one that is blocks the tag. The run is told which moment it is; it never infers it from the
+  TOC, because an addon can be bumped and never tagged. (Through v2.150.0 there was a third moment,
+  `bump`, for B4's battery and B15.)
 
 **The report.** The checklist is **read-only apart from its record and the attempt file** (owner ruling 9
 of 2026-12-24, amended 2026-12-25 and 2026-12-28; the rule binds the checklist, not the pre-release run
@@ -138,7 +141,8 @@ CurseForge, file a pre-release finding as a GitHub issue, or write a smoke check
   and a recommendation, and beside it what only they can do in game. Their answers are applied in a
   second pass. A question the second pass raises is saved and reported at the end, never a second stop.
 - **Silence is never a yes.** An item left unanswered stays open or is recorded as *leave*, which means
-  "not in this release" and nothing more. *Leave* does not close an item that blocks the release.
+  "not in this release" and nothing more. *Leave* does not close an item that blocks the release. For a finding
+  of B13 or B16 it is recorded only when the owner said it about that finding.
 - **It ends** ready, with what only the owner can clear, or stopped at a named step. The same command
   run again goes on from there.
 
@@ -190,7 +194,8 @@ The bundle is dev-only (`docs/` is ignored by `.pkgmeta`, packaging), and docume
 *Documentation map* names the store once as a directory.
 
 **Waivers (v2.151.0).** The owner **MAY** waive two blockers and no other: **B11** (the in-game capture)
-and **B17** (one open audit deviation, named by its id). A waiver is the owner's own word, recorded in the
+and **B17** (one open audit deviation, named by its id; never the row as a whole, so a deviation found later
+still blocks). A waiver is the owner's own word, recorded in the
 attempt file with its **date and its reason**, and it ends with the release tag: the next release asks
 again. Smoke rows (B7, B8) are never waived, only run in game or ruled by the owner. Every other blocker
 is met or it blocks.
@@ -228,10 +233,10 @@ is met or it blocks.
   `suites.complexity.warnings` at `0` (no function above CCN 15), with `blindFiles` at `0`
   (automated-tests-§3, *The release gate*). **The battery counts only while it still covers the tree**:
   every file changed between its commit and HEAD is under `docs/`, or is `README.md`, `CLAUDE.md` or
-  `DEPENDENCIES.md`. After the bump other files **MAY** differ too, when replacing the old version number
-  with the new one in the battery's copy gives exactly the file at HEAD. Any other difference (`libs/`,
-  `tests/` and the TOC included) means the battery is run again. *Evaluated by:* check, and again after
-  bump.
+  `DEPENDENCIES.md`. Once the TOC carries the battery's version, tagged or not, other files **MAY** differ
+  too, when replacing the old version number with the new one in the battery's copy gives exactly the file
+  at HEAD. Any other difference (`libs/`, `tests/` and the TOC included) means the battery is run again.
+  *Evaluated by:* check, and again after bump.
 - **releasing-§2.B5 — Each Interface number is current (ruling 5).** *Evidence:* the TOC's
   `## Interface:` line has the shape the roster's Clients value asks for (toc-file-§3); its Retail number
   is the current Live Retail interface, the number `/dev-copilot:wow-bump-interface` determines (when
@@ -264,7 +269,7 @@ is met or it blocks.
   --state open --label bug --label severity:critical` and the same with `severity:high` (the labels of
   audit-review-history, *Pending-audit decisions live in GitHub issues*) both list nothing. Medium and
   low bugs, and enhancements, are W2. When `gh` cannot be reached the row is `not evaluated`, and blocks.
-  *Evaluated by:* check.
+  *Evaluated by:* check, and again after bump.
 - **releasing-§2.B10 — A changed SavedVariables schema has an upgrade test (ruling 6).** Applies when the
   schema changed since `<tag>`: `NS.SCHEMA_VERSION` holds a different value at HEAD than at `<tag>`, or a
   migration step was added (savedvariables-§1); read from `git diff <tag>..HEAD` over the files that
@@ -298,8 +303,10 @@ is met or it blocks.
   the check edits no document. A finding about the README's shape is reported under B16, not here.
   sync-docs itself has no report-only mode; when its analysis cannot be run that way, the row is
   `not evaluated`, which blocks. Any finding blocks until `/dev-copilot:sync-docs` is run and its
-  changes committed, which pre-release does. After the bump the check reads only the files changed since
-  the last clean read. *Evaluated by:* check, and again after bump.
+  changes committed, which pre-release does, **or the owner ruled on it**: a finding put to them in the
+  one list and answered *no* or *leave* is listed with that answer and its date and does not block, while
+  its evidence stays the same. After the bump the check reads only the files changed since the last clean
+  read. *Evaluated by:* check, and again after bump.
 - **releasing-§2.B14 — The CurseForge project matches the repo (ruling 8).** Applies when the addon is
   published on CurseForge, which is read from its TOC: a TOC at HEAD carries the `## X-Curse-Project-ID:`
   field (toc-file-§1: published means the project exists, and the field goes in when it is created). `n/a`
@@ -323,7 +330,8 @@ is met or it blocks.
   no finding against the README's shape (documentation-§1: the H1 and badges, the section order, the
   `## Usage` sub-sections and word budgets of item 5 and anti-pattern #148, no numbered list, no
   bundled-library inventory, the credits); the check lists each finding with its `file:line` and
-  carries it in its record's `02_OWED.md`. When the skill cannot be run, the row is `not evaluated`,
+  carries it in its record's `02_OWED.md`. A finding the owner answered *no* or *leave* is listed and does not
+  block, as in B13. When the skill cannot be run, the row is `not evaluated`,
   which blocks. *Fix:* `/dev-copilot:wow-readme apply`, its changes committed, which pre-release does.
   *Evaluated by:* check.
 - **releasing-§2.B17 — No open MUST deviation of Medium grade or above in the newest audit (v2.151.0).**
@@ -346,9 +354,10 @@ is met or it blocks.
   `docs/debug-coverage/<date>/` bundle of `/dev-copilot:wow-debug-coverage` has no open row of either kind.
   A row is closed by the change, read at HEAD in the lines it cites, or, for a missing trace, by the owner's
   ruling recorded in `docs/debug.md` (debug-logging-§8, *Not traced on purpose*). The bundle counts while no
-  Lua the check reads has changed since, sample data and the version number aside, and debug-logging reads
-  as it did for that bundle; otherwise, and with no bundle, the row is `not evaluated`. *Fix:* the owner
-  approves the row in pre-release's one list, and the same command builds it. *Evaluated by:* check.
+  Lua the check reads has changed since, comments, sample data and the version number aside, and
+  debug-logging reads as it did for that bundle; otherwise, and with no bundle, the row is `not
+  evaluated`. *Fix:* the owner approves the row in pre-release's one list, and the same command builds it.
+  *Evaluated by:* check.
 
 #### Warnings
 
@@ -429,18 +438,21 @@ start at the collection's current number (releasing-§1).
    row included (owner ruling of 2026-12-26). It changes only what the yes showed; a new difference is
    left alone and stops the tag at step 7. When a logo upload writes its hash into
    `docs/curseforge.json`, that commit is pushed before step 7. This clears B14.
-7. **Re-check, and push its record.** The checklist runs again as `after bump`, and every row is `pass`,
-   `warn` or `n/a`, or a blocker the owner waived; none is `owed`. Its record is committed on the default
-   branch (it is the only change) and pushed, so the tag carries it.
+7. **Re-check, and push its record.** The checklist runs again as `after bump`, with the version and notes
+   of the ready record, and every row is `pass`, `warn` or `n/a`, or a blocker the owner waived; none is
+   `owed`. Its record is committed on the default branch (it is the only change) and pushed, so the tag
+   carries it.
 8. **Tag.** `/dev-copilot:wow-tag-release` creates `<X.Y.Z>-release` on the default branch's head once step
    7 is clean and pushed: the record commit of step 7, which follows the bump commit or the `--no-ff` merge
-   that brought it onto the default branch (where the 2.1.0 tags sit).
+   that brought it onto the default branch (where the 2.1.0 tags sit). A re-check blocked by anything but the
+   CurseForge page (B14) goes back to step 1.
 9. **Push the tag,** by its name. CurseForge builds the file from it.
 
 **Ready (MUST).** Steps 4 and 8 go ahead only on a ready result, judged by one tested helper from the
 committed `result.json` and the tree, never from what a chat said. **Before the bump** all of these hold:
 the newest record is committed, is of the `check` moment and reads *ready*; the tree is clean; nothing but
-`docs/pre-release-checklist/` changed since the commit it evaluated; the newest LibKa0s tag, the standard's
+`docs/pre-release-checklist/` changed since the commit it evaluated; the branch still holds everything on
+origin's default branch, read now (B1); the newest LibKa0s tag, the standard's
 version and the open critical and high bugs, read again now, still give the same answer; the battery names
 this version and still covers the tree (B4); and the attempt file has no open question that changes files
 or blocks the release. **After the bump** the record is of the `after bump` moment with no blocker `owed`,
