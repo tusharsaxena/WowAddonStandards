@@ -93,16 +93,20 @@ comment, and a declared default that masked legacy accounts until the addon stop
 
 For party/group/raid/PvP context-aware addons, **SHOULD** consider a per-zone profile model: `profile.party.arena`, `profile.party.party`, `profile.party.raid`, each carrying full settings (the model used by party-cooldown trackers).
 
-### 4. The diagnostics global — the one sanctioned non-AceDB SV
+### 4. The sanctioned non-AceDB SVs — the diagnostics global and the saved index table
 
-savedvariables-§1's "one global namespace `<Addon>DB`" has exactly **one** carve-out: the performance capture ring `<Addon>PerfDB` (performance-§5). It is a **second top-level SavedVariables global**, declared in the TOC alongside `<Addon>DB` (toc-file-§2) and written directly rather than through AceDB.
+savedvariables-§1's "one global namespace `<Addon>DB`" has exactly **two** carve-outs: the performance capture ring `<Addon>PerfDB` (performance-§5), and, only in an addon with an index store, the saved index table `<Addon>IndexDB` (below).
 
-The carve-out is **permission, not an obligation of its own**. It exists because performance-§5 requires the ring; an addon holding a recorded **no-combat-path exemption** (performance-§12) does not create the ring and therefore **MUST NOT** declare the global — an SV global nothing ever writes is a persisted empty table and a lie in the TOC. Such an addon is back to savedvariables-§1's single `<Addon>DB`, with no deviation to record beyond the register row the exemption already carries.
+**The diagnostics global, `<Addon>PerfDB`.** It is a **second top-level SavedVariables global**, declared in the TOC alongside `<Addon>DB` (toc-file-§2) and written directly rather than through AceDB.
+
+This carve-out is **permission, not an obligation of its own**. It exists because performance-§5 requires the ring; an addon holding a recorded **no-combat-path exemption** (performance-§12) does not create the ring and therefore **MUST NOT** declare the global — an SV global nothing ever writes is a persisted empty table and a lie in the TOC. Such an addon is back to savedvariables-§1's single `<Addon>DB` (beside the index table, where it has one), with no deviation to record beyond the register row the exemption already carries.
 
 - **MUST** stay **outside the AceDB tree**. Inside a profile it would be copied by "copy profile", wiped by "reset profile", and swapped out mid-capture by a profile switch. Diagnostics are not user settings and **MUST NOT** ride the settings lifecycle.
 - **MUST** be a bounded ring of most-recent captures — a hand-read snapshot store, not telemetry.
 - **MUST** carry its own schema stamp, owned by the library that writes it (performance-§8) and independent of the addon's `schemaVersion`.
-- **MUST NOT** be joined by further top-level globals. The carve-out is **narrow by construction**: one diagnostics global per addon, named after that addon. A second one needs a change to this standard, not a local decision.
+- **MUST NOT** be joined by further top-level globals, the saved index table below excepted. The carve-out is **narrow by construction**: one diagnostics global per addon, named after that addon. A second one needs a change to this standard, not a local decision.
+
+**A saved index table, `<Addon>IndexDB` (v2.152.0, SearchMaster#19).** An addon that hands a table to `ForeverDB.UseIndexStore` (`LibKa0s v1.148.0`) **MAY** declare one more top-level global for it, outside AceDB. It holds only indexes the library can rebuild; the library owns its key and shape, and throws the copy away when the key no longer matches. It **MUST** have a setting that turns it off and empties it, and it **MUST NOT** hold a user setting or a record. An addon that hands over no table **MUST NOT** declare it.
 
 ### 5. Defaulting a stored value: `== nil`, not `or` (MUST)
 

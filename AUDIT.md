@@ -1876,12 +1876,15 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
        compliant. On an older vendor all of this is a re-vendor item, not a finding.
      - **(n) The Window tab (options-ui-§24, anti-pattern #134, v2.133.0).** From the addon's re-vendor
        of `LibKa0s v1.134.0`. The General page carries a tab whose `group` is exactly `Window`, and
-       its rows are the three `O.FadeRows{ base = ... }` returns, in that order, with no label or
-       tooltip rewritten (no `strings` beyond a translation) and the three keys in the profile's
-       defaults; the addon calls `W.RegisterFade(addonName, ...)` over the same table:
+       its rows are the `O.FadeRows{ base = ..., toolScale = true }` returns, in that order, with no
+       label or tooltip rewritten (no `strings` beyond a translation) and the keys in the profile's
+       defaults. The fourth row, *Tool window scale*, needs `LibKa0s v1.148.0`: below it a missing
+       row is a re-vendor item, and from it a missing row, a fade `source` that does not answer
+       `toolScale`, or a host that scales a library tool window itself is a §24 deviation (an export
+       dialog that follows Master scale passes `scale` in its descriptor). The addon calls `W.RegisterFade(addonName, ...)` over the same table:
 
        ```bash
-       grep -rnE 'FadeRows|FadeDefaults|RegisterFade' --include='*.lua' core defaults settings
+       grep -rnE 'FadeRows|FadeDefaults|RegisterFade|ToolScale|toolScale' --include='*.lua' core defaults settings
        ```
 
        A missing tab, hand-written fade rows, keys stored outside the profile, or rows drawn with no

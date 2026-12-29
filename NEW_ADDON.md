@@ -244,7 +244,8 @@ disagreeing with the collection's intent while looking, in review, like it had b
    `marker` for the test or sim mode (preview-mode, *A minimized window keeps a marker*), show and
    hide every window and HUD display through the library's fader (`W.FadeShow` / `W.FadeHide`, a
    toggle reading `W.FadeShown`, the config registered by `W.RegisterFade(addonName, ...)` in
-   `OnInitialize`) and give the General page its *Window* tab of `O.FadeRows` rows
+   `OnInitialize`) and give the General page its *Window* tab of `O.FadeRows` rows,
+   with `toolScale = true` on `LibKa0s v1.148.0`+ for *Tool window scale*
    (standalone-windows, *Fading in and out*; options-ui-§24; v2.133.0; anti-pattern #134), and on
    `LibKa0s v1.135.0`+ build every lockable window's grip with `Core.MakeResizable`'s `isLocked` on the
    one stored lock, re-synced by the lock's one handler (`Core.SyncResizeGrips`), so a locked window's
@@ -511,7 +512,7 @@ disagreeing with the collection's intent while looking, in review, like it had b
 
 - **Author:** add1kted2ka0s (Ka0s) — **License:** MIT (always) — **Substrate:** Ace3
 - **Scope:** Retail and WoW Forever from one codebase — the new addon is scaffolded **dual-client by default**, row `Retail · Forever` in the roster, with one unsuffixed TOC carrying `## Interface: <retail>, <forever>` (toc-file-§3, clients). An addon the owner decides is single-client, because its core does not exist on the other client (clients-§2), is scaffolded as `Retail` or `Forever`, with one number and that value's two load-gating lines instead (`Forever`: `## Interface: 16001`, `## AllowLoadGameType: camelot`, `## ExcludeLoadGameType: standard`), and the reason written into the README and `docs/ARCHITECTURE.md` from the first commit
-- **TOC `Title`:** `Ka0s <Human Name>` — **SavedVariables:** `<Addon>DB` + `<Addon>PerfDB` (savedvariables-§4) — **Slash:** 2–3 lowercase chars
+- **TOC `Title`:** `Ka0s <Human Name>` — **SavedVariables:** `<Addon>DB` + `<Addon>PerfDB`, and `<Addon>IndexDB` last, only with an index store (savedvariables-§4) — **Slash:** 2–3 lowercase chars
 - **Folder name:** PascalCase (the TOC Title's CamelCase form, minus `Ka0s `)
 - **Standard:** built to & references <https://github.com/tusharsaxena/WowAddonStandards>
 

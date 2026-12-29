@@ -132,7 +132,7 @@ worse than no declaration, because a reader who trusts it subtracts the wrong pa
 
 ### 5. `<Addon>PerfDB` — the capture ring (MUST)
 
-- **MUST** declare a **second top-level SavedVariables global**, `<Addon>PerfDB`, in the TOC (toc-file-§1, toc-file-§2) and hand its **name** to the lib in the descriptor. This is the one sanctioned non-AceDB SV global (savedvariables-§4).
+- **MUST** declare a **second top-level SavedVariables global**, `<Addon>PerfDB`, in the TOC (toc-file-§1, toc-file-§2) and hand its **name** to the lib in the descriptor. This is the sanctioned diagnostics global, outside AceDB (savedvariables-§4).
 - **MUST** keep it **outside the AceDB tree**. A capture ring inside the profile tree is copied by "copy profile", wiped by "reset profile", and swaps out from under a running capture on a profile switch — none of which is wanted from a diagnostics store.
 - **MUST** be a bounded ring (a small number of most-recent captures, default 10). These are diagnostic snapshots read by hand, not telemetry.
 - **MUST** be declared in `.luacheckrc`'s `globals` with a comment, like the addon's own SV global (lint).
