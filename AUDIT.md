@@ -2175,6 +2175,10 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      (#43) — an untested function refactored with no characterization test pinning its prior behavior
      (testing-§13), and `t.k = stored.k or D.k` introduced over fields whose stored `false`/`""`/empty
      set is a user choice (savedvariables-§5, anti-pattern #54).
+   - **Check the retention default (savedvariables-§6, v2.153.0).** Where a player-facing setting deletes
+     recorded history by age, its default is 90 days, and an addon whose old default was 30 has the
+     migration step that moves a stored 30 and no other value. A rebuildable cache, a cap by count and a
+     summary kept past its raw records are not findings.
    - **Check the release record against the releasing section (releasing, v2.138.0).** Releases cut
      before v2.138.0 are not re-audited. For each release tag since (`git tag --list '*-release'
      --sort=-v:refname`), check what the tree can show: the tag has the `<X.Y.Z>-release` form and
