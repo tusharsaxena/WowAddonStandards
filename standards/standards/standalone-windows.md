@@ -159,6 +159,80 @@ box)` runs once, and keeps the focus; its tooltip reads "Clear"; an owned box dr
   types, clears with the mark and reads the list back, its result left for the owner. A window search
   box with no mark, or an addon's own clear control beside it, is **anti-pattern #139**.
 
+### Typed text is saved on Enter or Save, and the box shows whether it is (MUST from the re-vendor, v2.154.0, owner ruling of 2026-12-31, from `LibKa0s v1.151.0`)
+
+A one-line text box whose text is **stored** (a note, a tag, a name, a message, a settings value) is a
+**save box**. A box that stores on losing focus saves text the player had not finished, and one that
+stores only on Enter gives no sign that it did. This part binds on both clients, and covers every such
+box: in a window, on a HUD display and on a settings page (options-ui-§36 adds how a page gets it).
+`W` below is `LibKa0s-Widgets-1.0`.
+
+- **Only Enter or the Save button stores (MUST).** The button sits inside the box's right end. Leaving
+  the box, closing the window or refreshing the page **MUST NOT** store the text, and **MUST NOT** wipe
+  it.
+- **The box always shows its state (MUST).** There are four, and the button's word changes with the
+  color, so color is never the only sign:
+
+  | State | Edge | Button |
+  |---|---|---|
+  | Empty, nothing stored | normal; the focus color while the box has the keys | `Save`, muted, does nothing |
+  | Not saved: the text differs from what is stored | orange, with or without the keys | `Save`, lit |
+  | Just saved | green for 2 seconds | a check mark and `Saved` |
+  | Saved: the text is what is stored | normal | a check mark and `Saved`, which stays |
+
+- **Unsaved text is kept, with what it was typed for (MUST).** It is still there, and still orange,
+  after a click elsewhere, a page refresh, or the window closing and opening, until it is saved, taken
+  back with Escape, or the session ends (logout or `/reload`). It belongs to the person, container or
+  other subject it was typed for and **MUST NOT** appear on another.
+- **Escape takes it back (MUST).** Escape puts the stored text back and lets go of the keys.
+- **A refused save stays not saved (MUST).** When the addon refuses the text, the text stays in the box
+  and the box still reads not saved.
+- **Emptying a box is a change like any other (MUST).** It turns orange, then saves as empty where empty
+  is allowed; where it is not, that is a refused save.
+- **An add box** (a new tag, a new category) has nothing stored to compare with. It is orange and lit
+  while it holds text, and empty again once the text is added. Its button **MAY** say `Add` where the
+  page already used that word. A separate Add button beside the box is deleted, because the button
+  inside replaces it (MUST).
+- **The library draws it (MUST).** A window or HUD display builds the box with `W.SaveBox(parent, width,
+  opts)` (`WidgetsSaveBox.lua`), given its `owner` (skinning), and never colors an edge or places a
+  button of its own:
+  - `opts.onSave(text, box)` stores the text, which arrives trimmed; it returns `false` to refuse.
+    `opts.add` makes an add box, `opts.word` and `opts.savedWord` replace the two words from the host's
+    locale (localization), and `opts.tail` holds a frame of the host's between the text and the button.
+  - `W.SaveBoxBind(box, key, stored)` says what the box is for and what is stored. Call it on every
+    paint: another `key` puts the old draft away and brings back the new key's, and the same `key`
+    moves only the stored text. A box that shows more than one subject **MUST** bind a key that names
+    the subject. `opts.drafts` is a host table that keeps drafts by key where several boxes share them;
+    it is session memory and **MUST NOT** be a SavedVariable.
+  - `W.SaveBoxState(box)` answers `"empty"`, `"unsaved"`, `"justSaved"` or `"saved"`;
+    `W.SaveBoxSubmit(box)` does what Enter and the button do; `W.SaveBoxRevert(box)` does what Escape
+    does and keeps the keys. `opts.onState` and `opts.onEscape` report a change of state and an Escape.
+  - The box is the EditBox itself, with `box.save` and `box.hint`. A host extends it with `HookScript`
+    only, because a `SetScript` replaces the library's own handler.
+- **What is not a save box.** Each of these keeps the behavior it has:
+
+  | Kind | Why |
+  |---|---|
+  | A search or filter box | nothing is stored; it acts as the player types (*Search boxes clear with the library's mark*, above) |
+  | A copy or export box | it is not input |
+  | A dialog or form with its own Save, Add, Send or Rename button | that button is the save |
+  | A slider's number box | it is part of the slider |
+  | A box inside a draft editor whose own Save commits everything | that button is the save |
+
+- **A box that cannot move.** A hand-rolled box that stores text moves to `W.SaveBox`, or to
+  `O.SaveBox` where it is an AceGUI EditBox. One that cannot carries a `## Documented deviations` row
+  saying why.
+- **When it binds.** From the addon's re-vendor of `LibKa0s v1.151.0`. On an older tag a miss is a
+  re-vendor item, not a finding.
+- **Verification (MUST).** A headless case per save box types without saving and asserts that nothing is
+  stored and the state is `"unsaved"`; leaves, hides and repaints the box and asserts the same, with the
+  text still there; submits and asserts the stored value; reverts and asserts the stored text is back;
+  and, where the box shows more than one subject, binds another key and asserts the draft does not
+  follow. A box whose save can be refused adds a case where it is. `docs/smoke-tests.md` carries a row
+  that types, clicks elsewhere, closes and opens the window, saves by Enter and by the button, takes a
+  change back with Escape, and reads the edge and the word at each step, its Result left for the owner.
+  A stored text box that saves any other way, or does not show its state, is **anti-pattern #151**.
+
 ### The footer (MUST, v2.110.0, owner ruling of 2026-11-15)
 
 A **footer** is the band along a window's bottom edge that carries a status line (a record count, a refresh rate, a database size, a hint) and sometimes a control or two. Every window that has one, a host's window or a library's, **MUST** build it with `LibKa0s-Widgets-1.0`'s **`Footer`** (LibKa0s-Widgets-1.0 Footer and TestStrip docking, Widgets minor 27, `LibKa0s v1.103.0`). The look is the one the collection's combat-meter HUD window drew (in the collection), with no fill of its own under a hairline rule. The owner asked on 2026-11-15 that "the footer of any window that has one should look like" it, in place of the dark band other windows drew. These are the values; the colors are Ka0s Default's, and an adopted addon's footer reads the same tokens from its owner's skin (skinning-§7):

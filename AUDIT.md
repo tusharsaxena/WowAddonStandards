@@ -636,6 +636,16 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      the kit cannot see it yet) is #138 too. A search box with an addon timer behind `onChange` as well
      as the box's own debounce is a SHOULD finding (standalone-windows, *Typing is debounced by the
      box*).
+   - **Save boxes (v2.154.0, from the addon's re-vendor of `LibKa0s v1.151.0`; standalone-windows,
+     *Typed text is saved on Enter or Save, and the box shows whether it is*; `options-ui-§36`,
+     anti-pattern #151).** List every one-line text box the addon builds: grep its own `.lua` for
+     `"EditBox"`, `InputBoxTemplate`, `OnEditFocusLost`, `OnEnterPressed` and `SaveBox`. Set aside the
+     kinds the part exempts, naming which. For each box left, confirm it is `W.SaveBox`, a row drawn by
+     the library's maker or an `O.SaveBox`; that nothing stores or wipes on focus lost, hide or refresh;
+     that a box showing more than one subject binds a key naming the subject; that no separate Add
+     button sits beside an add box; and that its headless cases and smoke row exist. A hand-rolled box
+     with a `## Documented deviations` row is compliant. A miss is a MUST finding (#151); on an older
+     tag it is a re-vendor item.
    - **`X-Curse-Project-ID` on an unpublished addon is not a deviation (`toc-file-§1`).** If the
      field is absent and the TOC carries a comment in its position saying the addon is not published
      yet, that is **compliant** — record it as such and file nothing. A placeholder, invented, or

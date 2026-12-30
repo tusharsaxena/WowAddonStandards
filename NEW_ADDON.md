@@ -266,7 +266,9 @@ disagreeing with the collection's intent while looking, in review, like it had b
    `docs/settings-panel.md` (options-ui-§25 to §30; v2.138.0; anti-patterns #141 to #144), name every
    tab and section for the player's task or the thing on screen and word every label and tooltip in
    options-ui-§33's glossary and options-ui-§32's order (options-ui-§31 to §34; v2.138.0; anti-patterns
-   #145 to #147), build every footer
+   #145 to #147), make every box whose text is stored a save box, `W.SaveBox` in a window and
+   `O.SaveBox` for an AceGUI box made by hand (standalone-windows, *Typed text is saved on Enter or
+   Save, and the box shows whether it is*; options-ui-§36; v2.154.0; anti-pattern #151), build every footer
    button through the library's painters so it hovers by the skin's tokens, a plain one's label
    lighting `btn.hover` and a primary one's fill turning `btnPrimary.hoverBg` (*The footer*),
    paint every list's section headers with `list.header.bg` (skinning-§4), write every multi-line report through
