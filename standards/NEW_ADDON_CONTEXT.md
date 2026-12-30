@@ -1,4 +1,4 @@
-# New Ka0s Addon — Context Pack (v2.152.0, 2026-12-28)
+# New Ka0s Addon — Context Pack (v2.153.0, 2026-12-30)
 
 
 > ## ⚠ CRITICAL — FETCH THIS, NEVER STORE IT
@@ -1743,7 +1743,7 @@ fetching it at build time — libraries are vendored and committed (documentatio
 ## Hard rules cheat sheet (memorize)
 
 1. Every file starts with `local addonName, NS = ...`, or `local _, NS = ...` where the file never reads the name (architecture-§1). No `_G[addonName] = {}`. Directly **beneath** that bootstrap, an authored `.lua` under `core/`, `modules/`, `settings/`, `defaults/` or `locales/` **SHOULD** carry a comment naming its own path and saying in one line what it is for (documentation-§9) — the bootstrap stays line 1, where every reader and every tool looks for it. Nothing else in the standard answers *what is this file for* at the point where the reader has the file open, and the path is what survives the file being pasted into a review bundle, an issue or an agent transcript.
-2. SavedVariables: `<Addon>DB` with `schemaVersion = 0` in defaults and the runner's target in `NS.SCHEMA_VERSION` (savedvariables-§1), plus **`<Addon>PerfDB`** — the diagnostics capture ring, deliberately outside the profile tree (savedvariables-§4, performance-§5). One more, `<Addon>IndexDB`, only in an addon that hands the library a saved index table; any other is non-compliant.
+2. SavedVariables: `<Addon>DB` with `schemaVersion = 0` in defaults and the runner's target in `NS.SCHEMA_VERSION` (savedvariables-§1), plus **`<Addon>PerfDB`** — the diagnostics capture ring, deliberately outside the profile tree (savedvariables-§4, performance-§5). One more, `<Addon>IndexDB`, only in an addon that hands the library a saved index table; any other is non-compliant. An addon that deletes recorded history by age keeps it **90 days** by default (savedvariables-§6).
 3. License: MIT.
 4. Folder casing: `<Addon>/` PascalCase, all subfolders lowercase (`libs/` not `Libs/`).
 5. TOC: one `## Interface:` line — `<retail>, <forever>` for a dual-client addon, one number plus that client's two load-gating lines for a Retail-only or a Forever-only one (toc-file-§3) — plus `X-Standard`, and `X-Curse-Project-ID` (mandatory once published on CurseForge; **before that, omitted with a one-line comment in its position — never a placeholder id, which would publish this addon into somebody else's project**). `X-Wago-ID` / `X-WoWI-ID` are optional — include each only if the addon is actually listed on that platform.

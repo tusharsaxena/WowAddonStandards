@@ -135,3 +135,35 @@ numeric fields a reader spot-checks all behave, and the boolean and empty-collec
 - `AceDB`'s own defaults merge follows `nil`-ness, not truthiness, so a hand-written `or` layer on top
   of AceDB disagrees with the library underneath it about what "unset" means — in the one direction
   the user notices, since AceDB restores their `false` and the addon's own read overrides it.
+
+### 6. How long recorded history is kept: 90 days by default (MUST, v2.153.0)
+
+An addon that records history over time and deletes the old part by age has a **retention period**: loot
+rows, bank movements, fights, sightings, group drops. The owner's ruling of 2026-12-30: it is the same in
+every Ka0s addon unless the player says otherwise.
+
+- **MUST** default the retention period to **90 days**, in the addon's defaults (savedvariables-§2), and
+  offer 90 among the choices where the setting is a list.
+- **This covers raw records a player-facing setting deletes by age.** It does not cover a cache the addon can
+  rebuild, a cap by count, or a summary kept so that a view still works once its raw records are gone (a day's
+  closing balance, a person's first and last seen). A summary **MAY** be kept longer, or for ever.
+- **An installed addon whose old default was 30 MUST move a stored 30 to 90**, in one migration step
+  (savedvariables-§1), and **MUST** leave every other stored value alone: the player chose it. AceDB stores no
+  value equal to its default, so a player who never chose follows the new default without the step; the step
+  catches a 30 that is literally in the store. It writes **90, never `nil`**: AceDB has copied the defaults
+  into the raw table before the runner starts, so a `nil` reads as no value until the next load.
+- **An addon whose old default was another number changes the default alone.** A 30 stored there is the
+  player's own.
+
+```lua
+-- 30 was the default until v2.153.0 of the standard; any other stored value is the player's
+{ to = 9, run = function(sv)
+    local g = sv and sv.global
+    if g and g.retentionDays == 30 then g.retentionDays = 90 end
+end },
+```
+
+**Before raising a retention period, check the file can still load.** SavedVariables load as one Lua chunk, and
+Lua 5.1 refuses a chunk with more than 262,143 distinct constants, so past that the client cannot read the
+file. Estimate it at 90 days from a real store: Ka0s Loot History measured about 39,000 at 30 days for one
+busy account, and about 90,000 at 90.
