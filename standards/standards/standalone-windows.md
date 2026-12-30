@@ -165,6 +165,7 @@ A one-line text box whose text is **stored** (a note, a tag, a name, a message, 
 **save box**. A box that stores on losing focus saves text the player had not finished, and one that
 stores only on Enter gives no sign that it did. This part binds on both clients, and covers every such
 box: in a window, on a HUD display and on a settings page (options-ui-§36 adds how a page gets it).
+A multi-line box is outside it.
 `W` below is `LibKa0s-Widgets-1.0`.
 
 - **Only Enter or the Save button stores (MUST).** The button sits inside the box's right end. Leaving
@@ -190,7 +191,8 @@ box: in a window, on a HUD display and on a settings page (options-ui-§36 adds 
 - **Emptying a box is a change like any other (MUST).** It turns orange, then saves as empty where empty
   is allowed; where it is not, that is a refused save.
 - **An add box** (a new tag, a new category) has nothing stored to compare with. It is orange and lit
-  while it holds text, and empty again once the text is added. Its button **MAY** say `Add` where the
+  while it holds text. Once the text is added it shows the just-saved look for its 2 seconds, and is
+  then empty. Its button **MAY** say `Add` where the
   page already used that word. A separate Add button beside the box is deleted, because the button
   inside replaces it (MUST).
 - **The library draws it (MUST).** A window or HUD display builds the box with `W.SaveBox(parent, width,

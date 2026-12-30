@@ -642,7 +642,9 @@ Assign the addon a prefix on its first audit and reuse it thereafter.
      `"EditBox"`, `InputBoxTemplate`, `OnEditFocusLost`, `OnEnterPressed` and `SaveBox`. Set aside the
      kinds the part exempts, naming which. For each box left, confirm it is `W.SaveBox`, a row drawn by
      the library's maker or an `O.SaveBox`; that nothing stores or wipes on focus lost, hide or refresh;
-     that a box showing more than one subject binds a key naming the subject; that no separate Add
+     that a box showing more than one subject binds a key naming the subject; that the profile handler
+     calls `O.DropSaveDrafts()` on a change, a copy and a reset (a text row with no path, or a path that
+     does not name its instance, and no `draftKey` is a SHOULD finding); that no separate Add
      button sits beside an add box; and that its headless cases and smoke row exist. A hand-rolled box
      with a `## Documented deviations` row is compliant. A miss is a MUST finding (#151); on an older
      tag it is a re-vendor item.

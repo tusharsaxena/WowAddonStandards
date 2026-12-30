@@ -805,11 +805,23 @@ A page a player cannot scan is a page they do not use. Two soft ceilings:
 
 A settings value typed as text follows standalone-windows, *Typed text is saved on Enter or Save, and the box shows whether it is*: the same two ways to save, the same four states, the same exemptions. On a settings page the library does most of it.
 
-- **A row gets it from the library.** Every row with `dialogControl = "EditBox"` is drawn by the library's row maker as a save box from the addon's re-vendor of the tag. AceGUI's own `Okay` button becomes the Save button and is always shown. The addon owes no code for these rows.
-- **A box made by hand calls `O.SaveBox(widget, opts)` (MUST).** An AceGUI EditBox the host creates itself, in a page header, a list or a bespoke editor, and whose text is stored, is passed to `O.SaveBox`, with `opts.stored()` answering the stored text, `opts.add` for an add box and `opts.word` for the button's word. The host never recolors the edge, moves the button or touches the widget's frame for this (options-ui-§19); the library takes everything it set off again at release.
+- **A row gets it from the library.** Every row with `dialogControl = "EditBox"` is drawn by the library's row maker as a save box from the addon's re-vendor of the tag. AceGUI's own `Okay` button becomes the Save button and is always shown. A row whose path names what it edits needs no code of the addon's.
+- **A box made by hand calls `O.SaveBox(widget, opts)` (MUST).** An AceGUI EditBox the host creates itself, in a page header, a list or a bespoke editor, and whose text is stored, is passed to `O.SaveBox` once it is made, and again with the same `opts` on each refresh. The host never recolors the edge, moves the button or touches the widget's frame for this (options-ui-§19); the library takes everything it set off again at release.
+
+  | `opts` field | Meaning |
+  |---|---|
+  | `onSave(text, widget)` | required: stores the text; returning `false` refuses it |
+  | `stored()` | answers the stored text |
+  | `add` | an add box |
+  | `draftKey` | names what the box is for, so its unsaved text comes back for that subject |
+  | `word`, `savedWord` | the button's two words, from the host's locale (localization) |
+  | `onState` | told of a change of state |
+  | `panel` | `true` by default, which refuses a save under the settings combat lock (options-ui-§2); `false` for a box in a window of the host's own |
+
 - **The Add button moves inside (MUST).** An Add button of the host's own beside an add box is deleted, and the box is an `opts.add` box whose button may say `Add`.
 - **A refresh never wipes unsaved text (MUST).** This is the one exception to options-ui-§11's re-read of every value: while a box is not saved, its refresher moves only the stored text it is compared with. A host refresher for a box made by hand **MUST NOT** call `SetText` over unsaved text.
-- **What a draft is kept by.** Unsaved text survives a page redraw, kept by the row's path and, for a row of an instance (options-ui-§13's nav rail), by the instance as well. Where the instance cannot be told, the draft is dropped rather than shown on another. A profile change, copy or reset drops every draft.
+- **What a draft is kept by.** Unsaved text survives a page redraw, kept by the row's path and, for a row of an instance (options-ui-§13's nav rail), by the instance as well. A schema row that has no path, or whose path does not name its instance, **SHOULD** set `draftKey` to say what it is for; without it the unsaved text is dropped at a redraw rather than shown on another subject.
+- **A profile change drops every draft (MUST).** The host calls `O.DropSaveDrafts()` when its profile is changed, copied or reset, so text typed under one profile is never saved into another. The library's own **Defaults** and *Reset all settings* already do it.
 - **A write the combat lock refuses** (options-ui-§2) is a refused save: the text stays, still not saved.
 - **A search or id box that stores nothing** keeps `lib.SearchBox` with `opts.panel = true` and is not a save box.
 - **Verification.** The headless cases and the smoke row of the standalone-windows part, for each box made by hand; one smoke row covers the library's rows, a page redraw and a profile switch included. A miss is **anti-pattern #151**.
