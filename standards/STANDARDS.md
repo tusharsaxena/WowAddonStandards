@@ -1,4 +1,4 @@
-# Ka0s WoW Addon Standard (v2.153.0, 2026-12-30)
+# Ka0s WoW Addon Standard (v2.153.1, 2026-12-30)
 
 **Status:** Source of truth. All audit deviation reports and `NEW_ADDON_CONTEXT.md` template content derive from this standard. When the standard changes, bump the date and version at the top of this file.
 
@@ -104,4 +104,4 @@ Discovered by following the links here — not part of the normative standard, b
 
 ## Changelog
 
-- **v2.153.0 (2026-12-30):** **Recorded history is kept 90 days by default.** Bump: minor (a new MUST, savedvariables-§6; no id changes meaning). **The ruling.** The owner, 2026-12-30: "default retention period for every addon should be 90 days", with a migration for addons already installed "only for ones set at 30 - if some other value, leave it". **What changed.** savedvariables gains §6: what a retention period is, the 90-day default, what it does not cover (a rebuildable cache, a cap by count, a summary that keeps a view working), the migration step that moves a stored 30 and nothing else, why the step writes 90 and not `nil`, and a check of Lua's limit on distinct constants before a period is raised. The context pack's SavedVariables item says the same. **What an addon owes.** One with a retention period: the default, and the step where its old default was 30. At this release those are Ka0s Loot History, Bank Ledger, Better Who and Drop Watcher (30 before), and Combat Trail (7 before, so no step). Every other addon owes nothing.
+- **v2.153.1 (2026-12-30):** **The Retail quirks catalog says how `AbbreviateNumbers` takes its ladder.** Bump: patch (client-quirks-§2, one entry corrected; no rule changes). **The source.** The owner, 2026-12-30, on Ka0s Combat Trail's live DPS drawn with a dozen decimals. The entry said the function takes a `CreateAbbreviateConfig` object; it takes an options table with the config in it, `{ config = ... }`. Combat Trail had followed the text, and its test mock repeated it, so its suite passed. **What changed.** The entry gives the call as it is written, the tier order (largest first), what happens to a value below every tier, and the refused breakpoint of 0. The client's own `LocalizationDocumentation.lua` is the source for the shape. **What an addon owes.** Nothing but the corrected block in its `docs/midnight-quirks.md`, where it ships on Retail.
