@@ -1,4 +1,4 @@
-# New Ka0s Addon — Context Pack (v2.153.0, 2026-12-30)
+# New Ka0s Addon — Context Pack (v2.153.1, 2026-12-30)
 
 
 > ## ⚠ CRITICAL — FETCH THIS, NEVER STORE IT
