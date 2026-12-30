@@ -806,6 +806,7 @@ A page a player cannot scan is a page they do not use. Two soft ceilings:
 A settings value typed as text follows standalone-windows, *Typed text is saved on Enter or Save, and the box shows whether it is*: the same two ways to save, the same four states, the same exemptions. On a settings page the library does most of it.
 
 - **A row gets it from the library.** Every row with `dialogControl = "EditBox"` is drawn by the library's row maker as a save box from the addon's re-vendor of the tag. AceGUI's own `Okay` button becomes the Save button and is always shown. A row whose path names what it edits needs no code of the addon's.
+- **A row in a draft editor opts out (MAY, from `LibKa0s v1.151.1`).** A row drawn in an editor whose own Save commits everything sets `saveBox = false` and keeps the plain box, because a row that read `Saved` there would be wrong. No other row sets it.
 - **A box made by hand calls `O.SaveBox(widget, opts)` (MUST).** An AceGUI EditBox the host creates itself, in a page header, a list or a bespoke editor, and whose text is stored, is passed to `O.SaveBox` once it is made, and again with the same `opts` on each refresh. The host never recolors the edge, moves the button or touches the widget's frame for this (options-ui-§19); the library takes everything it set off again at release.
 
   | `opts` field | Meaning |
