@@ -199,11 +199,14 @@ A multi-line box is outside it.
   opts)` (`WidgetsSaveBox.lua`), given its `owner` (skinning), and never colors an edge or places a
   button of its own:
   - `opts.onSave(text, box)` stores the text, which arrives trimmed; it returns `false` to refuse.
+    A host that leaves the stored text as it was has refused too, unless it returns `true`, so a host that
+    may tidy the text back to what is stored returns `true`.
     `opts.add` makes an add box, `opts.word` and `opts.savedWord` replace the two words from the host's
     locale (localization), and `opts.tail` holds a frame of the host's between the text and the button.
   - `W.SaveBoxBind(box, key, stored)` says what the box is for and what is stored. Call it on every
     paint: another `key` puts the old draft away and brings back the new key's, and the same `key`
-    moves only the stored text. A box that shows more than one subject **MUST** bind a key that names
+    moves only the stored text. Another `key` also lets go of the keys, so a host binds first and
+    focuses after. A box that shows more than one subject **MUST** bind a key that names
     the subject. `opts.drafts` is a host table that keeps drafts by key where several boxes share them;
     it is session memory and **MUST NOT** be a SavedVariable.
   - `W.SaveBoxState(box)` answers `"empty"`, `"unsaved"`, `"justSaved"` or `"saved"`;
