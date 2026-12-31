@@ -805,6 +805,6 @@ A page a player cannot scan is a page they do not use. Two soft ceilings:
 The save box of standalone-windows (*Typed text is saved on Enter or Save, and the box shows whether it is*) is for an addon's own windows and HUD displays. The owner tried it on settings pages in game and took it off: it does not suit the client's settings panel, and it drew a skinned look on pages the player had left out of the skin.
 
 - **A text row is AceGUI's own EditBox (MUST).** Enter or its `Okay` button stores the text, through the library's row maker (`dialogControl = "EditBox"`) or the host's `OnEnterPressed` on a box it makes by hand. No Save button of the addon's, no state edge and no state word (options-ui-§19).
-- **It stores on nothing else (MUST NOT).** Leaving the box, hiding the page and a refresh store nothing. A refresh shows the stored value again (options-ui-§11).
+- **Leaving the box is not ruled on here.** The library's rows store nothing when the box loses the keys. An editor of the host's own that has always stored then, a template with its inserts for one, **MAY** go on doing so. A refresh shows the stored value again (options-ui-§11).
 - **`W.SaveBox` MUST NOT be built on a settings page.** `O.SaveBox`, `O.SaveBoxState`, `O.DropSaveDrafts`, `row.saveBox` and `row.draftKey` were in `LibKa0s v1.151.0` and `v1.151.1` alone, neither of them published, and are gone.
 - **An addon's settings tab inside its own window** is a window: its stored text boxes are `W.SaveBox`.
