@@ -284,7 +284,6 @@ The two-column body (options-ui-§6) renders inside a single AceGUI `ScrollFrame
 An open panel **MUST** reflect live state after a mutation (a checkbox write, a slash `set`, a profile switch, a list add/remove), but **how** it refreshes decides whether the client hitches. The Blizzard Settings window shows exactly **one** subcategory at a time — refreshing off-screen pages is wasted work.
 
 - **Scalar widgets MUST refresh in place.** Every rendered widget registers a cheap **updater closure** on its panel's `refreshers` list (re-read the value → `widget:SetValue(...)`); a refresh runs those closures, it does **not** rebuild the page. The library's makers do this for every widget they create; a host that hand-builds a widget (a bespoke header control) **MUST** append its own refresher, or nothing will ever update it — and `RestoreDefaults` will reset the underlying value while the control still shows the old one.
-- **Unsaved text in a text box is not re-read over (MUST, v2.154.0).** A box holding text the player has not saved keeps it through a refresh; only the stored text it is compared with moves (options-ui-§36).
 - Each refresher **MUST** be `pcall`'d. One dead widget must not take the rest of the UI down with it.
 - **Releasing a page's widgets MUST also drop that page's refreshers.** Every render appends closures capturing widgets that a re-render releases; keep them and every later write pcalls an ever-growing pile of dead closures. Replace the list, do not wipe it in place.
 - **A structural rebuild — list rows added/removed, so widgets can't just be re-valued — MUST be scoped to the on-screen subcategory.** Rebuild only the panel currently shown (`ctx.panel:IsShown()`); flag every other rendered panel **dirty** and rebuild it lazily on its next `OnShow` (extend the first-show guard to also re-render when dirty). A backgrounded page then picks up the change the next time the user opens it, at zero cost until then.
@@ -801,28 +800,11 @@ A page a player cannot scan is a page they do not use. Two soft ceilings:
 - **When.** Each addon once, with all three parts, then again after any change that adds a tab or moves sections.
 - **Commencement.** The pilot (LibKa0s and Ka0s KickCD) first, then each roster addon in turn. There is no anti-pattern: a missing bundle is a review not yet done. A finding that cites no rule but is fixed without a ruling is a finding against this part. Bundles under the three older stores (`docs/settings-coverage/`, `docs/settings-review/`, `docs/settings-rework/`) are not redone, moved or edited: they are read as history, and they keep the commencement they gave (§25, §31 to §33). One written under v2.138.0 with a `captures/` folder and a capture checklist owes no captures.
 
-### 36. Text rows save on Enter or Save (MUST from the re-vendor, v2.154.0, owner ruling of 2026-12-31, from `LibKa0s v1.151.0`)
+### 36. A settings page has no save box (MUST NOT, v2.154.0, owner ruling of 2026-12-31, from `LibKa0s v1.152.0`)
 
-A settings value typed as text follows standalone-windows, *Typed text is saved on Enter or Save, and the box shows whether it is*: the same two ways to save, the same four states, the same exemptions. On a settings page the library does most of it.
+The save box of standalone-windows (*Typed text is saved on Enter or Save, and the box shows whether it is*) is for an addon's own windows and HUD displays. The owner tried it on settings pages in game and took it off: it does not suit the client's settings panel, and it drew a skinned look on pages the player had left out of the skin.
 
-- **A row gets it from the library.** Every row with `dialogControl = "EditBox"` is drawn by the library's row maker as a save box from the addon's re-vendor of the tag. AceGUI's own `Okay` button becomes the Save button and is always shown. A row whose path names what it edits needs no code of the addon's.
-- **A row in a draft editor opts out (MAY, from `LibKa0s v1.151.1`).** A row drawn in an editor whose own Save commits everything sets `saveBox = false` and keeps the plain box, because a row that read `Saved` there would be wrong. No other row sets it.
-- **A box made by hand calls `O.SaveBox(widget, opts)` (MUST).** An AceGUI EditBox the host creates itself, in a page header, a list or a bespoke editor, and whose text is stored, is passed to `O.SaveBox` once it is made, and again with the same `opts` on each refresh. The host never recolors the edge, moves the button or touches the widget's frame for this (options-ui-§19); the library takes everything it set off again at release.
-
-  | `opts` field | Meaning |
-  |---|---|
-  | `onSave(text, widget)` | required: stores the text; returning `false` refuses it |
-  | `stored()` | answers the stored text |
-  | `add` | an add box |
-  | `draftKey` | names what the box is for, so its unsaved text comes back for that subject |
-  | `word`, `savedWord` | the button's two words, from the host's locale (localization) |
-  | `onState` | told of a change of state |
-  | `panel` | `true` by default, which refuses a save under the settings combat lock (options-ui-§2); `false` for a box in a window of the host's own |
-
-- **The Add button moves inside (MUST).** An Add button of the host's own beside an add box is deleted, and the box is an `opts.add` box whose button may say `Add`.
-- **A refresh never wipes unsaved text (MUST).** This is the one exception to options-ui-§11's re-read of every value: while a box is not saved, its refresher moves only the stored text it is compared with. A host refresher for a box made by hand **MUST NOT** call `SetText` over unsaved text.
-- **What a draft is kept by.** Unsaved text survives a page redraw, kept by the row's path and, for a row of an instance (options-ui-§13's nav rail), by the instance as well. A schema row that has no path, or whose path does not name its instance, **SHOULD** set `draftKey` to say what it is for; without it the unsaved text is dropped at a redraw rather than shown on another subject.
-- **A profile change drops every draft (MUST).** The host calls `O.DropSaveDrafts()` when its profile is changed, copied or reset, so text typed under one profile is never saved into another. The library's own **Defaults** and *Reset all settings* already do it.
-- **A write the combat lock refuses** (options-ui-§2) is a refused save: the text stays, still not saved.
-- **A search or id box that stores nothing** keeps `lib.SearchBox` with `opts.panel = true` and is not a save box.
-- **Verification.** The headless cases and the smoke row of the standalone-windows part, for each box made by hand; one smoke row covers the library's rows, a page redraw and a profile switch included. A miss is **anti-pattern #151**.
+- **A text row is AceGUI's own EditBox (MUST).** Enter or its `Okay` button stores the text, through the library's row maker (`dialogControl = "EditBox"`) or the host's `OnEnterPressed` on a box it makes by hand. No Save button of the addon's, no state edge and no state word (options-ui-§19).
+- **It stores on nothing else (MUST NOT).** Leaving the box, hiding the page and a refresh store nothing. A refresh shows the stored value again (options-ui-§11).
+- **`W.SaveBox` MUST NOT be built on a settings page.** `O.SaveBox`, `O.SaveBoxState`, `O.DropSaveDrafts`, `row.saveBox` and `row.draftKey` were in `LibKa0s v1.151.0` and `v1.151.1` alone, neither of them published, and are gone.
+- **An addon's settings tab inside its own window** is a window: its stored text boxes are `W.SaveBox`.

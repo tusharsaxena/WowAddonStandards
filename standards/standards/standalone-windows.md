@@ -159,13 +159,13 @@ box)` runs once, and keeps the focus; its tooltip reads "Clear"; an owned box dr
   types, clears with the mark and reads the list back, its result left for the owner. A window search
   box with no mark, or an addon's own clear control beside it, is **anti-pattern #139**.
 
-### Typed text is saved on Enter or Save, and the box shows whether it is (MUST from the re-vendor, v2.154.0, owner ruling of 2026-12-31, from `LibKa0s v1.151.0`)
+### Typed text is saved on Enter or Save, and the box shows whether it is (MUST from the re-vendor, v2.154.0, owner ruling of 2026-12-31, from `LibKa0s v1.152.0`)
 
-A one-line text box whose text is **stored** (a note, a tag, a name, a message, a settings value) is a
+A one-line text box in an addon's own window whose text is **stored** (a note, a tag, a name, a message) is a
 **save box**. A box that stores on losing focus saves text the player had not finished, and one that
 stores only on Enter gives no sign that it did. This part binds on both clients, and covers every such
-box: in a window, on a HUD display and on a settings page (options-ui-§36 adds how a page gets it).
-A multi-line box is outside it.
+box in a window or on a HUD display. A settings page keeps the client's plain box (options-ui-§36), and a
+multi-line box is outside it.
 `W` below is `LibKa0s-Widgets-1.0`.
 
 - **Only Enter or the Save button stores (MUST).** The button sits inside the box's right end. Leaving
@@ -223,11 +223,11 @@ A multi-line box is outside it.
   | A dialog or form with its own Save, Add, Send or Rename button | that button is the save |
   | A slider's number box | it is part of the slider |
   | A box inside a draft editor whose own Save commits everything | that button is the save |
+  | A box on a settings page | it is AceGUI's own, saved by Enter or `Okay` (options-ui-§36) |
 
-- **A box that cannot move.** A hand-rolled box that stores text moves to `W.SaveBox`, or to
-  `O.SaveBox` where it is an AceGUI EditBox. One that cannot carries a `## Documented deviations` row
-  saying why.
-- **When it binds.** From the addon's re-vendor of `LibKa0s v1.151.0`. On an older tag a miss is a
+- **A box that cannot move.** A hand-rolled box that stores text in a window moves to `W.SaveBox`. One that
+  cannot carries a `## Documented deviations` row saying why.
+- **When it binds.** From the addon's re-vendor of `LibKa0s v1.152.0`. On an older tag a miss is a
   re-vendor item, not a finding.
 - **Verification (MUST).** A headless case per save box types without saving and asserts that nothing is
   stored and the state is `"unsaved"`; leaves, hides and repaints the box and asserts the same, with the
